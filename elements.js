@@ -223,28 +223,72 @@
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const COVALENT = { 'C+S': ['CS₂', 'Carbon disulfide', 'A toxic, flammable solvent once used to make rayon.'], 'Cl+P': ['PCl₃', 'Phosphorus trichloride', 'Used to make pesticides and plastics additives; reacts with water to give acid fumes.'], 'Cl+Si': ['SiCl₄', 'Silicon tetrachloride', 'Step in making ultra-pure silicon for chips and solar panels.'], 'Cl+C': ['CCl₄', 'Carbon tetrachloride', 'Old cleaning solvent, now banned because it damages the ozone layer and the liver.'], 'H+S': ['H₂S', 'Hydrogen sulfide', 'Rotten-egg smelling, very poisonous gas from sewers and volcanoes.'], 'F+H': ['HF', 'Hydrogen fluoride', 'Etches glass; extremely dangerous to skin.'], 'Br+H': ['HBr', 'Hydrogen bromide', 'Strong acid used in industry.'], 'H+I': ['HI', 'Hydrogen iodide', 'Strong acid used in chemical synthesis.'], 'H+P': ['PH₃', 'Phosphine', 'Very toxic gas used to fumigate stored grain (only by licensed people).'], 'N+C': ['C₂N₂ / HCN with H', 'Cyanogen', 'Highly poisonous; never handled outside industry.'], 'O+P': ['P₄O₁₀', 'Phosphorus pentoxide', 'Forms when phosphorus burns; turns into phosphoric acid used in fertilisers and soft drinks.'], 'Cl+O': ['ClO₂', 'Chlorine dioxide', 'Disinfects drinking water and bleaches paper.'], 'Si+C': ['SiC', 'Silicon carbide', 'Very hard; sandpaper, car brakes and power electronics.'], 'B+N': ['BN', 'Boron nitride', 'Heat-proof lubricant and very hard coatings.'] };
 
+  // real-life applications for predicted ionic compounds, by type
+  const ANION_LIFE = {
+    oxide: 'Iron oxide is the ore used to make steel; zinc oxide is in sunscreen and baby cream; aluminium oxide protects cooking pots; titanium dioxide whitens paint.',
+    sulfide: 'Sulfide ores such as galena (lead) and sphalerite (zinc) are mined and roasted to obtain metals; silver sulfide is the black tarnish on silver jewellery.',
+    chloride: 'Sodium chloride seasons food; calcium chloride dries air and melts ice; potassium chloride is a fertiliser; magnesium chloride is made from sea water to produce magnesium metal.',
+    fluoride: 'Sodium fluoride protects teeth in toothpaste; calcium fluoride (fluorite) is used in steel making and special lenses.',
+    bromide: 'Silver bromide was the light-sensitive chemical in photographic film; potassium bromide is used in lab instruments.',
+    iodide: 'Potassium iodide is added to iodised salt to prevent goitre and is given as a protective tablet in nuclear emergencies.',
+    nitride: 'Gallium nitride makes bright LEDs and fast phone chargers; titanium nitride gives drill bits a hard gold coating.',
+    phosphide: 'Aluminium and zinc phosphide are used by licensed fumigators to protect stored grain from pests; indium phosphide is used in fibre-optic lasers.',
+    hydride: 'Metal hydrides store hydrogen for fuel cells; lithium aluminium hydride is used to make medicines.',
+    carbide: 'Tungsten carbide makes drill bits and cutting tools for mining and construction; calcium carbide was used in miners’ lamps.',
+    selenide: 'Cadmium and zinc selenides are used in solar cells and quantum-dot TV screens.', telluride: 'Cadmium telluride makes thin-film solar panels.', astatide: 'Research only.',
+  };
+  const NOBLE_METAL = new Set(['Au', 'Pt', 'Ir', 'Rh', 'Pd', 'Ru', 'Os']);
+  const NITRIDE_OK = new Set(['Li', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'Ga', 'In', 'Ti', 'Zr', 'V', 'Cr']);
+  const HYDRIDE_OK = new Set(['Li', 'Na', 'K', 'Rb', 'Cs', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'Ti', 'Zr', 'La']);
+  const CARBIDE_OK = new Set(['Ca', 'Al', 'Ti', 'Zr', 'V', 'Cr', 'Mo', 'W', 'Be', 'Ta', 'Nb', 'Hf']);
+  const covOf = (x, y) => COVALENT[[x, y].sort().join('+')] || COVALENT[x + '+' + y] || COVALENT[y + '+' + x];
+
+  // can these elements be mixed into a new substance? returns { ok } or { ok:false, title, why, tip }
+  function check(list) {
+    const els = list.map((s) => BY[s]);
+    if (els.length < 2) return { ok: false, title: 'Add another element', why: 'A reaction needs at least two different elements.', tip: '' };
+    const sup = els.find((e) => e.z >= 99);
+    if (sup) return { ok: false, title: `${sup.n} cannot be mixed`, why: `${sup.n} is made in particle accelerators only a few atoms at a time, and it breaks apart (decays) in seconds or less. There is never enough of it to react with anything.`, tip: 'Choose elements you can find in nature or in everyday materials.' };
+    const rad = els.find(RAD);
+    if (rad) return { ok: false, title: `${rad.n} cannot be mixed here`, why: `${rad.n} is radioactive. Its invisible radiation damages living cells, so it is handled only in licensed laboratories, hospitals or power stations with shielding and special training.`, tip: 'Read its card to learn how professionals use it safely.' };
+    const ng = els.find((e) => e.c === 'ng');
+    if (ng) return { ok: false, title: `${ng.n} does not react`, why: `${ng.n} is a noble gas: its outer electron shell is already full, so it has no need to gain, lose or share electrons. That is why it stays unreacted.${['Xe', 'Kr'].includes(ng.s) ? ' (Scientists can force xenon and krypton to react with fluorine, but only in special labs.)' : ''}`, tip: 'Real-life use of this “laziness”: helium in balloons, argon in light bulbs and welding, neon in signs.' };
+    const key = list.slice().sort().join('+');
+    if (MIX[key]) return { ok: true };
+    if (els.every((e) => METAL.has(e.c))) return { ok: true, alloy: true };
+    if (els.length > 2) return { ok: false, title: 'This group cannot be mixed into one compound', why: 'Three or four elements only combine in particular known recipes (for example Na + Cl + O makes bleach, or C + H + N + O makes urea). This combination does not form a single substance you would meet in school or daily life.', tip: 'Try two elements at a time, or tap one of the suggested mixes.' };
+    const [p, q] = els, m = els.find((e) => METAL.has(e.c)), x = els.find((e) => !METAL.has(e.c));
+    if (m && x) {
+      if (x.c === 'md') return { ok: false, title: `${m.n} and ${x.n} do not form a simple compound`, why: `${x.n} is a metalloid, halfway between metals and non-metals. With ${m.n} it only forms special industrial alloys made in furnaces, not a compound you could mix.`, tip: 'Try the metal with oxygen, sulfur or chlorine instead.' };
+      if (NOBLE_METAL.has(m.s) && !['F', 'Cl', 'Br', 'I'].includes(x.s)) return { ok: false, title: `${m.n} does not react with ${x.n.toLowerCase()}`, why: `${m.n} is a “noble” metal: it holds on to its electrons very tightly, so it does not react with ${x.n.toLowerCase()} under normal conditions. That is exactly why ${m.s === 'Au' ? 'gold jewellery never rusts or tarnishes' : 'it is used where metal must not corrode'}.`, tip: 'Only very aggressive chemicals (like aqua regia) attack it, and only professionals use them.' };
+      if (x.s === 'N' && !NITRIDE_OK.has(m.s)) return { ok: false, title: `${m.n} does not react with nitrogen`, why: 'Nitrogen gas (N₂) has a very strong triple bond. Most metals cannot break it, which is why nitrogen in the air does not attack them. Only a few metals such as lithium, magnesium, calcium, aluminium and titanium form nitrides, and usually only when very hot.', tip: 'Try the metal with oxygen instead.' };
+      if (x.s === 'H' && !HYDRIDE_OK.has(m.s)) return { ok: false, title: `${m.n} does not form a hydride`, why: `Hydrogen only combines directly with very reactive metals (groups 1 and 2, and a few others) to form hydrides. ${m.s === 'Pd' ? 'Palladium soaks up hydrogen like a sponge, but does not form a normal compound.' : `${m.n} cannot pull an electron onto hydrogen.`}`, tip: 'Try hydrogen with oxygen, nitrogen or carbon instead.' };
+      if (x.s === 'C' && !CARBIDE_OK.has(m.s)) return { ok: false, title: `${m.n} and carbon do not form a simple compound`, why: `Carbon only forms hard carbides with certain metals (calcium, tungsten, titanium…) at furnace temperatures. ${m.s === 'Fe' ? 'With iron it makes steel (see Fe + C).' : `With ${m.n.toLowerCase()} it mostly just stays a mixture.`}`, tip: 'Try carbon with oxygen or hydrogen.' };
+      if (!ANION[x.s]) return { ok: false, title: 'These cannot be mixed', why: `${x.n} does not form simple negative ions with metals.`, tip: '' };
+      return { ok: true, ionic: true };
+    }
+    if (covOf(p.s, q.s)) return { ok: true, covalent: true };
+    if (p.c === q.c && p.c === 'hg') return { ok: false, title: 'Two halogens: not a useful mix', why: 'Halogens can join into rare “interhalogen” compounds, but only in specialist labs, and all are highly toxic and corrosive. They are not made in schools or daily life.', tip: 'Try a halogen with a metal such as sodium or calcium.' };
+    return { ok: false, title: `${p.n} and ${q.n} do not combine simply`, why: `These two non-metals do not form a stable compound under normal conditions that you would meet in school or daily life. Most useful non-metal compounds (water, CO₂, methane, ammonia) are already in the suggested list.`, tip: 'Try one of the suggested mixes, or pair a non-metal with a metal.' };
+  }
+
   function predict(list) {
     const els = list.map((s) => BY[s]);
     let haz = 0; const notes = [];
     els.forEach((e) => { const [h, why] = elHaz(e); if (h > haz) haz = h; if (why) notes.push(`${e.n}: ${why}.`); });
+    const c = check(list);
+    if (!c.ok) return Object.assign({ blocked: true, notes }, c);
     const key = list.slice().sort().join('+');
-    if (MIX[key]) { const r = MIX[key]; return Object.assign({ known: true }, r, { notes }); }
-    if (els.some(RAD)) return { f: '—', n: 'Radioactive material', eq: '—', see: 'Nothing you could safely watch: the danger is invisible radiation.', col: '#a3e635', haz: 2, uses: 'Radioactive elements are used only in hospitals, power stations and research under strict licences.', better: 'Never handle radioactive materials. Learn about them through simulations and from trained scientists.', life: 'Radiation can damage cells and cause cancer, but in controlled doses it also diagnoses and treats disease.', notes };
-    const gases = els.filter((e) => e.c === 'ng'), rest = els.filter((e) => e.c !== 'ng');
-    if (gases.length && rest.length < 2) return { f: 'no new substance', n: 'No reaction', eq: '—', see: 'Nothing happens.', col: '#93c5fd', haz, uses: 'Noble gases have a full outer shell of electrons, so they almost never react. That is why argon protects welding and helium is safe in balloons.', better: 'Use noble gases where you need something that will not react.', life: 'Neon signs, argon in light bulbs and helium balloons all rely on this.', notes };
-    if (rest.length !== els.length) { const r = predict(rest.map((e) => e.s)); r.notes = notes; r.see = 'The noble gas does not join in. ' + r.see; return r; }
-    if (els.every((e) => METAL.has(e.c))) return { f: els.map((e) => e.s).join('–') + ' alloy', n: 'An alloy (a mixture of metals)', eq: 'melt and mix: no new compound, the metals share electrons', see: 'A new metal with mixed properties, often harder than the pure metals.', col: '#cbd5e1', haz, uses: 'Alloys are designed to be stronger, lighter or more rust-proof than pure metals: steel, brass, bronze, solder and aircraft alloys are examples.', better: 'Alloys are made in foundries with protective equipment; molten metal causes severe burns.', life: 'Most metal objects around you are alloys, not pure metals.', notes };
-    if (els.length === 2) {
-      const m = els.find((e) => METAL.has(e.c)), x = els.find((e) => !METAL.has(e.c));
-      if (m && x && ANION[x.s]) {
-        const mc = MCH[m.s] || (m.c === 'am' ? 1 : m.c === 'ae' ? 2 : m.c === 'la' || m.c === 'ac' ? 3 : 2), [ac, an] = ANION[x.s], g = gcd(mc, ac), a = ac / g, b = mc / g;
-        const name = (m.c === 'tm' || m.s === 'Sn' || m.s === 'Pb' ? `${m.n.toLowerCase()}(${ROMAN[mc]})` : m.n.toLowerCase()) + ' ' + an;
-        return { f: m.s + SUB(a) + x.s + SUB(b), n: name[0].toUpperCase() + name.slice(1), eq: `metal ion ${m.s}${mc > 1 ? mc : ''}+ and ${x.s}${ac > 1 ? ac : ''}− combine so the charges cancel`, see: 'The metal gives electrons to the non-metal, forming an ionic solid.', col: CAT[m.c][2], haz: Math.max(haz, ['P', 'H'].includes(x.s) ? 1 : 0), uses: ANION_USE[an], better: 'This is a predicted compound. Real reactions may need heat or form other products; check with a teacher.', life: `Charges: ${m.s} usually forms ${mc}+ ions and ${x.s} forms ${ac}− ions. ${a > 1 || b > 1 ? `So ${a} × ${mc} = ${b} × ${ac}.` : 'They balance one to one.'}`, notes, predicted: true };
-      }
-      const ck = [els[0].s, els[1].s].sort().join('+'), cov = COVALENT[ck] || COVALENT[[els[1].s, els[0].s].join('+')] || COVALENT[[els[0].s, els[1].s].join('+')];
-      if (!m) return { f: cov ? cov[0] : 'covalent molecule', n: cov ? cov[1] : 'A covalent compound', eq: 'non-metal atoms share electrons', see: 'Non-metals share electron pairs to form molecules (often gases or liquids).', col: '#e9d5ff', haz: Math.max(haz, cov ? 1 : 0), uses: cov ? cov[2] : 'Many covalent compounds are gases, liquids or soft solids, such as water, carbon dioxide, methane and plastics.', better: 'Covalent gases can be toxic; reactions between non-metals belong in a fume cupboard with a teacher.', life: 'Most substances in living things are covalent molecules.', notes, predicted: !cov };
+    if (MIX[key]) { const r = MIX[key]; return Object.assign({ known: true }, r, { app: r.uses + ' ' + r.life, notes }); }
+    if (c.alloy) return { f: els.map((e) => e.s).join('–') + ' alloy', n: 'An alloy (a mixture of metals)', eq: 'melt and mix: no new compound, the metals share electrons', see: 'A new metal with mixed properties, often harder than the pure metals.', col: '#cbd5e1', haz, app: 'Alloys make most metal objects around you: steel in buildings and iron sheets, brass taps and instruments, bronze statues, solder in phones and light aluminium alloys in bicycles and aircraft. Engineers mix metals to make them stronger, lighter or rust-proof.', better: 'Alloys are made in foundries with protective equipment; molten metal causes severe burns.', notes };
+    const m = els.find((e) => METAL.has(e.c)), x = els.find((e) => !METAL.has(e.c));
+    if (c.ionic) {
+      const mc = MCH[m.s] || (m.c === 'am' ? 1 : m.c === 'ae' ? 2 : m.c === 'la' || m.c === 'ac' ? 3 : 2), [ac, an] = ANION[x.s], g = gcd(mc, ac), a = ac / g, b = mc / g;
+      const name = (m.c === 'tm' || m.s === 'Sn' || m.s === 'Pb' ? `${m.n.toLowerCase()}(${ROMAN[mc]})` : m.n.toLowerCase()) + ' ' + an;
+      return { f: m.s + SUB(a) + x.s + SUB(b), n: name[0].toUpperCase() + name.slice(1), eq: `${m.s}${mc > 1 ? mc : ''}+ and ${x.s}${ac > 1 ? ac : ''}− ions: ${a} × ${mc} = ${b} × ${ac}, so the charges cancel`, see: 'The metal gives electrons to the non-metal, forming a solid made of ions (a salt-like crystal).', col: CAT[m.c][2], haz: Math.max(haz, ['P', 'H'].includes(x.s) ? 1 : 0), app: ANION_USE[an] + ' ' + ANION_LIFE[an], better: 'This compound is predicted from the usual charges. Real reactions may need heat or form other products; industries usually get these compounds from ores or safer reactions.', notes, predicted: true };
     }
-    return { f: '?', n: 'Not in the simulation yet', eq: '—', see: 'This combination is not in our reaction list.', col: '#e5e7eb', haz, uses: 'Try two elements at a time, or pick one of the suggested mixes below.', better: 'Real chemists check reaction databases and safety data sheets before mixing anything.', life: 'There are millions of known compounds; this simulator shows the most important ones for school and daily life.', notes };
+    const cov = covOf(els[0].s, els[1].s);
+    return { f: cov[0], n: cov[1], eq: 'non-metal atoms share electrons (covalent bonds)', see: 'The atoms share electron pairs and form molecules.', col: '#e9d5ff', haz: /poison|toxic|dangerous|banned/i.test(cov[2]) ? 2 : Math.max(haz, 1), app: cov[2], better: 'Reactions between non-metals often make toxic gases; they belong in a fume cupboard with a qualified person.', notes };
   }
 
   /* ---------- 5. Page ---------- */
@@ -268,6 +312,7 @@
           <section class="panel mixer">
             <div class="mixhead"><h2>Mixing bowl</h2><div><button class="btn" id="mclear">Clear</button> <button class="btn primary" id="mgo">Mix</button></div></div>
             <div class="bowlzone" id="bowlzone"><canvas id="mixcv" aria-label="Mixing bowl"></canvas><div class="bowlchips" id="bowlchips"></div></div>
+            <div class="mixstat" id="mixstat" aria-live="polite"></div>
             <div class="suggest"><span>Try:</span>${SUGGEST.map((k) => `<button class="sg" data-mix="${k}">${k.split('+').join(' + ')}</button>`).join('')}</div>
             <div id="mixres"></div>
           </section>
@@ -322,17 +367,34 @@
   function flash(msg) { const r = document.getElementById('mixres'); r.innerHTML = `<div class="feedback no">${msg}</div>`; }
   function drawChips() {
     const c = document.getElementById('bowlchips');
+    const st = document.getElementById('mixstat'), go = document.getElementById('mgo');
+    if (st && go) {
+      const k = bowl.length >= 2 ? check(bowl) : null;
+      go.disabled = !k || !k.ok;
+      st.className = 'mixstat ' + (!k ? '' : k.ok ? 'ok' : 'no');
+      st.innerHTML = !k ? (bowl.length ? 'Add one more element.' : '') : k.ok ? '✓ These can react. Press <b>Mix</b>.' : `✕ <b>Cannot be mixed:</b> ${k.title}. <button class="linkbtn" id="whyno">Why?</button>`;
+      const w = document.getElementById('whyno'); if (w) w.addEventListener('click', doMix);
+    }
     c.innerHTML = bowl.length ? bowl.map((s) => `<span class="bchip" style="--c:${CAT[BY[s].c][2]}">${s}<button aria-label="Remove ${BY[s].n}" data-rm="${s}">×</button></span>`).join('') : '<span class="bhint">Drag elements here, or press “Add to mixer”</span>';
     c.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bowl = bowl.filter((x) => x !== b.dataset.rm); lastResult = null; drawChips(); document.getElementById('mixres').innerHTML = ''; }));
   }
   function doMix() {
     if (bowl.length < 2) return flash('Add at least two elements to mix.');
-    const r = predict(bowl); lastResult = r; mixT = performance.now() / 1000;
+    const r = predict(bowl); mixT = performance.now() / 1000;
+    if (r.blocked) {
+      lastResult = { blocked: true };
+      document.getElementById('mixres').innerHTML = `<div class="mres blocked"><div class="mrtop"><div class="mrf nomix">✕</div><div><h3>${r.title}</h3><p class="muted-p" style="margin:2px 0 0">The simulation does not allow this mix.</p></div><span class="mrbadge blocked">Not allowed</span></div>
+        <div class="whybox"><h4>Why it cannot be mixed</h4><p>${r.why}</p>${r.tip ? `<p class="tip">💡 ${r.tip}</p>` : ''}</div>
+        ${r.notes.length ? `<ul class="mrnotes">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}</div>`;
+      return;
+    }
+    lastResult = r;
     const lvl = ['safe', 'caution', 'danger'][r.haz];
     document.getElementById('mixres').innerHTML = `<div class="mres ${lvl}">
       <div class="mrtop"><div class="mrf" style="--c:${r.col}">${r.f}</div><div><h3>${r.n}</h3><code>${r.eq}</code></div><span class="mrbadge ${lvl}">${['Safe in daily life', 'Caution', 'Harmful'][r.haz]}</span></div>
       ${r.predicted ? '<p class="muted-p">Predicted from the usual charges of the elements.</p>' : ''}
-      <div class="mrgrid"><div><h4>What you would see</h4><p>${r.see}</p></div><div><h4>What it can be used for</h4><p>${r.uses}</p></div><div><h4>Better and safer way</h4><p>${r.better}</p></div><div><h4>In real life</h4><p>${r.life}</p></div></div>
+      <div class="appbox"><h4>🌍 Real-life application</h4><p>${r.app}</p></div>
+      <div class="mrgrid"><div><h4>What you would see</h4><p>${r.see}</p></div><div><h4>Better and safer way</h4><p>${r.better}</p></div></div>
       ${r.notes.length ? `<ul class="mrnotes">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}
       <div class="mrwarn ${lvl}">${r.haz === 2 ? '<b>⚠ Harmful. Do not try this in real life.</b> Only qualified professionals with proper equipment and safety training should ever handle these substances.' : r.haz === 1 ? '<b>⚠ Caution.</b> Do not mix these in real life without a qualified professional (teacher, chemist or lab technician) supervising you.' : '<b>Note.</b> Even safe-looking reactions should only be done in real life with a teacher or professional present.'}</div></div>`;
   }
@@ -343,7 +405,11 @@
     const cx = W / 2, cy = H * 0.5, R = Math.min(W * 0.36, H * 0.42), age = t - mixT;
     ctx.fillStyle = 'rgba(148,163,184,.15)'; ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.9, R * 1.05, R * 0.18, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0.05 * Math.PI, 0.95 * Math.PI); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.stroke();
-    if (lastResult) {
+    if (lastResult && lastResult.blocked) {
+      bowl.forEach((sy, i) => { const sep = Math.min(1, age * 1.5), x = cx + (i - (bowl.length - 1) / 2) * R * 0.5 * (1 + sep * 0.4), y = cy + R * 0.45; K.circle(ctx, x, y, 14, CAT[BY[sy].c][2], '#1f2937', 1.5); K.text(ctx, sy, x, y, { size: 11, align: 'center', color: '#fff' }); });
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5; const s2 = R * 0.35; ctx.beginPath(); ctx.moveTo(cx - s2, cy - s2 * 0.2 - s2); ctx.lineTo(cx + s2, cy - s2 * 0.2 + s2); ctx.moveTo(cx + s2, cy - s2 * 0.2 - s2); ctx.lineTo(cx - s2, cy - s2 * 0.2 + s2); ctx.stroke();
+      K.pill(ctx, 'cannot be mixed', cx, cy - R - 2, { size: 11, bg: '#fecaca' });
+    } else if (lastResult) {
       const k = Math.min(1, age / 1.2);
       if (age < 0.6) { ctx.fillStyle = `rgba(253,224,71,${0.8 - age})`; ctx.beginPath(); ctx.arc(cx, cy, R * (0.6 + age), 0, 7); ctx.fill(); }
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0.05 * Math.PI, 0.95 * Math.PI); ctx.closePath(); ctx.clip();

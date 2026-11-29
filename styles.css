@@ -540,3 +540,18 @@ body.present .wrap { max-width: none; }
 .mrwarn.danger{background:rgba(220,38,38,.14)}.mrwarn.caution{background:rgba(245,158,11,.16)}.mrwarn.safe{background:rgba(37,99,235,.08)}
 @media (max-width:900px){.mixgrid{grid-template-columns:minmax(0,1fr)}.mrgrid{grid-template-columns:minmax(0,1fr)}}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.mixstat{min-height:22px;font-size:14px;margin:-4px 0 10px;padding:6px 10px;border-radius:8px}
+.mixstat:empty{padding:0}
+.mixstat.ok{background:rgba(22,163,74,.12);color:var(--ink)}
+.mixstat.no{background:rgba(220,38,38,.12);color:var(--ink)}
+.linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+#mgo:disabled{opacity:.45;cursor:not-allowed}
+.mres.blocked{border-color:rgba(100,116,139,.6)}
+.mrf.nomix{background:#fee2e2;color:#b91c1c;font-size:24px}
+.mrbadge.blocked{background:rgba(100,116,139,.18);color:var(--ink)}
+.whybox{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px}
+.whybox h4,.appbox h4{margin:0 0 6px;font-size:14px}
+.whybox p{margin:0}
+.whybox .tip{margin-top:8px;color:var(--muted);font-size:14px}
+.appbox{margin-top:12px;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(22,163,74,.14));border:1px solid rgba(22,163,74,.35)}
+.appbox p{margin:0;font-size:15px}
