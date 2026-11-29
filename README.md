@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-35 interactive formulas, organised by class from Primary 6 to Senior 6. Learners pick their class on the home page and see the formulas for that year.
+66 interactive formulas, organised by class from Primary 6 to Senior 6, plus a virtual chemistry lab and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -19,6 +19,12 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 | S4 | Projectile motion · Wave equation `v = fλ` | Ideal gas law `PV = nRT` | Quadratic formula · Compound interest |
 | S5 | Period of a pendulum | The pH scale | Derivative (slope at a point) · Line of best fit · Bayes' theorem |
 | S6 | Photoelectric effect | Radioactive decay and half-life · Arrhenius equation | Integration (area under a curve) · Gradient descent · An artificial neuron |
+
+**Also added (more formulas):** P6 area and perimeter, the mean, mass and weight · S1 temperature scales, percentage composition, scale and ratio · S2 pressure on solids, kinetic and potential energy, concentration, probability · S3 Hooke's law, efficiency, dilution, volume of a cylinder · S4 Newton's second law, the lens formula, resistors in series and parallel, centripetal force, Coulomb's law, molar gas volume, percentage yield, sequences, binary search · S5 gravitation, the equilibrium constant, standard deviation · S6 Gibbs free energy, Faraday's law of electrolysis, capacitors, E = mc², z-scores.
+
+**Chemistry lab (`#lab`):** drag chemicals from the shelf onto the beaker (or tap them). The lab simulates neutralisation with a live pH meter and indicators (universal, phenolphthalein, litmus), metals with acids (and copper not reacting), carbonates and baking soda, displacement with copper sulfate and silver nitrate, precipitates, the MnO₂ catalyst, the iodine–starch test, the limewater test, and gas tests with lighted and glowing splints. Each reaction shows what you see, the equation and why it happens, and seven challenges guide the learner.
+
+**Games (`#games`):** Formula race (60-second race using the practice bank, by class), Memory match (pair formulas with their names), Target launcher (projectile levels with walls), Balance the equation (11 equations with atom-count bars), and Binary bulbs (make the number against the clock).
 
 Topics build on each other across the years: simple interest (P6) leads to compound interest (S4), the atom (S1) to half-life (S6), speed-time graphs (S2) to the derivative (S5) and integration (S6), and the derivative to gradient descent, the rule that trains AI models.
 
@@ -65,6 +71,9 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `scenes3d.js` | The 3D real-life scenes |
 | `stories.js` | The animated real-life cartoons, infographics and real-life problems (example 1) |
 | `learn.js` | The Understand content and real-life examples 2 and 3 |
+| `more.js` | 31 additional formulas built with a compact builder (graph, illustration, Understand, 3 examples, practice) |
+| `lab.js` | The drag-and-drop chemistry lab |
+| `games.js` | The five learning games |
 | `three.min.js` | Three.js r128 3D engine (MIT licence) |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen |
 

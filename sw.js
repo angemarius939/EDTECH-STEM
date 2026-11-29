@@ -1,8 +1,8 @@
 /* Offline support for CHP.
    Network first: learners always get the newest version when online,
    and the saved copy is used when the internet is weak or missing. */
-const CACHE = 'chp-v6';
-const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './scenes3d.js', './stories.js', './learn.js', './three.min.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
+const CACHE = 'chp-v7';
+const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './scenes3d.js', './stories.js', './learn.js', './more.js', './lab.js', './games.js', './three.min.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

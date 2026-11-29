@@ -143,12 +143,15 @@
   let cur = null; // running module context
 
   /* ---------- routing ---------- */
+  CHP.PAGES = CHP.PAGES || {};
   function route() {
     const h = location.hash.replace('#', '');
     const m = CHP.modules.find((x) => 'm-' + x.id === h);
     stop();
+    if (CHP.pageStop) { try { CHP.pageStop(); } catch (e) { /* ignore */ } CHP.pageStop = null; }
     document.body.classList.remove('present');
-    if (m) openModule(m); else renderHome();
+    document.querySelectorAll('.topnav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + (CHP.PAGES[h] ? h : m ? '' : 'home')));
+    if (m) openModule(m); else if (CHP.PAGES[h]) { const pg = CHP.PAGES[h]; document.title = pg.title + ' · CHP Learning Lab'; pg.render(app); } else renderHome();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -184,6 +187,10 @@
         <h3>Your progress · ${year === 'all' ? 'all classes' : yearName(year)}</h3>${counts}
       </div>
     </section>
+    <div class="wrap features">
+      <a class="feat chem" href="#lab"><span class="feat-k">New · Chemistry</span><b>Virtual chemistry lab</b><small>Drag chemicals into a beaker, watch reactions, test gases and read the pH.</small></a>
+      <a class="feat comp" href="#games"><span class="feat-k">New · All subjects</span><b>Learning games</b><small>Formula race, memory match, target launcher, equation balancer and binary bulbs.</small></a>
+    </div>
     <nav class="wrap years" aria-label="Choose your class">
       <span class="years-label">Choose your class</span>
       <div class="years-row">
@@ -381,7 +388,7 @@
     const pane = document.getElementById('pane');
     cur.story = null;
     if (tab === 'why') { renderWhy(pane); return; }
-    if (tab === 'real' && CHP.STORIES && CHP.STORIES[m.id]) { renderStory(pane); return; }
+    if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }
     if (tab === 'real') {
       const r = m.real;
       pane.innerHTML = `<span class="place">${r.place}</span><h3>${r.title}</h3>${r.text.map((t) => `<p>${t}</p>`).join('')}${r.preset ? '<button class="btn primary" id="loadreal">Load this example into the simulation</button>' : ''}`;
@@ -421,7 +428,7 @@
   const fmtAns = (x, unit) => (unit === 'RWF' ? U.money(x) : U.fmt(x, 4));
   function renderStory(pane) {
     const { m } = cur, r = m.real, S = CHP.STORIES[m.id], L = (CHP.LEARN || {})[m.id];
-    const exs = [{ kind: 'story', place: r.place, title: r.title, text: r.text, preset: r.preset }].concat(L ? L.ex.map((e) => Object.assign({ kind: 'scene' }, e)) : []);
+    const exs = (S ? [{ kind: 'story', place: r.place, title: r.title, text: r.text, preset: r.preset }] : []).concat(L ? L.ex.map((e) => Object.assign({ kind: 'scene' }, e)) : []);
     pane.innerHTML = `
       ${exs.length > 1 ? `<div class="exnav" role="tablist" aria-label="Real-life examples">${exs.map((e, i) => `<button class="exchip" role="tab" data-ex="${i}" aria-selected="${i === 0}"><span>Example ${i + 1}</span><b>${e.title}</b><small>${e.place}</small></button>`).join('')}</div>` : ''}
       <div class="exbody">
@@ -438,7 +445,7 @@
         </div>
       </div>`;
     const cv = document.getElementById('storycv');
-    cur.story = { S, cv, ctx: cv.getContext('2d'), v: S.ex, t0: cur.t, n: 0, exs };
+    cur.story = { S, cv, ctx: cv.getContext('2d'), v: S ? S.ex : null, t0: cur.t, n: 0, exs };
     sizeStory();
     const pick = (i) => {
       pane.querySelectorAll('[data-ex]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.ex === i));
