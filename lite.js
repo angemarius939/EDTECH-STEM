@@ -45,7 +45,7 @@
     const label = (k) => { const q = params.find((x) => x.id === k); return q ? q.label : k; };
     const unitOf = (k) => { const q = params.find((x) => x.id === k); return q && q.unit ? ' ' + q.unit : ''; };
     Q({
-      id: d.id, subject: d.s, topic: d.t, year: d.y, title: d.title, keywords: d.k || d.title.toLowerCase(),
+      id: d.id, sc3: d.sc, subject: d.s, topic: d.t, year: d.y, title: d.title, keywords: d.k || d.title.toLowerCase(),
       formula: d.f, summary: d.sum,
       vars: d.v.map((x) => ({ sym: x[0], v: x[3], name: x[1], unit: x[2] })),
       params, x: d.x || params[0].id, y: (p) => d.o(p)[qi][1], yLabel: d.yl || first[0].toLowerCase() + (first[2] ? ' (' + first[2] + ')' : ''), yUnit: first[2],

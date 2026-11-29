@@ -9,7 +9,7 @@
 
   function Q(d) {
     const m = {
-      id: d.id, subject: d.subject, topic: d.topic, year: d.year, title: d.title, formula: d.formula, summary: d.summary,
+      id: d.id, sc3: d.sc3, subject: d.subject, topic: d.topic, year: d.year, title: d.title, formula: d.formula, summary: d.summary,
       keywords: d.keywords, vars: d.vars, params: d.params, real: d.real || { place: d.learn.ex[0].place, title: d.learn.ex[0].title, text: [d.learn.ex[0].text] },
       predict: d.predict, practice: d.practice,
       live(p) { const c = d.calc(p); return { results: c.res, steps: c.steps }; },

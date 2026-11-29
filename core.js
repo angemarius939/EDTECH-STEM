@@ -262,7 +262,7 @@
           <div class="stage">
             <div class="stagewrap"><canvas id="cv" role="img" aria-label="Interactive simulation of ${m.title}"></canvas><div id="v3wrap" hidden></div></div>
             <div class="stagebar">
-              ${CHP.SCENES && CHP.SCENES[m.id] ? `<div class="seg" role="group" aria-label="View"><button class="segb" id="v2d" aria-pressed="true">2D lab</button><button class="segb" id="v3d" aria-pressed="false">3D real life</button></div>` : ''}
+              ${CHP.scene3d ? `<div class="seg" role="group" aria-label="View"><button class="segb" id="v2d" aria-pressed="true">2D lab</button><button class="segb" id="v3d" aria-pressed="false">3D real life</button></div>` : ''}
               <button class="btn" id="play">Pause</button>
               <button class="btn" id="reset">Reset values</button>
               ${(m.actions || []).map((a, i) => `<button class="btn" data-act="${i}">${a.label}</button>`).join('')}
@@ -359,7 +359,7 @@
     sizeCanvas();
     refresh();
     cur.raf = requestAnimationFrame(frame);
-    if (CHP.SCENES && CHP.SCENES[m.id]) {
+    if (CHP.scene3d) {
       document.getElementById('v2d').addEventListener('click', () => setMode('2d'));
       document.getElementById('v3d').addEventListener('click', () => setMode('3d'));
       if (store.get('view', '2d') === '3d') setMode('3d');
@@ -385,6 +385,7 @@
   function refresh() {
     if (!cur) return;
     const out = cur.m.live(cur.p, cur.st);
+    CHP.lastOut = out;
     if (CHP.onRefresh) { try { CHP.onRefresh(out); } catch (e) { /* game hook */ } }
     document.getElementById('results').innerHTML = out.results.map((r) => `<div class="res"><small>${r[0]}</small><b>${typeof r[1] === 'number' ? U.fmt(r[1]) : r[1]}</b><i>${r[2] || ''}</i></div>`).join('');
     document.getElementById('steps').innerHTML = out.steps.map((x) => `<div${x.startsWith('!') ? ' class="note"' : ''}>${x.replace(/^!/, '')}</div>`).join('');
@@ -680,7 +681,7 @@
       .catch(() => { wrap.innerHTML = '<p class="v3msg">The 3D engine could not load. Check the internet connection, or use the 2D lab.</p>'; });
   }
   function init3d() {
-    const T = window.THREE, sc = CHP.SCENES[cur.m.id], wrap = document.getElementById('v3wrap');
+    const T = window.THREE, sc = CHP.scene3d(cur.m), wrap = document.getElementById('v3wrap');
     let renderer;
     try { renderer = new T.WebGLRenderer({ antialias: true }); } catch (e) { wrap.innerHTML = '<p class="v3msg">This device cannot show 3D graphics. The 2D lab still works.</p>'; return; }
     wrap.innerHTML = '';
