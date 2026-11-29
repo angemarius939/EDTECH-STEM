@@ -193,6 +193,7 @@
     <div class="wrap features">
       <a class="feat chem" href="#lab"><span class="feat-k">New · Chemistry</span><b>Virtual chemistry lab</b><small>Drag chemicals into a beaker, watch reactions, test gases and read the pH.</small></a>
       <a class="feat chem" href="#elements"><span class="feat-k">New · Chemistry</span><b>Periodic table and element mixer</b><small>All 118 elements, what each is used for, and what forms when you mix them, with safety notes.</small></a>
+      <a class="feat phys" href="#physlab"><span class="feat-k">New · Physics</span><b>Virtual physics lab</b><small>Seven experiments — pendulum, circuits, springs, light, heating, waves and free fall — with tables, graphs and a home version.</small></a>
       <a class="feat comp" href="#games"><span class="feat-k">New · All subjects</span><b>Learning games</b><small>Formula race, memory match, target launcher, equation balancer and binary bulbs.</small></a>
     </div>
     <nav class="wrap years" aria-label="Choose your class">

@@ -584,3 +584,31 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .exmeaning p { margin: 0 0 8px; line-height: 1.6; font-size: 14px; }
 .exmeaning p:last-child { margin-bottom: 0; }
 .exmeaning[hidden] { display: none !important; }
+/* ---------- Physics lab ---------- */
+.feat.phys { border-left-color: #2563eb; }
+.feat.phys .feat-k { color: #2563eb; }
+.expnav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding-block: 4px 12px; }
+.expchip { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; cursor: pointer; color: var(--ink); font: inherit; }
+.expchip .expi { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgba(37,99,235,.12); color: #2563eb; font-size: 17px; }
+.expchip b { font-size: 13.5px; } .expchip small { color: var(--muted); font-size: 11px; }
+.expchip[aria-selected="true"] { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.25); }
+.physgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.physgrid .panel, .physinfo .panel { padding: 14px; }
+.physgrid .bench { height: 340px; border-radius: 12px; overflow: hidden; background: #f8fafc; }
+.physgrid .bench canvas { width: 100%; height: 100%; display: block; }
+.aim { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.physctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 16px; margin: 12px 0 8px; }
+.pc { display: grid; gap: 5px; font-size: 13px; } .pc span { display: flex; justify-content: space-between; gap: 8px; } .pc output { font-family: var(--f-mono, monospace); color: var(--accent); }
+.pc select { padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+.pc input[type=range] { width: 100%; accent-color: #2563eb; }
+.physbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.physside { display: grid; gap: 14px; }
+.ptable { max-height: 220px; overflow: auto; } .ptable table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--f-mono, monospace); }
+.ptable th, .ptable td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: right; } .ptable th { position: sticky; top: 0; background: var(--card); color: var(--muted); font-weight: 600; }
+.pgraph { width: 100%; height: 230px; display: block; }
+.presult p { font-size: 13.5px; line-height: 1.55; margin: 8px 0 0; }
+.pflash { font-size: 12px; color: #047857; background: rgba(16,185,129,.12); border-radius: 8px; padding: 4px 8px; margin-top: 6px; }
+.physinfo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding-block: 14px; }
+.physinfo ol { margin: 0; padding-left: 18px; line-height: 1.6; font-size: 14px; } .physinfo p { margin: 0; line-height: 1.6; font-size: 14px; }
+.physinfo .nolab { border-left: 4px solid #10b981; } .physinfo .warn { border-left: 4px solid #f59e0b; }
+@media (max-width: 860px) { .physgrid { grid-template-columns: 1fr; } .physgrid .bench { height: 280px; } }

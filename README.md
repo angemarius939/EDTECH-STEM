@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-500 interactive formulas, organised by class from Primary 6 to Senior 6 (66–78 per class), a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+500 interactive formulas, organised by class from Primary 6 to Senior 6 (66–78 per class), a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -95,6 +95,7 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lite.js`, `more5.js`–`more8.js` | Compact builder and the 142-formula library |
 | `more9.js`–`more12.js` | 250 further formulas (P6–S6) |
+| `physlab.js` | Physics lab: pendulum, Ohm’s law, springs, refraction, heating water, waves and free fall, each with a results table, graph, conclusion and home version |
 | `practical.js` | Advanced real-life questions and the no-lab practical |
 | `lab.js` | The drag-and-drop chemistry lab |
 | `games.js` | The five learning games |
