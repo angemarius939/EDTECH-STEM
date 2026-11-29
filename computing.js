@@ -8,7 +8,7 @@
   const J = (x) => (x - 3) ** 2 + 1, dJ = (x) => 2 * (x - 3);
   function gdRestart(s, p) { s.th = p.x0; s.hist = [p.x0]; s.clock = 0; }
   CHP.register({
-    id: 'gradient-descent', subject: 'computing', topic: 'Artificial intelligence · Optimisation', level: 'S6 / University', keywords: 'machine learning learning rate loss training neural network',
+    id: 'gradient-descent', subject: 'computing', topic: 'Artificial intelligence · Optimisation', year: 'S6', keywords: 'machine learning learning rate loss training neural network',
     title: 'Gradient descent: how AI learns',
     formula: `${v('th', 'θ')}<sub>new</sub> = ${v('th', 'θ')} − ${v('a', 'α')} · <span class="frac"><span>d${v('J')}</span><span>d${v('th', 'θ')}</span></span>`,
     summary: 'An AI model learns by measuring its error J and taking small steps downhill. The learning rate α sets the step size: too small is slow, too big overshoots and can blow up.',
@@ -91,7 +91,7 @@
   };
   const RX = [400, 1500], RY = [0, 6];
   CHP.register({
-    id: 'regression', subject: 'computing', topic: 'Data science · Statistics', level: 'S5–S6', keywords: 'least squares line of best fit prediction rainfall yield statistics machine learning',
+    id: 'regression', subject: 'computing', topic: 'Data science · Statistics', year: 'S5', keywords: 'least squares line of best fit prediction rainfall yield statistics machine learning',
     title: 'Line of best fit (least squares)',
     formula: `${v('m')} = <span class="frac"><span>Σ(${v('x')} − x̄)(${v('y')} − ȳ)</span><span>Σ(${v('x')} − x̄)<sup>2</sup></span></span>`,
     summary: 'The best straight line through data is the one that makes the squared vertical gaps (the residuals) as small as possible. It is the simplest form of machine learning.',
@@ -169,7 +169,7 @@
   const PTS = Array.from({ length: 30 }, () => { const x1 = rnd() * 10, x2 = rnd() * 10; return [x1, x2, x1 * 0.9 + x2 * 0.7 + (rnd() - 0.5) * 3 > 9 ? 1 : 0]; });
   const sig = (z) => 1 / (1 + Math.exp(-z));
   CHP.register({
-    id: 'neuron', subject: 'computing', topic: 'Artificial intelligence · Neural networks', level: 'S6 / University', keywords: 'sigmoid logistic classification neural network weights bias prediction',
+    id: 'neuron', subject: 'computing', topic: 'Artificial intelligence · Neural networks', year: 'S6', keywords: 'sigmoid logistic classification neural network weights bias prediction',
     title: 'An artificial neuron',
     formula: `${v('y', 'ŷ')} = σ(${v('w1', 'w<sub>1</sub>')}${v('x1', 'x<sub>1</sub>')} + ${v('w2', 'w<sub>2</sub>')}${v('x2', 'x<sub>2</sub>')} + ${v('b')}) ,&nbsp; σ(z) = <span class="frac"><span>1</span><span>1 + e<sup>−z</sup></span></span>`,
     summary: 'A neuron weighs its inputs, adds a bias, and squeezes the total into a probability between 0 and 1. Networks of millions of these neurons power image and speech recognition.',
@@ -259,7 +259,7 @@
 
   /* 4. Bayes' theorem */
   CHP.register({
-    id: 'bayes', subject: 'computing', topic: 'Probability · Mathematics', level: 'S5–S6', keywords: 'probability conditional test false positive diagnosis malaria medicine',
+    id: 'bayes', subject: 'computing', topic: 'Probability · Mathematics', year: 'S5', keywords: 'probability conditional test false positive diagnosis malaria medicine',
     title: 'Bayes’ theorem',
     formula: `P(${v('D')}|+) = <span class="frac"><span>${v('se', 'P(+|D)')} · ${v('pr', 'P(D)')}</span><span>P(+)</span></span>`,
     summary: 'A positive test does not always mean you have the disease. Bayes’ theorem combines how accurate the test is with how common the disease is to give the real chance.',
@@ -321,7 +321,7 @@
 
   /* 5. Compound interest */
   CHP.register({
-    id: 'compound-interest', subject: 'computing', topic: 'Mathematics · Exponential growth', level: 'S3–S6', keywords: 'exponential growth savings interest money sacco bank finance',
+    id: 'compound-interest', subject: 'computing', topic: 'Mathematics · Exponential growth', year: 'S4', keywords: 'exponential growth savings interest money sacco bank finance',
     title: 'Compound interest',
     formula: `${v('A')} = ${v('P')}<span style="font-size:1.2em">(</span>1 + <span class="frac"><span>${v('r')}</span><span>${v('n')}</span></span><span style="font-size:1.2em">)</span><sup style="font-size:.6em">${v('n')}${v('t')}</sup>`,
     summary: 'With compound interest you earn interest on your interest. Growth starts slowly and then speeds up, which is the signature of exponential functions.',

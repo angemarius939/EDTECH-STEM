@@ -6,7 +6,7 @@
 
   /* 1. Projectile motion */
   CHP.register({
-    id: 'projectile', subject: 'physics', topic: 'Mechanics · Kinematics', level: 'S4–S6', keywords: 'ball football kick range trajectory gravity',
+    id: 'projectile', subject: 'physics', topic: 'Mechanics · Kinematics', year: 'S4', keywords: 'ball football kick range trajectory gravity',
     title: 'Projectile motion',
     formula: `${v('R')} = <span class="frac"><span>${v('v')}<sup>2</sup> sin 2${v('th', 'θ')}</span><span>${v('g')}</span></span>`,
     summary: 'How far does something travel when it is launched at speed v and angle θ? Range grows with the square of speed, so doubling the speed makes it land four times further away.',
@@ -110,7 +110,7 @@
 
   /* 2. Ohm's law and power */
   CHP.register({
-    id: 'ohm', subject: 'physics', topic: 'Electricity · Circuits', level: 'S2–S6', keywords: 'current voltage resistance power bulb solar battery',
+    id: 'ohm', subject: 'physics', topic: 'Electricity · Circuits', year: 'S3', keywords: 'current voltage resistance power bulb solar battery',
     title: 'Ohm’s law and electrical power',
     formula: `${v('I')} = <span class="frac"><span>${v('V')}</span><span>${v('R')}</span></span> ,&nbsp;&nbsp; ${v('P')} = ${v('V')}${v('I')}`,
     summary: 'Voltage pushes charge around a circuit and resistance holds it back. Current is the push divided by the resistance, and power tells you how much energy is used every second.',
@@ -197,7 +197,7 @@
 
   /* 3. Simple pendulum */
   CHP.register({
-    id: 'pendulum', subject: 'physics', topic: 'Oscillations', level: 'S5–S6', keywords: 'swing period clock gravity length harmonic',
+    id: 'pendulum', subject: 'physics', topic: 'Oscillations', year: 'S5', keywords: 'swing period clock gravity length harmonic',
     title: 'Period of a pendulum',
     formula: `${v('T')} = 2π√<span class="sqrt"><span class="frac"><span>${v('L')}</span><span>${v('g')}</span></span></span>`,
     summary: 'The time for one full swing depends only on the length of the string and the strength of gravity, not on the mass of the bob, as long as the swing is small.',
@@ -265,7 +265,7 @@
 
   /* 4. Waves */
   CHP.register({
-    id: 'waves', subject: 'physics', topic: 'Waves', level: 'S3–S6', keywords: 'frequency wavelength radio sound speed',
+    id: 'waves', subject: 'physics', topic: 'Waves', year: 'S4', keywords: 'frequency wavelength radio sound speed',
     title: 'The wave equation',
     formula: `${v('v')} = ${v('f')}${v('lam', 'λ')}`,
     summary: 'Every wave, from ripples on Lake Kivu to radio signals, obeys one rule: its speed equals how many waves pass each second times the length of each wave.',

@@ -131,9 +131,15 @@
     computing: { name: 'Computing, AI & Mathematics', cls: 'comp', blurb: 'How machines learn, probability and growth' },
   };
   CHP.SUBJECTS = SUBJECTS;
+  const YEARS = [['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
+  CHP.YEARS = YEARS;
+  const yearName = (y) => (YEARS.find((x) => x[0] === y) || [y, y])[1];
+  const yIdx = (y) => YEARS.findIndex((x) => x[0] === y);
+  const sIdx = (s) => Object.keys(SUBJECTS).indexOf(s);
+  const ordered = () => CHP.modules.slice().sort((a, b) => yIdx(a.year) - yIdx(b.year) || sIdx(a.subject) - sIdx(b.subject));
 
   const app = document.getElementById('app');
-  let filter = 'all', query = '';
+  let filter = 'all', query = '', year = store.get('year', 'all');
   let cur = null; // running module context
 
   /* ---------- routing ---------- */
@@ -152,16 +158,19 @@
   function cardHTML(m) {
     const s = SUBJECTS[m.subject];
     return `<button class="card ${s.cls}" data-open="${m.id}">
-      <div class="meta"><span>${m.topic}</span><span>${done[m.id] ? '<span class="done">✓ Practised</span>' : m.level}</span></div>
+      <div class="meta"><span>${m.topic}</span><span class="ybadge">${done[m.id] ? '<span class="done">✓</span> ' : ''}${m.year}</span></div>
       <h3>${m.title}</h3>
       <div class="fx">${m.formula}</div>
       <p>${m.summary}</p>
     </button>`;
   }
+  function inYear(m) { return year === 'all' || m.year === year; }
   function renderHome() {
     document.title = 'CHP Learning Lab';
+    const pool = CHP.modules.filter(inYear);
     const counts = Object.keys(SUBJECTS).map((k) => {
-      const ms = CHP.modules.filter((m) => m.subject === k);
+      const ms = pool.filter((m) => m.subject === k);
+      if (!ms.length) return '';
       const d = ms.filter((m) => done[m.id]).length;
       return `<div class="prow ${SUBJECTS[k].cls}"><span>${SUBJECTS[k].name}</span><div class="pbar"><i style="width:${(100 * d) / ms.length}%"></i></div><span class="n">${d}/${ms.length}</span></div>`;
     }).join('');
@@ -169,35 +178,47 @@
     <section class="wrap hero">
       <div>
         <h1>See the formula <em>move</em>.</h1>
-        <p>CHP turns the hardest formulas in Chemistry, Physics and Computing into live experiments. Change a value, watch what happens, see where it shows up in real life in Rwanda, then practise until it sticks.</p>
+        <p>CHP turns the formulas of Chemistry, Physics, Mathematics and Computing into live experiments, class by class from Primary 6 to Senior 6. Change a value, watch what happens, see where it shows up in daily life in Rwanda, then practise until it sticks.</p>
       </div>
       <div class="progress-box" aria-label="Your progress">
-        <h3>Your progress on this device</h3>${counts}
+        <h3>Your progress · ${year === 'all' ? 'all classes' : yearName(year)}</h3>${counts}
       </div>
     </section>
+    <nav class="wrap years" aria-label="Choose your class">
+      <span class="years-label">Choose your class</span>
+      <div class="years-row">
+        <button class="ybtn" data-y="all" aria-pressed="${year === 'all'}"><b>All</b><small>${CHP.modules.length} formulas</small></button>
+        ${YEARS.map(([k, n]) => { const c2 = CHP.modules.filter((m) => m.year === k).length; return `<button class="ybtn" data-y="${k}" aria-pressed="${year === k}" title="${n}"><b>${k}</b><small>${c2} formulas</small></button>`; }).join('')}
+      </div>
+    </nav>
     <div class="wrap toolbar" role="toolbar" aria-label="Filter formulas">
-      <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All formulas</button>
+      <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All subjects</button>
       ${Object.keys(SUBJECTS).map((k) => `<button class="chip ${SUBJECTS[k].cls}" data-f="${k}" aria-pressed="${filter === k}"><span class="dot"></span>${SUBJECTS[k].name}</button>`).join('')}
-      <input class="search" id="search" type="search" placeholder="Search formulas, e.g. pH, gravity, neuron" value="${query.replace(/"/g, '&quot;')}" aria-label="Search formulas">
+      <input class="search" id="search" type="search" placeholder="Search, e.g. pressure, circle, binary" value="${query.replace(/"/g, '&quot;')}" aria-label="Search formulas">
     </div>
     <main class="wrap" id="list"></main>
-    <footer class="wrap">CHP Learning Lab · Chemistry, Physics &amp; Computing · Built by Research Analytics and AI Solutions (RAAS) for learners in Rwanda. Simulations support, and do not replace, teacher-led lessons and hands-on practical work. Example figures marked “illustrative” are for learning only.</footer>`;
+    <footer class="wrap">CHP Learning Lab · Chemistry, Physics, Computing &amp; Mathematics · Research Analytics and AI Solutions (RAAS). Simulations support, and do not replace, teacher-led lessons and hands-on practical work. Figures marked “illustrative” are for learning only.</footer>`;
     renderList();
     app.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; renderHome(); }));
+    app.querySelectorAll('[data-y]').forEach((b) => b.addEventListener('click', () => { year = b.dataset.y; store.set('year', year); renderHome(); }));
     const s = document.getElementById('search');
     s.addEventListener('input', () => { query = s.value; renderList(); });
+  }
+  function matches(m, q) {
+    return !q || (m.title + ' ' + m.topic + ' ' + m.summary + ' ' + (m.keywords || '') + ' ' + m.year + ' ' + m.vars.map((v) => v.name).join(' ')).toLowerCase().includes(q);
   }
   function renderList() {
     const q = query.trim().toLowerCase();
     const list = document.getElementById('list');
+    // a search looks across every class; otherwise show the chosen class
+    const ms = ordered().filter((m) => (q ? true : inYear(m)) && (filter === 'all' || m.subject === filter) && matches(m, q));
     let html = '';
-    Object.keys(SUBJECTS).forEach((k) => {
-      if (filter !== 'all' && filter !== k) return;
-      const ms = CHP.modules.filter((m) => m.subject === k && (!q || (m.title + ' ' + m.topic + ' ' + m.summary + ' ' + (m.keywords || '') + ' ' + m.vars.map((v) => v.name).join(' ')).toLowerCase().includes(q)));
-      if (!ms.length) return;
-      html += `<div class="${SUBJECTS[k].cls}"><div class="section-h"><h2>${SUBJECTS[k].name}</h2><span>${SUBJECTS[k].blurb}</span></div><div class="grid">${ms.map(cardHTML).join('')}</div></div>`;
+    const groups = q || year === 'all' ? YEARS.map(([k, n]) => [n, ms.filter((m) => m.year === k), '']) : Object.keys(SUBJECTS).map((k) => [SUBJECTS[k].name, ms.filter((m) => m.subject === k), SUBJECTS[k].cls]);
+    groups.forEach(([name, items, cls]) => {
+      if (!items.length) return;
+      html += `<div class="${cls}"><div class="section-h"><h2>${name}</h2><span>${items.length} formula${items.length > 1 ? 's' : ''}</span></div><div class="grid">${items.map(cardHTML).join('')}</div></div>`;
     });
-    list.innerHTML = html || `<p class="empty">No formula matches “${q}”. Try a topic such as “energy”, “probability” or “acid”.</p>`;
+    list.innerHTML = html || `<p class="empty">No formula matches “${q}”. Try a word such as “energy”, “area” or “acid”.</p>`;
     list.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => go('m-' + b.dataset.open)));
   }
 
@@ -208,15 +229,15 @@
   }
   function openModule(m) {
     const s = SUBJECTS[m.subject];
-    const list = CHP.modules.filter((x) => x.subject === m.subject);
+    const list = ordered().filter((x) => x.year === m.year);
     const idx = list.indexOf(m);
     const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
     document.title = m.title + ' · CHP Learning Lab';
     app.innerHTML = `
     <div class="${s.cls}" id="mod">
-      <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${s.name}</span><span>/</span><span>${m.topic}</span></div>
+      <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${yearName(m.year)}</span><span>/</span><span>${s.name}</span><span>/</span><span>${m.topic}</span></div>
       <div class="wrap mhead">
-        <div><div class="tag">${s.name} · ${m.level}</div><h1>${m.title}</h1></div>
+        <div><div class="tag">${yearName(m.year)} · ${s.name}</div><h1>${m.title}</h1></div>
         <div class="mnav"><button class="btn" data-go="${prev.id}" aria-label="Previous formula">← ${prev.title}</button><button class="btn" data-go="${next.id}" aria-label="Next formula">${next.title} →</button></div>
       </div>
       <div class="wrap mgrid">

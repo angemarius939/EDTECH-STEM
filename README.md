@@ -2,26 +2,32 @@
 
 **Chemistry, Physics & Computing (including AI and Mathematics)**
 
-CHP is a web platform that helps secondary learners in Rwanda understand hard formulas by watching them work. For each formula, learners move sliders and see a live simulation respond, read a worked calculation that uses their own numbers, connect the formula to a real situation in Rwanda, and practise with questions that get new numbers every time.
+CHP is a web platform that helps learners in Rwanda, from Primary 6 to Senior 6, understand hard formulas by watching them work. For each formula, learners move sliders and see a live simulation respond, read a worked calculation that uses their own numbers, connect the formula to a real situation in Rwanda, and practise with questions that get new numbers every time.
 
 CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the EDTECH STEM work, in line with the SciMata Africa approach: *See it. Simulate it. Understand it.* Simulations support teacher-led lessons and hands-on practical work. They do not replace them.
 
 ## What is inside
 
-13 interactive formulas in three subjects:
+35 interactive formulas, organised by class from Primary 6 to Senior 6. Learners pick their class on the home page and see the formulas for that year.
 
-| Subject | Formula modules |
-|---|---|
-| Chemistry | Ideal gas law `PV = nRT` · Radioactive decay and half-life · The pH scale · Arrhenius equation |
-| Physics | Projectile motion · Ohm's law and electrical power · Period of a pendulum · The wave equation `v = fλ` |
-| Computing, AI & Mathematics | Gradient descent (how AI learns) · Line of best fit (least squares) · An artificial neuron (sigmoid) · Bayes' theorem · Compound interest |
+| Class | Physics | Chemistry | Computing, AI & Mathematics |
+|---|---|---|---|
+| P6 | Speed, distance and time · Law of the lever | | Circumference and area of a circle · Percentages and simple interest |
+| S1 | Density (will it float?) | Inside the atom `A = Z + N` | Straight line `y = mx + c` · Binary numbers |
+| S2 | Equations of motion · Pressure in liquids `P = ρgh` · Archimedes' principle | The mole `n = m/M` | Pythagoras' theorem |
+| S3 | Ohm's law and power · Conservation of momentum · Quantity of heat `Q = mcΔT` · Transformer equation | Rate of reaction | Trigonometry (SOH CAH TOA) |
+| S4 | Projectile motion · Wave equation `v = fλ` | Ideal gas law `PV = nRT` | Quadratic formula · Compound interest |
+| S5 | Period of a pendulum | The pH scale | Derivative (slope at a point) · Line of best fit · Bayes' theorem |
+| S6 | Photoelectric effect | Radioactive decay and half-life · Arrhenius equation | Integration (area under a curve) · Gradient descent · An artificial neuron |
+
+Topics build on each other across the years: simple interest (P6) leads to compound interest (S4), the atom (S1) to half-life (S6), speed-time graphs (S2) to the derivative (S5) and integration (S6), and the derivative to gradient descent, the rule that trains AI models.
 
 Each module has five parts:
 
 1. **Live simulation**: an animated canvas that reacts the moment a value changes. Some modules can be touched directly (drag data points, tap a learner).
 2. **The formula, explained**: hover over a symbol to highlight its meaning and its slider.
 3. **With your numbers**: the formula worked step by step with the current slider values.
-4. **Real life**: a Rwandan context (moto tyres, solar home systems, liming farm soil, milk cooling, malaria tests, SACCO savings and more), with a button that loads the example into the simulation.
+4. **Real life**: a Rwandan context (moto fares and braking, kitchen gardens, water towers, solar home systems, liming farm soil, milk cooling, malaria tests, savings groups and more), with a button that loads the example into the simulation.
 5. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
 
 Other features:
@@ -52,7 +58,9 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `index.html` | Page shell |
 | `styles.css` | Design system and layout |
 | `core.js` | Engine: module registry, routing, sliders, animation loop, practice checker, progress |
-| `chemistry.js`, `physics.js`, `computing.js` | The formula modules for each subject |
+| `lower.js` | Primary 6 and Senior 1 formulas |
+| `middle.js` | Senior 2 and Senior 3 formulas |
+| `chemistry.js`, `physics.js`, `computing.js`, `upper.js` | Senior 3 to Senior 6 formulas |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen |
 
 ## Add a new formula
@@ -61,7 +69,7 @@ Create an object and pass it to `CHP.register()` in the subject file. The engine
 
 ```js
 CHP.register({
-  id: 'kinetic-energy', subject: 'physics', topic: 'Energy', level: 'S3–S6',
+  id: 'kinetic-energy', subject: 'physics', topic: 'Energy', year: 'S3',   // P6, S1 … S6
   title: 'Kinetic energy',
   formula: 'E = ½ m v²',                 // HTML; wrap symbols in <span class="v" data-v="m">m</span> to link them
   summary: 'One or two plain sentences.',
@@ -78,10 +86,10 @@ CHP.register({
 ## Roadmap
 
 - Kinyarwanda and French translations of every module
-- Biology modules and primary-level (P4–P6) science activities
+- Biology modules and more primary-level activities (P4–P5)
 - Teacher dashboard and lesson builder; class codes for shared progress
 - A retrieval-grounded AI tutor limited to reviewed content, with age-appropriate safeguards
-- Curriculum mapping to the Rwanda Competence-Based Curriculum and review by subject experts
+- Review of every module by subject teachers and experts
 
 ## Notes on content
 

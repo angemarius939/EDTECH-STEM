@@ -7,7 +7,7 @@
 
   /* 1. Ideal gas law */
   CHP.register({
-    id: 'ideal-gas', subject: 'chemistry', topic: 'States of matter · Gases', level: 'S3–S6', keywords: 'pressure volume temperature moles tyre cylinder kinetic',
+    id: 'ideal-gas', subject: 'chemistry', topic: 'States of matter · Gases', year: 'S4', keywords: 'pressure volume temperature moles tyre cylinder kinetic',
     title: 'The ideal gas law',
     formula: `${v('P')}${v('V')} = ${v('n')}${v('R')}${v('T')}`,
     summary: 'Gas pressure comes from billions of particles hitting the walls. More particles, faster particles (hotter gas) or less space all mean more hits every second, and so more pressure.',
@@ -91,7 +91,7 @@
 
   /* 2. Radioactive decay */
   CHP.register({
-    id: 'half-life', subject: 'chemistry', topic: 'Nuclear chemistry · Kinetics', level: 'S5–S6', keywords: 'radioactive half life decay carbon dating exponential first order',
+    id: 'half-life', subject: 'chemistry', topic: 'Nuclear chemistry · Kinetics', year: 'S6', keywords: 'radioactive half life decay carbon dating exponential first order',
     title: 'Radioactive decay and half-life',
     formula: `${v('N')} = ${v('N0', 'N<sub>0</sub>')} <span>(½)</span><sup style="font-size:.6em">${v('t')} / ${v('th', 't<sub>½</sub>')}</sup>`,
     summary: 'Each unstable atom decays at a random moment, yet a large group behaves very predictably: after every half-life, half of the remaining atoms are gone.',
@@ -163,7 +163,7 @@
   const ITEMS = [['Battery acid', 0.8], ['Lemon juice', 2.2], ['Vinegar', 2.9], ['Tomato', 4.3], ['Black coffee', 5], ['Milk', 6.6], ['Pure water', 7], ['Blood', 7.4], ['Baking soda', 8.3], ['Soap', 10], ['Ammonia', 11.5], ['Bleach', 12.6]];
   const pow10 = (e) => { const m = Math.pow(10, e - Math.floor(e)); return m.toFixed(1) + ' × 10' + U.sup(Math.floor(e)); };
   CHP.register({
-    id: 'ph', subject: 'chemistry', topic: 'Acids and bases', level: 'S2–S6', keywords: 'acid base hydrogen ion logarithm soil lime indicator',
+    id: 'ph', subject: 'chemistry', topic: 'Acids and bases', year: 'S5', keywords: 'acid base hydrogen ion logarithm soil lime indicator',
     title: 'The pH scale',
     formula: `pH = −log<sub>10</sub>[${v('H', 'H<sup>+</sup>')}]`,
     summary: 'pH counts powers of ten. Each step down the scale means ten times more hydrogen ions, so a pH 3 drink is a hundred times more acidic than a pH 5 one.',
@@ -241,7 +241,7 @@
 
   /* 4. Arrhenius equation */
   CHP.register({
-    id: 'arrhenius', subject: 'chemistry', topic: 'Reaction rates', level: 'S5–S6', keywords: 'activation energy temperature rate constant milk spoil fridge catalyst',
+    id: 'arrhenius', subject: 'chemistry', topic: 'Reaction rates', year: 'S6', keywords: 'activation energy temperature rate constant milk spoil fridge catalyst',
     title: 'The Arrhenius equation',
     formula: `${v('k')} = ${v('A')} e<sup style="font-size:.6em">−${v('Ea', 'E<sub>a</sub>')} / ${v('R')}${v('T')}</sup>`,
     summary: 'Molecules only react when they collide with enough energy. A small rise in temperature greatly increases the share of molecules with that energy, so reactions speed up quickly.',
