@@ -25,30 +25,44 @@
       switch (type) {
         case 'sun': K.sun(ctx, X(a), Y(b), 13 * s, t); break;
         case 'cloud': K.cloud(ctx, X(a) + Math.sin(t * 0.3) * 6, Y(b), (it[3] || 1) * s); break;
-        case 'tree': K.tree(ctx, X(a), Y(b), (it[3] || 1) * s); break;
-        case 'house': K.house(ctx, X(a), Y(b), (it[3] || 1) * s, o.wall, o.roof); break;
-        case 'person': K.person(ctx, X(a) + mv, Y(b), (it[3] || 1) * s, Object.assign({}, o, o.wave ? { arm: 2.4 + Math.sin(t * 4) * 0.4 } : {})); break;
+        case 'tree': { ctx.save(); ctx.translate(X(a), Y(b)); ctx.rotate(Math.sin(t * 1.3 + a * 9) * 0.035); K.tree(ctx, 0, 0, (it[3] || 1) * s); ctx.restore(); break; }
+        case 'house': { const hs = (it[3] || 1) * s; K.house(ctx, X(a), Y(b), hs, o.wall, o.roof); for (let k = 0; k < 3; k++) { const ph = (t * 0.35 + k / 3) % 1; ctx.fillStyle = `rgba(203,213,225,${0.55 * (1 - ph)})`; ctx.beginPath(); ctx.arc(X(a) + 12 * hs + Math.sin(ph * 6 + k) * 4 * hs, Y(b) - 50 * hs - ph * 40 * hs, (4 + ph * 7) * hs, 0, 7); ctx.fill(); } break; }
+        case 'person': K.person(ctx, X(a) + mv, Y(b) - Math.abs(Math.sin(t * 2 + a * 7)) * 2 * s, (it[3] || 1) * s, Object.assign({}, o, o.wave ? { arm: 2.4 + Math.sin(t * 4) * 0.4 } : (o.arm == null ? { arm: 0.3 + Math.sin(t * 1.6 + a * 5) * 0.18, arm2: o.arm2 == null ? -0.3 + Math.sin(t * 1.6 + a * 5 + 1) * 0.18 : o.arm2 } : {}))); break;
         case 'moto': K.moto(ctx, X(a) + mv, Y(b), (it[3] || 1) * s, o.color || '#dc2626', t, o.rider !== false); break;
         case 'bus': K.bus(ctx, X(a) + mv, Y(b), (it[3] || 1) * s, o.color || '#f59e0b', t); break;
-        case 'pill': K.pill(ctx, it[3], X(a), Y(b), { size: 11, bg: o.bg, align: o.align }); break;
-        case 'coins': for (let i = 0; i < it[3]; i++) K.coin(ctx, X(a), Y(b) - i * 5 * s, 8 * s); break;
+        case 'pill': K.pill(ctx, it[3], X(a), Y(b) + Math.sin(t * 1.8 + a * 6) * 2.5 * s, { size: 11, bg: o.bg, align: o.align }); break;
+        case 'coins': { for (let i = 0; i < it[3]; i++) K.coin(ctx, X(a), Y(b) - i * 5 * s, 8 * s); const sp = (t * 1.2) % 1; CHP.util.dot(ctx, X(a) - 5 * s + sp * 10 * s, Y(b) - (it[3] - 1) * 5 * s - 2 * s, 2.2 * s * Math.sin(sp * Math.PI), 'rgba(255,255,255,.95)'); break; }
         case 'bulb': K.bulb(ctx, X(a), Y(b), (it[3] || 8) * s, o.glow == null ? 0.8 + Math.sin(t * 3) * 0.1 : o.glow); break;
-        case 'phone': K.phone(ctx, X(a), Y(b), (it[3] || 1) * s, o.screen); break;
+        case 'phone': { K.phone(ctx, X(a), Y(b), (it[3] || 1) * s, o.screen); const ps = (it[3] || 1) * s; for (let k = 0; k < 3; k++) { const r = ((t * 30 + k * 12) % 36) + 4; ctx.strokeStyle = `rgba(37,99,235,${0.7 * (1 - r / 40)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(a), Y(b) - 30 * ps, r * ps, -2.4, -0.7); ctx.stroke(); } break; }
         case 'ball': { const hop = o.hop ? Math.abs(Math.sin(t * 2)) * o.hop * H : 0; K.ball(ctx, X(a) + mv, Y(b) - hop, 7 * s); break; }
-        case 'box': K.rr(ctx, X(a), Y(b), X(it[3]), Y(it[4]), 6, it[5] || '#e5e7eb'); if (it[6]) K.text(ctx, it[6], X(a) + X(it[3]) / 2, Y(b) + Y(it[4]) / 2, { size: 11, align: 'center', color: o.fg || '#1f2937' }); break;
+        case 'box': if (mv) { ctx.save(); ctx.translate(mv, Math.sin(t * 2) * 1.5 * s); } K.rr(ctx, X(a), Y(b), X(it[3]), Y(it[4]), 6, it[5] || '#e5e7eb'); if (it[6]) K.text(ctx, it[6], X(a) + X(it[3]) / 2, Y(b) + Y(it[4]) / 2, { size: 11, align: 'center', color: o.fg || '#1f2937' }); if (mv) ctx.restore(); break;
         case 'line': K.line(ctx, [[X(a), Y(b)], [X(it[3]), Y(it[4])]], it[5] || '#1f2937', it[6] || 2, o.dash); break;
         case 'arrow': CHP.util.arrow(ctx, X(a), Y(b), X(it[3]), Y(it[4]), it[5] || '#dc2626', 3); break;
-        case 'circle': K.circle(ctx, X(a), Y(b), (it[3] || 10) * s, it[4] || '#9ca3af'); break;
+        case 'circle': K.circle(ctx, X(a), Y(b), (it[3] || 10) * s * (1 + Math.sin(t * 2.2 + a * 4) * 0.04), it[4] || '#9ca3af'); break;
         case 'text': K.text(ctx, it[3], X(a), Y(b), { size: (o.size || 12), align: 'center', color: o.color || '#1f2937' }); break;
         case 'flame': for (let i = -1; i <= 1; i++) K.flame(ctx, X(a) + i * 10 * s, Y(b), s, t + i); break;
         case 'rain': for (let i = 0; i < 14; i++) { const ph = (t * 0.9 + i / 14) % 1; K.drop(ctx, X(a) + (i % 7) * 10 * s, Y(b) + ph * (gy - Y(b)), 2.5 * s); } break;
-        case 'water': ctx.fillStyle = 'rgba(59,130,246,.45)'; ctx.fillRect(X(a), Y(b), X(it[3]), Y(it[4])); break;
+        case 'water': { ctx.fillStyle = 'rgba(59,130,246,.45)'; ctx.fillRect(X(a), Y(b), X(it[3]), Y(it[4])); const pts = []; for (let x = 0; x <= X(it[3]); x += 4) pts.push([X(a) + x, Y(b) + Math.sin(x / 9 + t * 3) * 1.8 * s]); K.line(ctx, pts, 'rgba(255,255,255,.75)', 1.5); break; }
         case 'tower': K.line(ctx, [[X(a) - 14 * s, gy], [X(a), Y(b)], [X(a) + 14 * s, gy]], it[3] || '#dc2626', 3); for (let k = 0; k < 4; k++) { const r = ((t * 50 + k * 40) % 160) + 10; ctx.strokeStyle = `rgba(37,99,235,${1 - r / 170})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(a), Y(b), r * s, -0.7, 0.7); ctx.stroke(); } break;
         case 'road': ctx.fillStyle = '#4b5563'; ctx.fillRect(0, Y(a), W, 20 * s); for (let x = (t * 30) % 30; x < W; x += 30) K.line(ctx, [[x, Y(a) + 10 * s], [x + 14, Y(a) + 10 * s]], '#f9fafb', 2); break;
         case 'atom': { const cx = X(a), cy = Y(b); K.circle(ctx, cx, cy, 8 * s, '#ef4444'); for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(148,163,184,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, 30 * s, 12 * s, k, 0, 7); ctx.stroke(); const an = t * 2 + k * 2; CHP.util.dot(ctx, cx + Math.cos(an) * 30 * s * Math.cos(k) - Math.sin(an) * 12 * s * Math.sin(k), cy + Math.cos(an) * 30 * s * Math.sin(k) + Math.sin(an) * 12 * s * Math.cos(k), 3 * s, '#60a5fa'); } break; }
         default: break;
       }
     });
+    K.ambient(ctx, W, H, sc.bg, t, gy, s);
+  };
+  /* gentle background life so every example scene moves */
+  K.ambient = function (ctx, W, H, bg, t, gy, s) {
+    const R = CHP.util.seeded;
+    if (bg === 'space' || bg === 'night') {
+      for (let i = 0; i < 24; i++) { const r = R(i + 41); const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1 + r() * 2) + i)); CHP.util.dot(ctx, r() * W, r() * (bg === 'night' ? gy * 0.7 : H), 1.3 * s, `rgba(255,255,255,${tw})`); }
+      if (bg === 'space') { const ph = (t * 0.08) % 1; ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W * (1.1 - ph * 1.4), H * (0.1 + ph * 0.3)); ctx.lineTo(W * (1.1 - ph * 1.4) + 22 * s, H * (0.1 + ph * 0.3) - 7 * s); ctx.stroke(); }
+    } else if (bg === 'room' || bg === 'lab' || bg === 'plain') {
+      for (let i = 0; i < 9; i++) { const r = R(i + 7); const ph = (t * (0.05 + r() * 0.06) + r()) % 1; const x = r() * W + Math.sin(t + i) * 6 * s, y = gy - ph * gy * 0.9; CHP.util.dot(ctx, x, y, (1.2 + r() * 1.8) * s, bg === 'lab' ? `rgba(16,185,129,${0.35 * (1 - ph)})` : `rgba(148,163,184,${0.4 * (1 - ph)})`); }
+    } else {
+      for (let i = 0; i < 2; i++) { const ph = (t * 0.045 + i * 0.5) % 1, x = -30 * s + ph * (W + 60 * s), y = H * (0.12 + i * 0.08) + Math.sin(t * 1.5 + i) * 5 * s, f = Math.sin(t * 8 + i * 2) * 4 * s; ctx.strokeStyle = 'rgba(30,41,59,.55)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 7 * s, y - f); ctx.quadraticCurveTo(x - 3 * s, y - 3 * s, x, y); ctx.quadraticCurveTo(x + 3 * s, y - 3 * s, x + 7 * s, y - f); ctx.stroke(); }
+      if (bg === 'lake') for (let k = 0; k < 4; k++) { const y = H * (0.58 + k * 0.1), off = (t * 18 * (k % 2 ? 1 : -1)) % 40; const pts = []; for (let x = -40; x < W + 40; x += 6) pts.push([x + off, y + Math.sin((x + t * 40) / 14) * 1.5 * s]); K.line(ctx, pts, 'rgba(255,255,255,.35)', 1.2); }
+    }
   };
 
   /* helper to build an example with computed answer */

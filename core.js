@@ -562,6 +562,7 @@
     st.ctx.save();
     if (st.kind === 'scene') CHP.toon.compose(st.ctx, st.W, st.H, st.scene, cur.t - st.t0);
     else st.S.draw(st.ctx, st.W, st.H, st.v, cur.t - st.t0);
+    if (st.kind !== 'scene' && CHP.toon.ambient) CHP.toon.ambient(st.ctx, st.W, st.H, 'plain', cur.t - st.t0, st.H * 0.8, st.H / 250);
     st.ctx.restore();
   }
 
@@ -628,8 +629,28 @@
     else if (ctx && W > 0) {
       ctx.clearRect(0, 0, W, H);
       cur.m.draw(ctx, W, H, cur.p, cur.st, cur.t, cur.playing ? dt : 0, C);
+      liveCheck(ctx, W, H);
     }
     cur.raf = requestAnimationFrame(frame);
+  }
+  /* If a simulation draws a still picture, add gentle motion so every formula feels alive */
+  function liveCheck(ctx, W, H) {
+    const lc = cur.live || (cur.live = { n: 0, same: 0, h: null, on: false });
+    if (!lc.on && lc.n < 6 && frameCount % 20 === 0) {
+      lc.n++;
+      try { const d = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data; let h = 0; for (let i = 0; i < d.length; i += 211) h = (h * 31 + d[i]) | 0; if (h === lc.h) lc.same++; lc.h = h; if (lc.same >= 2) lc.on = true; } catch (e) { lc.n = 99; }
+    }
+    if (!lc.on || !cur.playing) return;
+    const t = cur.t, s = Math.max(0.6, H / 300);
+    ctx.save();
+    const x = ((t * 0.18) % 1.4 - 0.2) * W;
+    const g = ctx.createLinearGradient(x - 60 * s, 0, x + 60 * s, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 60 * s, 0, 120 * s, H);
+    for (let i = 0; i < 10; i++) { const r = U.seeded(i + 91); const ph = (t * (0.04 + r() * 0.05) + r()) % 1; U.dot(ctx, r() * W + Math.sin(t + i) * 5, H * (1 - ph), (1.3 + r() * 1.6) * s, `rgba(37,99,235,${0.28 * (1 - ph)})`); }
+    const pr = 0.5 + 0.5 * Math.sin(t * 3);
+    U.dot(ctx, W - 16 * s, 16 * s, (4 + pr * 2) * s, `rgba(16,185,129,${0.5 + pr * 0.4})`);
+    ctx.restore();
   }
   function stop() { if (cur) { cancelAnimationFrame(cur.raf); dispose3d(); } cur = null; }
 
