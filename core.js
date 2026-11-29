@@ -158,7 +158,7 @@
   function cardHTML(m) {
     const s = SUBJECTS[m.subject];
     return `<button class="card ${s.cls}" data-open="${m.id}">
-      <div class="meta"><span>${m.topic}</span><span class="ybadge">${done[m.id] ? '<span class="done">✓</span> ' : ''}${m.year}</span></div>
+      <div class="meta"><span>${m.topic}</span><span class="ybadge">${CHP.SCENES && CHP.SCENES[m.id] ? '<span class="b3d">3D</span> ' : ''}${done[m.id] ? '<span class="done">✓</span> ' : ''}${m.year}</span></div>
       <h3>${m.title}</h3>
       <div class="fx">${m.formula}</div>
       <p>${m.summary}</p>
@@ -243,8 +243,9 @@
       <div class="wrap mgrid">
         <div class="panel">
           <div class="stage">
-            <canvas id="cv" role="img" aria-label="Interactive simulation of ${m.title}"></canvas>
+            <div class="stagewrap"><canvas id="cv" role="img" aria-label="Interactive simulation of ${m.title}"></canvas><div id="v3wrap" hidden></div></div>
             <div class="stagebar">
+              ${CHP.SCENES && CHP.SCENES[m.id] ? `<div class="seg" role="group" aria-label="View"><button class="segb" id="v2d" aria-pressed="true">2D lab</button><button class="segb" id="v3d" aria-pressed="false">3D real life</button></div>` : ''}
               <button class="btn" id="play">Pause</button>
               <button class="btn" id="reset">Reset values</button>
               ${(m.actions || []).map((a, i) => `<button class="btn" data-act="${i}">${a.label}</button>`).join('')}
@@ -282,7 +283,7 @@
     const p = {};
     m.params.forEach((pr) => (p[pr.id] = pr.value));
     const st = {};
-    cur = { m, p, st, t: 0, last: 0, playing: true, raf: 0, cv: document.getElementById('cv') };
+    cur = { m, p, st, t: 0, last: 0, playing: true, raf: 0, cv: document.getElementById('cv'), mode: '2d' };
     readColors(document.getElementById('mod'));
 
     // controls
@@ -338,6 +339,11 @@
     sizeCanvas();
     refresh();
     cur.raf = requestAnimationFrame(frame);
+    if (CHP.SCENES && CHP.SCENES[m.id]) {
+      document.getElementById('v2d').addEventListener('click', () => setMode('2d'));
+      document.getElementById('v3d').addEventListener('click', () => setMode('3d'));
+      if (store.get('view', '2d') === '3d') setMode('3d');
+    }
   }
 
   function setParam(id, v, silentInput) {
@@ -431,6 +437,7 @@
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     cur.ctx = cv.getContext('2d');
     cur.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (cur.r3) cur.r3.renderer.setSize(r.width, r.height, false), (cur.r3.camera.aspect = r.width / Math.max(1, r.height)), cur.r3.camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', sizeCanvas);
   let frameCount = 0;
@@ -441,13 +448,90 @@
     if (cur.playing) cur.t += dt;
     if (++frameCount % 30 === 0) readColors(document.getElementById('mod'));
     const { ctx, W, H } = cur;
-    if (ctx && W > 0) {
+    if (cur.mode === '3d' && cur.r3) render3d(cur.playing ? dt : 0);
+    else if (ctx && W > 0) {
       ctx.clearRect(0, 0, W, H);
       cur.m.draw(ctx, W, H, cur.p, cur.st, cur.t, cur.playing ? dt : 0, C);
     }
     cur.raf = requestAnimationFrame(frame);
   }
-  function stop() { if (cur) cancelAnimationFrame(cur.raf); cur = null; }
+  function stop() { if (cur) { cancelAnimationFrame(cur.raf); dispose3d(); } cur = null; }
+
+
+  /* ---------- 3D real-life view (Three.js, loaded only when needed) ---------- */
+  let threeLoading = null;
+  function ensureThree() {
+    if (window.THREE) return Promise.resolve();
+    if (threeLoading) return threeLoading;
+    const load = (src) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+    threeLoading = load(CHP.THREE_SRC || 'three.min.js').catch(() => load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'));
+    return threeLoading;
+  }
+  function setMode(mode) {
+    if (!cur) return;
+    const wrap = document.getElementById('v3wrap');
+    document.getElementById('v2d').setAttribute('aria-pressed', mode === '2d');
+    document.getElementById('v3d').setAttribute('aria-pressed', mode === '3d');
+    store.set('view', mode);
+    if (mode === '2d') { cur.mode = '2d'; wrap.hidden = true; cur.cv.style.visibility = ''; return; }
+    wrap.hidden = false; cur.cv.style.visibility = 'hidden';
+    if (cur.r3) { cur.mode = '3d'; return; }
+    wrap.innerHTML = '<p class="v3msg">Loading the 3D scene…</p>';
+    const ctxAtStart = cur;
+    ensureThree().then(() => { if (cur === ctxAtStart && document.getElementById('v3d').getAttribute('aria-pressed') === 'true') { init3d(); cur.mode = '3d'; } })
+      .catch(() => { wrap.innerHTML = '<p class="v3msg">The 3D engine could not load. Check the internet connection, or use the 2D lab.</p>'; });
+  }
+  function init3d() {
+    const T = window.THREE, sc = CHP.SCENES[cur.m.id], wrap = document.getElementById('v3wrap');
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ antialias: true }); } catch (e) { wrap.innerHTML = '<p class="v3msg">This device cannot show 3D graphics. The 2D lab still works.</p>'; return; }
+    wrap.innerHTML = '';
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    wrap.appendChild(renderer.domElement);
+    const hint = document.createElement('div'); hint.className = 'v3hint'; hint.textContent = 'Drag to look around · scroll or pinch to zoom';
+    wrap.appendChild(hint);
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(sc.fov || 45, 1, 0.1, 3000);
+    readColors(document.getElementById('mod'));
+    const st3 = {};
+    CHP.three.env(scene, C, sc.env || {});
+    sc.setup({ T, scene, camera, C, H: CHP.three }, cur.p, st3);
+    const [cx, cy, cz] = sc.camera, [tx, ty, tz] = sc.target || [0, 0, 0];
+    const dx = cx - tx, dy = cy - ty, dz = cz - tz, r = Math.hypot(dx, dy, dz);
+    const orbit = { target: new T.Vector3(tx, ty, tz), goal: new T.Vector3(tx, ty, tz), r, theta: Math.atan2(dz, dx), phi: Math.acos(dy / r), minR: r * 0.25, maxR: r * 3 };
+    cur.r3 = { renderer, scene, camera, sc, st3, orbit, t: 0 };
+    // orbit controls
+    const el = renderer.domElement; let drag = null; const pts = new Map();
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; hint.style.opacity = 0; });
+    el.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (drag.pinch) orbit.r = U.clamp(orbit.r * (drag.pinch / d), orbit.minR, orbit.maxR); drag.pinch = d; return; }
+      orbit.theta += (e.clientX - prev[0]) * 0.008; orbit.phi = U.clamp(orbit.phi - (e.clientY - prev[1]) * 0.006, 0.12, 1.5);
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2 && drag) drag.pinch = 0; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', (e) => { e.preventDefault(); orbit.r = U.clamp(orbit.r * (e.deltaY > 0 ? 1.1 : 0.9), orbit.minR, orbit.maxR); }, { passive: false });
+    sizeCanvas();
+  }
+  function render3d(dt) {
+    const R = cur.r3, o = R.orbit;
+    R.t += dt;
+    if (frameCount % 30 === 0 && R.scene.background) { R.scene.background.set(C.paper); if (R.scene.fog) R.scene.fog.color.set(C.paper); }
+    const follow = R.sc.update({ T: window.THREE, scene: R.scene, camera: R.camera, C, H: CHP.three }, cur.p, R.st3, R.t, dt);
+    if (follow) o.goal.set(follow[0], follow[1], follow[2]);
+    o.target.lerp(o.goal, Math.min(1, dt * 3 || 0.05));
+    R.camera.position.set(o.target.x + o.r * Math.sin(o.phi) * Math.cos(o.theta), o.target.y + o.r * Math.cos(o.phi), o.target.z + o.r * Math.sin(o.phi) * Math.sin(o.theta));
+    R.camera.lookAt(o.target);
+    R.renderer.render(R.scene, R.camera);
+  }
+  function dispose3d() {
+    if (!cur || !cur.r3) return;
+    const R = cur.r3;
+    R.scene.traverse((ob) => { if (ob.geometry) ob.geometry.dispose(); if (ob.material) [].concat(ob.material).forEach((mm) => { if (mm.map) mm.map.dispose(); mm.dispose(); }); });
+    R.renderer.dispose(); if (R.renderer.forceContextLoss) R.renderer.forceContextLoss();
+    cur.r3 = null;
+  }
 
   /* ---------- theme toggle ---------- */
   CHP.start = function () {

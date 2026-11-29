@@ -119,6 +119,19 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ybadge { font: 600 12px var(--f-mono); color: var(--accent); }
 @media (max-width: 700px) { .years-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
+/* 3D view */
+.stagewrap { position: relative; }
+#v3wrap { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; background: var(--paper); }
+#v3wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#v3wrap canvas:active { cursor: grabbing; }
+.v3msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--muted); }
+.v3hint { position: absolute; left: 10px; bottom: 10px; background: color-mix(in srgb, var(--card) 85%, transparent); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 12px; color: var(--muted); pointer-events: none; transition: opacity .4s; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segb { border: 0; background: var(--card); padding: 6px 12px; cursor: pointer; font-size: 14px; }
+.segb + .segb { border-left: 1px solid var(--line); }
+.segb[aria-pressed="true"] { background: var(--accent); color: var(--card); font-weight: 600; }
+.b3d { display: inline-block; font: 700 10.5px var(--f-mono); color: var(--card); background: var(--accent); border-radius: 4px; padding: 1px 5px; letter-spacing: .04em; }
+
 /* Module view */
 .crumbs { display: flex; gap: 8px; align-items: center; padding-block: 16px 6px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 .crumbs button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

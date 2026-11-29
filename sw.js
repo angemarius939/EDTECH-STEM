@@ -1,6 +1,6 @@
 /* Offline cache so CHP keeps working in classrooms with weak or no internet. */
-const CACHE = 'chp-v2';
-const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
+const CACHE = 'chp-v3';
+const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './scenes3d.js', './three.min.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

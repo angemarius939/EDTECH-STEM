@@ -30,13 +30,27 @@ Each module has five parts:
 4. **Real life**: a Rwandan context (moto fares and braking, kitchen gardens, water towers, solar home systems, liming farm soil, milk cooling, malaria tests, savings groups and more), with a button that loads the example into the simulation.
 5. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
 
+**3D real life**: 13 formulas, at least one in every class, also have a 3D scene of the real situation, built with Three.js. Learners switch between "2D lab" and "3D real life" and can drag to look around. The scenes react to the same sliders as the 2D lab:
+
+| Class | 3D scene |
+|---|---|
+| P6 | A bus travelling between two towns (speed) · Lifting a stone with a bar (lever) |
+| S1 | Objects floating and sinking in a water tank (density) · A 3D atom with orbiting electrons |
+| S2 | A village water tank with jets at different depths (pressure) · A stone on a spring balance lowered into water (Archimedes) |
+| S3 | Water heating on a stove (Q = mcΔT) · A transformer feeding power lines or a phone charger |
+| S4 | A goal kick on a full-size football pitch (projectile) · Gas particles in a cylinder with a piston (ideal gas) |
+| S5 | A playground swing (pendulum) |
+| S6 | Light freeing electrons in a vacuum tube (photoelectric effect) · A ball rolling down a 3D error surface (gradient descent) |
+
+The 3D engine (`three.min.js`, about 600 KB) only loads when a learner opens a 3D view, and it is cached for offline use after that.
+
 Other features:
 
 - **Present mode** for teachers using a projector: the simulation fills the screen.
 - **Works offline** after the first visit (service worker cache), so schools with weak internet can keep using it. It can also be copied to a school computer and served on the local network.
 - **Progress tracking** on each device (stored in the browser, no account needed, no personal data collected).
 - **Light and dark themes**, keyboard-accessible controls, and layouts that work on phones, tablets and classroom PCs.
-- **No build step and no dependencies**: plain HTML, CSS and JavaScript. Low-cost devices can run it.
+- **No build step**: plain HTML, CSS and JavaScript, with Three.js as the only library. Low-cost devices can run the 2D lab; the 3D view needs a device with basic graphics support (WebGL).
 
 ## Run it
 
@@ -61,6 +75,8 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `lower.js` | Primary 6 and Senior 1 formulas |
 | `middle.js` | Senior 2 and Senior 3 formulas |
 | `chemistry.js`, `physics.js`, `computing.js`, `upper.js` | Senior 3 to Senior 6 formulas |
+| `scenes3d.js` | The 3D real-life scenes |
+| `three.min.js` | Three.js r128 3D engine (MIT licence) |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen |
 
 ## Add a new formula
