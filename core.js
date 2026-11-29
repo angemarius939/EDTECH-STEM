@@ -144,10 +144,13 @@
 
   /* ---------- routing ---------- */
   CHP.PAGES = CHP.PAGES || {};
+  CHP.gameStop = null; CHP.onRefresh = null;
+  CHP.stopGame = function () { if (CHP.gameStop) { try { CHP.gameStop(); } catch (e) { /* ignore */ } } CHP.gameStop = null; CHP.onRefresh = null; };
   function route() {
     const h = location.hash.replace('#', '');
     const m = CHP.modules.find((x) => 'm-' + x.id === h);
     stop();
+    CHP.stopGame();
     if (CHP.pageStop) { try { CHP.pageStop(); } catch (e) { /* ignore */ } CHP.pageStop = null; }
     document.body.classList.remove('present');
     document.querySelectorAll('.topnav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + (CHP.PAGES[h] ? h : m ? '' : 'home')));
@@ -287,6 +290,7 @@
             <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
             <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+            ${CHP.renderGame ? '<button role="tab" aria-selected="false" data-tab="game">Game</button>' : ''}
           </div>
           <div class="tabpane" id="pane"></div>
         </section>
@@ -378,6 +382,7 @@
   function refresh() {
     if (!cur) return;
     const out = cur.m.live(cur.p, cur.st);
+    if (CHP.onRefresh) { try { CHP.onRefresh(out); } catch (e) { /* game hook */ } }
     document.getElementById('results').innerHTML = out.results.map((r) => `<div class="res"><small>${r[0]}</small><b>${typeof r[1] === 'number' ? U.fmt(r[1]) : r[1]}</b><i>${r[2] || ''}</i></div>`).join('');
     document.getElementById('steps').innerHTML = out.steps.map((x) => `<div${x.startsWith('!') ? ' class="note"' : ''}>${x.replace(/^!/, '')}</div>`).join('');
   }
@@ -387,6 +392,8 @@
     const { m } = cur;
     const pane = document.getElementById('pane');
     cur.story = null;
+    CHP.stopGame();
+    if (tab === 'game' && CHP.renderGame) { CHP.renderGame(pane, cur); return; }
     if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }
     if (tab === 'real') {

@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-66 interactive formulas, organised by class from Primary 6 to Senior 6, plus a virtual chemistry lab and five learning games. Learners pick their class on the home page and see the formulas for that year.
+99 interactive formulas, organised by class from Primary 6 to Senior 6, a game inside every formula, a virtual chemistry lab and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -21,6 +21,10 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 | S6 | Photoelectric effect | Radioactive decay and half-life · Arrhenius equation | Integration (area under a curve) · Gradient descent · An artificial neuron |
 
 **Also added (more formulas):** P6 area and perimeter, the mean, mass and weight · S1 temperature scales, percentage composition, scale and ratio · S2 pressure on solids, kinetic and potential energy, concentration, probability · S3 Hooke's law, efficiency, dilution, volume of a cylinder · S4 Newton's second law, the lens formula, resistors in series and parallel, centripetal force, Coulomb's law, molar gas volume, percentage yield, sequences, binary search · S5 gravitation, the equilibrium constant, standard deviation · S6 Gibbs free energy, Faraday's law of electrolysis, capacitors, E = mc², z-scores.
+
+**Newest formulas:** P6 dissolving (mass is not lost), volume of a cuboid, cells in series, sharing in a ratio · S1 relative formula mass, electron shells (2n²), law of reflection, area of a triangle · S2 work and power, echoes, angles in a polygon, solubility · S3 electrical energy and cost, latent heat, refraction (Snell's law), titration, arc length and sector area · S4 force on a current (motor effect), bond energies, atom economy, size of a digital image, exponential growth · S5 e.m.f. and internal resistance, the Doppler effect, power loss in power lines, rate equations, binomial probability · S6 Faraday's law of induction, de Broglie wavelength, cell e.m.f., buffer solutions, information entropy, precision and recall.
+
+**A game in every formula (Game tab):** *Hit the target* gives a target answer and the learner moves the formula's own sliders until the result matches (5 rounds, timer, hints, stars and a best score). *Speed round* is a 45-second race using that formula's practice questions. Where it fits, a *bonus* link opens a related game (launcher, binary bulbs, equation balancing) or the chemistry lab.
 
 **Chemistry lab (`#lab`):** drag chemicals from the shelf onto the beaker (or tap them). The lab simulates neutralisation with a live pH meter and indicators (universal, phenolphthalein, litmus), metals with acids (and copper not reacting), carbonates and baking soda, displacement with copper sulfate and silver nitrate, precipitates, the MnO₂ catalyst, the iodine–starch test, the limewater test, and gas tests with lighted and glowing splints. Each reaction shows what you see, the equation and why it happens, and seven challenges guide the learner.
 
@@ -36,6 +40,7 @@ Each formula page uses a studio layout: the list of the class's formulas on the 
 4. **Understand**: why the formula matters, an everyday picture (analogy), how to use it step by step, common mistakes, and three famous places where it was used successfully (for example Gauss finding the asteroid Ceres with least squares, Libby's radiocarbon dating, Turing's Bayesian code-breaking).
 5. **Real life · 3 examples**: three different Rwandan or everyday situations per formula, each with an animated 2D cartoon and a 3-step infographic (what we know → use the formula → answer). Example 1 has a **real-life problem** mode that redraws the cartoon with new numbers; examples 2 and 3 ask the learner to check themselves before revealing the answer.
 6. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
+7. **Game**: hit a target answer by moving the sliders, or race the clock with quick questions.
 
 Other features:
 
@@ -72,6 +77,8 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `stories.js` | The animated real-life cartoons, infographics and real-life problems (example 1) |
 | `learn.js` | The Understand content and real-life examples 2 and 3 |
 | `more.js` | 31 additional formulas built with a compact builder (graph, illustration, Understand, 3 examples, practice) |
+| `more2.js`, `more3.js` | 33 more formulas (P6–S3 and S4–S6) |
+| `play.js` | The game inside every formula: Hit the target, Speed round, bonus links |
 | `lab.js` | The drag-and-drop chemistry lab |
 | `games.js` | The five learning games |
 | `three.min.js` | Three.js r128 3D engine (MIT licence) |

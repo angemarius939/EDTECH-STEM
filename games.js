@@ -218,5 +218,5 @@
   }
 
   CHP.PAGES = CHP.PAGES || {};
-  CHP.PAGES.games = { title: 'Learning games', render: (app) => render(app) };
+  CHP.PAGES.games = { title: 'Learning games', render: (app) => { const w = CHP.gameWanted; CHP.gameWanted = null; render(app, w); } };
 })();

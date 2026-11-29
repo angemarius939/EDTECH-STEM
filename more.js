@@ -985,5 +985,6 @@
     },
   });
 
+  CHP.QB = { Q, cf, ex, panel, v };
   function erf(x) { const s = Math.sign(x), a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); }
 })();
