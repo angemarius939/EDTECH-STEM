@@ -1,0 +1,10 @@
+{
+  "name": "CHP Learning Lab",
+  "short_name": "CHP",
+  "description": "Interactive Chemistry, Physics and Computing formulas with real-life examples and practice.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#14213d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,449 @@
+/* CHP core engine: module registry, shared helpers, routing, UI and animation loop.
+   Each learning module registers itself with CHP.register({...}); see README.md. */
+(function () {
+  'use strict';
+
+  const CHP = (window.CHP = { modules: [], register(m) { this.modules.push(m); } });
+
+  /* ---------- helpers ---------- */
+  const U = (CHP.util = {});
+  U.sup = (n) => '<sup>' + n + '</sup>';
+  U.fmt = function (x, sig = 3) {
+    if (!isFinite(x)) return '∞';
+    if (x === 0) return '0';
+    const a = Math.abs(x);
+    if (a >= 1e6 || a < 1e-3) {
+      const e = Math.floor(Math.log10(a));
+      const m = x / Math.pow(10, e);
+      return +m.toPrecision(sig) + ' × 10' + U.sup(e);
+    }
+    return (+x.toPrecision(sig)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  };
+  U.money = (x) => Math.round(x).toLocaleString('en-US');
+  U.dec = (step) => (String(step).split('.')[1] || '').length;
+  U.rand = function (min, max, step = 1) {
+    const v = Math.round((min + Math.random() * (max - min)) / step) * step;
+    return +v.toFixed(U.dec(step));
+  };
+  U.pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  U.clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  U.lerp = (a, b, t) => a + (b - a) * t;
+  U.niceStep = function (raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / p;
+    return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
+  };
+  /* seeded random for repeatable example data */
+  U.seeded = function (seed) {
+    return function () {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+  };
+  U.mix = function (c1, c2, t) {
+    const a = U.rgb(c1), b = U.rgb(c2);
+    return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+  };
+  U.rgb = function (c) {
+    c = c.trim();
+    if (c[0] === '#') {
+      if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+      return [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16));
+    }
+    const m = c.match(/[\d.]+/g);
+    return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
+  };
+  U.alpha = (c, a) => { const v = U.rgb(c); return 'rgba(' + v.join(',') + ',' + a + ')'; };
+
+  /* canvas drawing helpers */
+  U.arrow = function (ctx, x1, y1, x2, y2, color, w = 2) {
+    const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 2) return;
+    const h = Math.min(10, len * 0.4);
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(ang - 0.4), y2 - h * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - h * Math.cos(ang + 0.4), y2 - h * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  U.text = function (ctx, s, x, y, o = {}) {
+    ctx.save();
+    ctx.font = (o.weight || '500') + ' ' + (o.size || 12) + 'px ' + (o.font || 'Inter, system-ui, sans-serif');
+    ctx.fillStyle = o.color || '#000';
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = o.base || 'middle';
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  };
+  U.line = function (ctx, pts, color, w = 2, dash) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+    ctx.restore();
+  };
+  U.dot = function (ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+  /* simple x/y plot frame; returns mapping functions */
+  U.plot = function (ctx, C, box, xr, yr, o = {}) {
+    const { x, y, w, h } = box;
+    const X = (v) => x + ((v - xr[0]) / (xr[1] - xr[0])) * w;
+    const Y = (v) => y + h - ((v - yr[0]) / (yr[1] - yr[0])) * h;
+    ctx.save();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    const xs = o.xstep || U.niceStep((xr[1] - xr[0]) / 5), ys = o.ystep || U.niceStep((yr[1] - yr[0]) / 4);
+    for (let v = Math.ceil(xr[0] / xs) * xs; v <= xr[1] + 1e-9; v += xs) {
+      ctx.beginPath(); ctx.moveTo(X(v), y); ctx.lineTo(X(v), y + h); ctx.stroke();
+      U.text(ctx, o.xfmt ? o.xfmt(v) : +v.toFixed(6), X(v), y + h + 11, { color: C.muted, size: 10.5, align: 'center' });
+    }
+    for (let v = Math.ceil(yr[0] / ys) * ys; v <= yr[1] + 1e-9; v += ys) {
+      ctx.beginPath(); ctx.moveTo(x, Y(v)); ctx.lineTo(x + w, Y(v)); ctx.stroke();
+      U.text(ctx, o.yfmt ? o.yfmt(v) : +v.toFixed(6), x - 5, Y(v), { color: C.muted, size: 10.5, align: 'right' });
+    }
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+    if (o.xlabel) U.text(ctx, o.xlabel, x + w, y + h + 25, { color: C.muted, size: 11, align: 'right' });
+    if (o.ylabel) U.text(ctx, o.ylabel, x, y - 10, { color: C.muted, size: 11 });
+    ctx.restore();
+    return { X, Y };
+  };
+
+  /* ---------- storage (per-viewer convenience only) ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('chp:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('chp:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  };
+  let done = store.get('done', {});
+
+  /* ---------- theme colours for canvas ---------- */
+  let C = {};
+  function readColors(scope) {
+    const cs = getComputedStyle(scope || document.documentElement);
+    const g = (n) => cs.getPropertyValue(n).trim();
+    C = { paper: g('--paper'), card: g('--card'), ink: g('--ink'), muted: g('--muted'), line: g('--line'), soft: g('--soft'),
+      phys: g('--phys'), chem: g('--chem'), comp: g('--comp'), good: g('--good'), bad: g('--bad'), warn: g('--warn'), accent: g('--accent') };
+    return C;
+  }
+
+  const SUBJECTS = {
+    chemistry: { name: 'Chemistry', cls: 'chem', blurb: 'Gases, reaction rates, acids and radioactivity' },
+    physics: { name: 'Physics', cls: 'phys', blurb: 'Motion, electricity, oscillations and waves' },
+    computing: { name: 'Computing, AI & Mathematics', cls: 'comp', blurb: 'How machines learn, probability and growth' },
+  };
+  CHP.SUBJECTS = SUBJECTS;
+
+  const app = document.getElementById('app');
+  let filter = 'all', query = '';
+  let cur = null; // running module context
+
+  /* ---------- routing ---------- */
+  function route() {
+    const h = location.hash.replace('#', '');
+    const m = CHP.modules.find((x) => 'm-' + x.id === h);
+    stop();
+    document.body.classList.remove('present');
+    if (m) openModule(m); else renderHome();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  const go = (hash) => { if (location.hash === '#' + hash) route(); else location.hash = hash; };
+
+  /* ---------- home ---------- */
+  function cardHTML(m) {
+    const s = SUBJECTS[m.subject];
+    return `<button class="card ${s.cls}" data-open="${m.id}">
+      <div class="meta"><span>${m.topic}</span><span>${done[m.id] ? '<span class="done">✓ Practised</span>' : m.level}</span></div>
+      <h3>${m.title}</h3>
+      <div class="fx">${m.formula}</div>
+      <p>${m.summary}</p>
+    </button>`;
+  }
+  function renderHome() {
+    document.title = 'CHP Learning Lab';
+    const counts = Object.keys(SUBJECTS).map((k) => {
+      const ms = CHP.modules.filter((m) => m.subject === k);
+      const d = ms.filter((m) => done[m.id]).length;
+      return `<div class="prow ${SUBJECTS[k].cls}"><span>${SUBJECTS[k].name}</span><div class="pbar"><i style="width:${(100 * d) / ms.length}%"></i></div><span class="n">${d}/${ms.length}</span></div>`;
+    }).join('');
+    app.innerHTML = `
+    <section class="wrap hero">
+      <div>
+        <h1>See the formula <em>move</em>.</h1>
+        <p>CHP turns the hardest formulas in Chemistry, Physics and Computing into live experiments. Change a value, watch what happens, see where it shows up in real life in Rwanda, then practise until it sticks.</p>
+      </div>
+      <div class="progress-box" aria-label="Your progress">
+        <h3>Your progress on this device</h3>${counts}
+      </div>
+    </section>
+    <div class="wrap toolbar" role="toolbar" aria-label="Filter formulas">
+      <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All formulas</button>
+      ${Object.keys(SUBJECTS).map((k) => `<button class="chip ${SUBJECTS[k].cls}" data-f="${k}" aria-pressed="${filter === k}"><span class="dot"></span>${SUBJECTS[k].name}</button>`).join('')}
+      <input class="search" id="search" type="search" placeholder="Search formulas, e.g. pH, gravity, neuron" value="${query.replace(/"/g, '&quot;')}" aria-label="Search formulas">
+    </div>
+    <main class="wrap" id="list"></main>
+    <footer class="wrap">CHP Learning Lab · Chemistry, Physics &amp; Computing · Built by Research Analytics and AI Solutions (RAAS) for learners in Rwanda. Simulations support, and do not replace, teacher-led lessons and hands-on practical work. Example figures marked “illustrative” are for learning only.</footer>`;
+    renderList();
+    app.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; renderHome(); }));
+    const s = document.getElementById('search');
+    s.addEventListener('input', () => { query = s.value; renderList(); });
+  }
+  function renderList() {
+    const q = query.trim().toLowerCase();
+    const list = document.getElementById('list');
+    let html = '';
+    Object.keys(SUBJECTS).forEach((k) => {
+      if (filter !== 'all' && filter !== k) return;
+      const ms = CHP.modules.filter((m) => m.subject === k && (!q || (m.title + ' ' + m.topic + ' ' + m.summary + ' ' + (m.keywords || '') + ' ' + m.vars.map((v) => v.name).join(' ')).toLowerCase().includes(q)));
+      if (!ms.length) return;
+      html += `<div class="${SUBJECTS[k].cls}"><div class="section-h"><h2>${SUBJECTS[k].name}</h2><span>${SUBJECTS[k].blurb}</span></div><div class="grid">${ms.map(cardHTML).join('')}</div></div>`;
+    });
+    list.innerHTML = html || `<p class="empty">No formula matches “${q}”. Try a topic such as “energy”, “probability” or “acid”.</p>`;
+    list.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => go('m-' + b.dataset.open)));
+  }
+
+  /* ---------- module view ---------- */
+  function paramValueHTML(pr, v) {
+    if (pr.display) return pr.display(v);
+    return U.fmt(v, 4) + (pr.unit ? ' ' + pr.unit : '');
+  }
+  function openModule(m) {
+    const s = SUBJECTS[m.subject];
+    const list = CHP.modules.filter((x) => x.subject === m.subject);
+    const idx = list.indexOf(m);
+    const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
+    document.title = m.title + ' · CHP Learning Lab';
+    app.innerHTML = `
+    <div class="${s.cls}" id="mod">
+      <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${s.name}</span><span>/</span><span>${m.topic}</span></div>
+      <div class="wrap mhead">
+        <div><div class="tag">${s.name} · ${m.level}</div><h1>${m.title}</h1></div>
+        <div class="mnav"><button class="btn" data-go="${prev.id}" aria-label="Previous formula">← ${prev.title}</button><button class="btn" data-go="${next.id}" aria-label="Next formula">${next.title} →</button></div>
+      </div>
+      <div class="wrap mgrid">
+        <div class="panel">
+          <div class="stage">
+            <canvas id="cv" role="img" aria-label="Interactive simulation of ${m.title}"></canvas>
+            <div class="stagebar">
+              <button class="btn" id="play">Pause</button>
+              <button class="btn" id="reset">Reset values</button>
+              ${(m.actions || []).map((a, i) => `<button class="btn" data-act="${i}">${a.label}</button>`).join('')}
+              <button class="btn" id="present">Present</button>
+              ${m.canvasHint ? `<span class="hint">${m.canvasHint}</span>` : ''}
+            </div>
+          </div>
+          <div class="controls" id="controls"></div>
+        </div>
+        <div class="side">
+          <div class="panel">
+            <div class="fbox">
+              <div class="fx" id="fx">${m.formula}</div>
+              <p>${m.summary}</p>
+              <ul class="legend" id="legend">${m.vars.map((v) => `<li data-v="${v.v || v.sym}"><span class="s">${v.sym}</span><span>${v.name}</span><span class="u">${v.unit || ''}</span></li>`).join('')}</ul>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="sub-h">With your numbers</div>
+            <div class="results" id="results"></div>
+            <div class="steps" id="steps"></div>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist">
+              <button role="tab" aria-selected="true" data-tab="real">Real life</button>
+              <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
+              <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+            </div>
+            <div class="tabpane" id="pane"></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+    const p = {};
+    m.params.forEach((pr) => (p[pr.id] = pr.value));
+    const st = {};
+    cur = { m, p, st, t: 0, last: 0, playing: true, raf: 0, cv: document.getElementById('cv') };
+    readColors(document.getElementById('mod'));
+
+    // controls
+    const controls = document.getElementById('controls');
+    controls.innerHTML = m.params.map((pr) => `
+      <div class="ctrl" data-v="${pr.id}">
+        <label for="p-${pr.id}"><span>${pr.sym ? `<span class="sym">${pr.sym}</span>` : ''}${pr.label}</span><output id="o-${pr.id}">${paramValueHTML(pr, p[pr.id])}</output></label>
+        <input type="range" id="p-${pr.id}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${pr.value}">
+      </div>`).join('');
+    m.params.forEach((pr) => {
+      const el = document.getElementById('p-' + pr.id);
+      el.addEventListener('input', () => setParam(pr.id, +el.value));
+    });
+
+    // highlight links between formula symbols, legend and sliders
+    const hl = (key, on) => app.querySelectorAll(`[data-v="${key}"]`).forEach((e) => e.classList.toggle('hl', on));
+    app.querySelectorAll('#fx .v, #legend li, .ctrl').forEach((el) => {
+      const key = el.dataset.v;
+      el.addEventListener('mouseenter', () => hl(key, true));
+      el.addEventListener('mouseleave', () => hl(key, false));
+    });
+
+    // buttons
+    app.querySelector('[data-home]').addEventListener('click', () => go('home'));
+    app.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go('m-' + b.dataset.go)));
+    const play = document.getElementById('play');
+    play.addEventListener('click', () => { cur.playing = !cur.playing; play.textContent = cur.playing ? 'Pause' : 'Play'; });
+    document.getElementById('reset').addEventListener('click', () => {
+      m.params.forEach((pr) => setParam(pr.id, pr.value, true));
+      if (m.init) m.init(st, p);
+      refresh();
+    });
+    app.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { m.actions[+b.dataset.act].run(st, p); refresh(); }));
+    document.getElementById('present').addEventListener('click', togglePresent);
+
+    // pointer interaction for modules that support it
+    if (m.pointer) {
+      const cv = cur.cv;
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); m.pointer('down', x, y, st, p, cur.W, cur.H); refresh(); });
+      cv.addEventListener('pointermove', (e) => { const [x, y] = pos(e); if (m.pointer('move', x, y, st, p, cur.W, cur.H)) refresh(); });
+      cv.addEventListener('pointerup', (e) => { const [x, y] = pos(e); m.pointer('up', x, y, st, p, cur.W, cur.H); refresh(); });
+    }
+
+    // tabs
+    app.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+      app.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
+      renderTab(b.dataset.tab);
+    }));
+    renderTab('real');
+
+    if (m.init) m.init(st, p);
+    sizeCanvas();
+    refresh();
+    cur.raf = requestAnimationFrame(frame);
+  }
+
+  function setParam(id, v, silentInput) {
+    const { m, p, st } = cur;
+    const pr = m.params.find((x) => x.id === id);
+    p[id] = v;
+    document.getElementById('o-' + id).innerHTML = paramValueHTML(pr, v);
+    const el = document.getElementById('p-' + id);
+    if (el && +el.value !== v) el.value = v;
+    if (m.onParam) m.onParam(st, p, id);
+    if (!silentInput) refresh();
+  }
+  CHP.setParams = function (obj) {
+    Object.keys(obj).forEach((k) => setParam(k, obj[k], true));
+    if (cur.m.onParam) cur.m.onParam(cur.st, cur.p, '*');
+    refresh();
+  };
+
+  function refresh() {
+    if (!cur) return;
+    const out = cur.m.live(cur.p, cur.st);
+    document.getElementById('results').innerHTML = out.results.map((r) => `<div class="res"><small>${r[0]}</small><b>${typeof r[1] === 'number' ? U.fmt(r[1]) : r[1]}</b><i>${r[2] || ''}</i></div>`).join('');
+    document.getElementById('steps').innerHTML = out.steps.map((x) => `<div${x.startsWith('!') ? ' class="note"' : ''}>${x.replace(/^!/, '')}</div>`).join('');
+  }
+  CHP.refresh = refresh;
+
+  function renderTab(tab) {
+    const { m } = cur;
+    const pane = document.getElementById('pane');
+    if (tab === 'real') {
+      const r = m.real;
+      pane.innerHTML = `<span class="place">${r.place}</span><h3>${r.title}</h3>${r.text.map((t) => `<p>${t}</p>`).join('')}${r.preset ? '<button class="btn primary" id="loadreal">Load this example into the simulation</button>' : ''}`;
+      if (r.preset) document.getElementById('loadreal').addEventListener('click', () => { CHP.setParams(r.preset); });
+    } else if (tab === 'predict') {
+      const q = m.predict;
+      pane.innerHTML = `<p><b>Predict first, then test it.</b> ${q.q}</p><div class="opts">${q.options.map((o, i) => `<button class="opt" data-o="${i}">${o}</button>`).join('')}</div><div id="pfb"></div>`;
+      pane.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
+        const i = +b.dataset.o, ok = i === q.answer;
+        pane.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (+x.dataset.o === q.answer) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        document.getElementById('pfb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}"><b>${ok ? 'Correct.' : 'Not quite.'}</b> ${q.why}<br><br>Now move the sliders and check it in the simulation.</div><button class="btn" id="pagain" style="margin-top:10px">Try again</button>`;
+        document.getElementById('pagain').addEventListener('click', () => renderTab('predict'));
+      }));
+    } else {
+      newPractice(pane, 1);
+    }
+  }
+
+  function newPractice(pane, n) {
+    const { m } = cur;
+    const q = m.practice();
+    pane.innerHTML = `<div class="qnum">Question ${n} · new numbers every time</div><p>${q.q}</p>
+      <form class="answer-row" id="pform"><input id="pans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><span>${q.unit || ''}</span><button class="btn primary" type="submit">Check</button></form>
+      <div id="pfb2"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="psol">Show worked solution</button><button class="btn" id="pnext">New question</button></div>
+      <div class="solution" id="psolbox" hidden>${q.solution.map((s) => `<div>${s}</div>`).join('')}</div>`;
+    document.getElementById('pform').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('pans').value.replace(/,/g, '').trim();
+      const v = parseFloat(raw);
+      const fb = document.getElementById('pfb2');
+      if (!raw || isNaN(v)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
+      const tol = q.tol == null ? 0.02 : q.tol;
+      const ok = Math.abs(v - q.answer) <= Math.max(Math.abs(q.answer) * tol, q.abs || 0);
+      if (ok) { done[m.id] = true; store.set('done', done); }
+      fb.innerHTML = ok
+        ? `<div class="feedback ok"><b>Correct.</b> The answer is ${U.fmt(q.answer, 4)} ${q.unit || ''}. You can try another question to keep practising.</div>`
+        : `<div class="feedback no"><b>Not yet.</b> Check your steps and try again, or open the worked solution.${q.tip ? ' Tip: ' + q.tip : ''}</div>`;
+    });
+    document.getElementById('psol').addEventListener('click', () => { document.getElementById('psolbox').hidden = false; });
+    document.getElementById('pnext').addEventListener('click', () => newPractice(pane, n + 1));
+  }
+
+  function togglePresent() {
+    document.body.classList.toggle('present');
+    const el = document.documentElement;
+    try {
+      if (document.body.classList.contains('present')) { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); }
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) { /* fullscreen not available */ }
+    setTimeout(sizeCanvas, 60);
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('present'); setTimeout(sizeCanvas, 60); } });
+
+  /* ---------- canvas + loop ---------- */
+  function sizeCanvas() {
+    if (!cur) return;
+    const cv = cur.cv, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    cur.W = r.width; cur.H = r.height;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    cur.ctx = cv.getContext('2d');
+    cur.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', sizeCanvas);
+  let frameCount = 0;
+  function frame(ts) {
+    if (!cur) return;
+    const dt = cur.last ? Math.min(0.05, (ts - cur.last) / 1000) : 0;
+    cur.last = ts;
+    if (cur.playing) cur.t += dt;
+    if (++frameCount % 30 === 0) readColors(document.getElementById('mod'));
+    const { ctx, W, H } = cur;
+    if (ctx && W > 0) {
+      ctx.clearRect(0, 0, W, H);
+      cur.m.draw(ctx, W, H, cur.p, cur.st, cur.t, cur.playing ? dt : 0, C);
+    }
+    cur.raf = requestAnimationFrame(frame);
+  }
+  function stop() { if (cur) cancelAnimationFrame(cur.raf); cur = null; }
+
+  /* ---------- theme toggle ---------- */
+  CHP.start = function () {
+    const tb = document.getElementById('theme');
+    if (tb) tb.addEventListener('click', () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'light' : 'dark';
+      store.set('theme', root.dataset.theme);
+      if (cur) readColors(document.getElementById('mod'));
+    });
+    const saved = store.get('theme', null);
+    if (saved) document.documentElement.dataset.theme = saved;
+    document.querySelector('.brand').addEventListener('click', (e) => { e.preventDefault(); go('home'); });
+    route();
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* offline cache unavailable here */ }
+    }
+  };
+})();

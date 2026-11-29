@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHP Learning Lab</title>
+<meta name="description" content="CHP: interactive Chemistry, Physics and Computing (AI and Mathematics) formulas for learners in Rwanda. See each formula move, connect it to real life and practise.">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="CHP home">
+      <span class="mark" aria-hidden="true"><span>C</span><span>H</span><span>P</span></span>
+      <span><b>CHP Learning Lab</b><small>Chemistry · Physics · Computing, AI &amp; Maths</small></span>
+    </a>
+    <button class="iconbtn" id="theme" aria-label="Switch light or dark theme">◐ Theme</button>
+  </div>
+</header>
+<div id="app"></div>
+<script src="core.js"></script>
+<script src="chemistry.js"></script>
+<script src="physics.js"></script>
+<script src="computing.js"></script>
+<script>CHP.start();</script>
+</body>
+</html>
