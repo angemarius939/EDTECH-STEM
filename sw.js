@@ -1,7 +1,7 @@
 /* Offline support for CHP.
    Network first: learners always get the newest version when online,
    and the saved copy is used when the internet is weak or missing. */
-const CACHE = 'chp-v12';
+const CACHE = 'chp-v13';
 const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './scenes3d.js', './stories.js', './learn.js', './more.js', './more2.js', './more3.js', './play.js', './practical.js', './lite.js', './more5.js', './more6.js', './more7.js', './more8.js', './more9.js', './more10.js', './more11.js', './more12.js', './lab.js', './elements.js', './more4.js', './games.js', './three.min.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

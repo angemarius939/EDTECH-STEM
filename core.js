@@ -434,6 +434,37 @@
     document.getElementById('gotoreal').addEventListener('click', () => { const b = app.querySelector('[data-tab="real"]'); if (b) b.click(); });
   }
 
+  /* ---------- rich, detailed wording for each illustrated example ---------- */
+  const lc1 = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const noDot = (t) => String(t || '').trim().replace(/[.\s]+$/, '');
+  const esc = (t) => String(t).replace(/</g, '&lt;');
+  function richEx(e, i, L, m) {
+    const place = e.place || 'Rwanda', title = e.title || m.title;
+    const openers = [
+      `Setting: <b>${esc(place)}</b> — a scene you could meet any day.`,
+      `Let us step into the setting: <b>${esc(place)}</b>.`,
+      `Our setting is <b>${esc(place)}</b>, and something worth measuring is happening.`,
+    ];
+    const given = (e.given || []).filter((g) => g && g[0]);
+    const facts = given.map(([k, v]) => `the <b>${esc(lc1(k))}</b> is <b>${esc(v)}</b>`);
+    const factLine = facts.length === 0 ? '' : facts.length === 1 ? `We know that ${facts[0]}.` : `We know that ${facts.slice(0, -1).join(', ')} and ${facts[facts.length - 1]}.`;
+    const used = L && L.used && L.used.length ? L.used[i % L.used.length] : null;
+    const why = L && L.why ? noDot(L.why) : '';
+    const label = lc1(e.label || 'answer');
+    const top = `
+      <p><b>The situation.</b> ${openers[i % 3]} In short: <i>${esc(noDot(e.text))}</i>. This example, <i>${esc(title)}</i>, shows <b>${esc(m.title)}</b> at work outside the classroom.</p>
+      ${factLine ? `<p><b>The numbers.</b> ${factLine} Everything else follows from the formula — no special equipment is needed, only careful thinking.</p>` : ''}
+      ${why ? `<p><b>Why it matters here.</b> ${esc(why)}. Getting the ${esc(label)} right helps people plan, stay safe and avoid waste.</p>` : ''}
+      <p><b>Your task.</b> Before you press “Show the answer”, estimate the ${esc(label)} in your head. Is it big or small? Then work it out step by step and compare.</p>`;
+    const ans = typeof e.answer === 'number' ? fmtAns(e.answer, e.unit) + (e.unit ? ' ' + e.unit : '') : '';
+    const first = given[0] ? lc1(given[0][0]) : '';
+    const after = `<div class="exmeaning" id="exmeaning" hidden>
+      ${ans ? `<p><b>What the answer tells us.</b> The ${esc(label)} comes out at <b>${esc(ans)}</b>. In a real setting like this, that number is not just maths: it is the figure someone would use to make a real decision about ${esc(lc1(title))}.</p>` : ''}
+      ${used ? `<p><b>Where you see this in real life.</b> <b>${esc(used[0])}:</b> ${esc(noDot(used[1]))}.</p>` : ''}
+      ${first ? `<p><b>Think further.</b> What would happen to the ${esc(label)} if the ${esc(first)} were twice as large? Or half as large? Load similar numbers into the simulation, move the slider and watch the result change — then explain the pattern in your own words to a classmate.</p>` : ''}
+    </div>`;
+    return { top, after };
+  }
   /* ---------- Real life tab: 3 illustrated examples, infographic and real-life problems ---------- */
   const fmtAns = (x, unit) => (unit === 'RWF' ? U.money(x) : U.fmt(x, 4));
   function renderStory(pane) {
@@ -448,7 +479,7 @@
         </div>
         <div class="excol">
           <span class="place" id="explace"></span><h3 id="extitle"></h3>
-          <p class="rltext" id="extext"></p>
+          <div class="rltext" id="extext"></div>
           <div id="rlq"></div>
           <div class="info3" id="info3"></div>
           <div id="exmore"></div>
@@ -472,12 +503,13 @@
         if (e.preset) document.getElementById('loadreal').addEventListener('click', () => CHP.setParams(e.preset));
         showStory(S.ex, false);
       } else {
-        document.getElementById('extext').innerHTML = e.text;
-        document.getElementById('exmore').innerHTML = '';
+        const R = richEx(e, i, L, m);
+        document.getElementById('extext').innerHTML = R.top;
+        document.getElementById('exmore').innerHTML = R.after;
         btns.innerHTML = `<button class="btn" id="rlreveal">Show the answer</button>`;
         const F = { given: e.given, formula: e.formula, label: e.label, answer: e.answer, unit: e.unit, steps: e.steps, q: 'Work it out from the cartoon and the “What we know” card, then check your answer.', tol: 0.02, abs: 0.005 };
         showFacts(F, true, 'Check yourself');
-        document.getElementById('rlreveal').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; st.paint(true); });
+        document.getElementById('rlreveal').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; st.paint(true); const em = document.getElementById('exmeaning'); if (em) em.hidden = false; });
       }
     };
     pane.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.ex)));

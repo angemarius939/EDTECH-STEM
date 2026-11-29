@@ -578,3 +578,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .nlhome ul,.nlhome ol{margin:0;padding-left:18px;font-size:14px}
 .nlsafe{margin-top:10px;background:rgba(245,158,11,.14);border-radius:10px;padding:8px 12px;font-size:13.5px}
 .solution[hidden]{display:none !important}
+.rltext p { margin: 0 0 9px; line-height: 1.6; }
+.rltext p b:first-child { color: var(--accent, #c2410c); }
+.exmeaning { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft, rgba(16,185,129,.08)); border-left: 4px solid #10b981; }
+.exmeaning p { margin: 0 0 8px; line-height: 1.6; font-size: 14px; }
+.exmeaning p:last-child { margin-bottom: 0; }
+.exmeaning[hidden] { display: none !important; }
