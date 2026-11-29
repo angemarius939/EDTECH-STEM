@@ -77,7 +77,7 @@
       <div class="chem" id="lab">
         <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>Chemistry lab</span></div>
         <div class="wrap mhead"><div><div class="tag">Virtual laboratory · S1–S6 chemistry</div><h1>Chemistry lab</h1><p class="inwords">Drag a chemical from the shelf onto the beaker (or tap it) and watch what happens. Every reaction shows what you see, the equation and why it happens.</p></div>
-          <div class="mnav"><button class="btn" id="labundo">Undo last</button><button class="btn primary" id="labempty">Empty the beaker</button></div></div>
+          <div class="mnav"><a class="btn" href="#elements">Periodic table &amp; mixer</a><button class="btn" id="labundo">Undo last</button><button class="btn primary" id="labempty">Empty the beaker</button></div></div>
         <div class="wrap labgrid">
           <aside class="shelf" aria-label="Chemical shelf">
             ${SHELF.map(([g, items]) => `<div class="shelf-g"><div class="shelf-h">${g}</div>${items.map((c) => `<button class="chemchip" data-chem="${c.id}" aria-label="Add ${c.name}"><span class="bottle ${c.kind}" style="--c:${c.col}"></span><span class="cc-t"><b>${c.name}</b><small>${c.f}</small></span></button>`).join('')}</div>`).join('')}

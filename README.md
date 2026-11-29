@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-99 interactive formulas, organised by class from Primary 6 to Senior 6, a game inside every formula, a virtual chemistry lab and five learning games. Learners pick their class on the home page and see the formulas for that year.
+108 interactive formulas, organised by class from Primary 6 to Senior 6, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -23,6 +23,10 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 **Also added (more formulas):** P6 area and perimeter, the mean, mass and weight · S1 temperature scales, percentage composition, scale and ratio · S2 pressure on solids, kinetic and potential energy, concentration, probability · S3 Hooke's law, efficiency, dilution, volume of a cylinder · S4 Newton's second law, the lens formula, resistors in series and parallel, centripetal force, Coulomb's law, molar gas volume, percentage yield, sequences, binary search · S5 gravitation, the equilibrium constant, standard deviation · S6 Gibbs free energy, Faraday's law of electrolysis, capacitors, E = mc², z-scores.
 
 **Newest formulas:** P6 dissolving (mass is not lost), volume of a cuboid, cells in series, sharing in a ratio · S1 relative formula mass, electron shells (2n²), law of reflection, area of a triangle · S2 work and power, echoes, angles in a polygon, solubility · S3 electrical energy and cost, latent heat, refraction (Snell's law), titration, arc length and sector area · S4 force on a current (motor effect), bond energies, atom economy, size of a digital image, exponential growth · S5 e.m.f. and internal resistance, the Doppler effect, power loss in power lines, rate equations, binomial probability · S6 Faraday's law of induction, de Broglie wavelength, cell e.m.f., buffer solutions, information entropy, precision and recall.
+
+**More formulas (latest):** P6 profit and loss, pulleys, percentages in a mixture · S2 download time, Boyle's law · S4 stopping distance · S5 energy from a fuel (calorimetry) · S6 escape velocity, distance in AI (nearest neighbour).
+
+**Periodic table and element mixer (`#elements`, inside the chemistry lab):** all 118 elements coloured by family (with English and French names), each with its atomic number, mass, state, group and period, what it is used for and a safety level. Learners drag elements into a mixing bowl (or tap *Add to mixer*) and press *Mix*. The result shows the compound formed, the equation, what you would see, what it is used for, a better and safer way, what it means in real life, and a safety badge (safe, caution, harmful). More than 40 important mixes are described in detail (salt, water, carbon monoxide from charcoal, methane, rust, alloys, bleach, urea, mercury amalgam…); other pairs are predicted from the usual ion charges. Every result carries a clear warning: never mix chemicals in real life without a qualified professional.
 
 **A game in every formula (Game tab):** *Hit the target* gives a target answer and the learner moves the formula's own sliders until the result matches (5 rounds, timer, hints, stars and a best score). *Speed round* is a 45-second race using that formula's practice questions. Where it fits, a *bonus* link opens a related game (launcher, binary bulbs, equation balancing) or the chemistry lab.
 
@@ -79,6 +83,8 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `more.js` | 31 additional formulas built with a compact builder (graph, illustration, Understand, 3 examples, practice) |
 | `more2.js`, `more3.js` | 33 more formulas (P6–S3 and S4–S6) |
 | `play.js` | The game inside every formula: Hit the target, Speed round, bonus links |
+| `more4.js` | 9 more formulas across P6–S6 |
+| `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lab.js` | The drag-and-drop chemistry lab |
 | `games.js` | The five learning games |
 | `three.min.js` | Three.js r128 3D engine (MIT licence) |

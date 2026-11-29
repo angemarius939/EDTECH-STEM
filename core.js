@@ -153,7 +153,7 @@
     CHP.stopGame();
     if (CHP.pageStop) { try { CHP.pageStop(); } catch (e) { /* ignore */ } CHP.pageStop = null; }
     document.body.classList.remove('present');
-    document.querySelectorAll('.topnav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + (CHP.PAGES[h] ? h : m ? '' : 'home')));
+    document.querySelectorAll('.topnav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + (CHP.PAGES[h] ? (CHP.PAGES[h].nav || h) : m ? '' : 'home')));
     if (m) openModule(m); else if (CHP.PAGES[h]) { const pg = CHP.PAGES[h]; document.title = pg.title + ' · CHP Learning Lab'; pg.render(app); } else renderHome();
     window.scrollTo(0, 0);
   }
@@ -192,6 +192,7 @@
     </section>
     <div class="wrap features">
       <a class="feat chem" href="#lab"><span class="feat-k">New · Chemistry</span><b>Virtual chemistry lab</b><small>Drag chemicals into a beaker, watch reactions, test gases and read the pH.</small></a>
+      <a class="feat chem" href="#elements"><span class="feat-k">New · Chemistry</span><b>Periodic table and element mixer</b><small>All 118 elements, what each is used for, and what forms when you mix them, with safety notes.</small></a>
       <a class="feat comp" href="#games"><span class="feat-k">New · All subjects</span><b>Learning games</b><small>Formula race, memory match, target launcher, equation balancer and binary bulbs.</small></a>
     </div>
     <nav class="wrap years" aria-label="Choose your class">
