@@ -92,13 +92,13 @@
     ctx.save();
     ctx.strokeStyle = C.line; ctx.lineWidth = 1;
     const xs = o.xstep || U.niceStep((xr[1] - xr[0]) / 5), ys = o.ystep || U.niceStep((yr[1] - yr[0]) / 4);
-    for (let v = Math.ceil(xr[0] / xs) * xs; v <= xr[1] + 1e-9; v += xs) {
+    for (let v = Math.ceil(xr[0] / xs) * xs, n = 0; v <= xr[1] + xs * 1e-6 && n < 60; v += xs, n++) {
       ctx.beginPath(); ctx.moveTo(X(v), y); ctx.lineTo(X(v), y + h); ctx.stroke();
-      U.text(ctx, o.xfmt ? o.xfmt(v) : +v.toFixed(6), X(v), y + h + 11, { color: C.muted, size: 10.5, align: 'center' });
+      U.text(ctx, o.xfmt ? o.xfmt(v) : U.fmt(Math.abs(v) < xs * 1e-6 ? 0 : v), X(v), y + h + 11, { color: C.muted, size: 10.5, align: 'center' });
     }
-    for (let v = Math.ceil(yr[0] / ys) * ys; v <= yr[1] + 1e-9; v += ys) {
+    for (let v = Math.ceil(yr[0] / ys) * ys, n = 0; v <= yr[1] + ys * 1e-6 && n < 60; v += ys, n++) {
       ctx.beginPath(); ctx.moveTo(x, Y(v)); ctx.lineTo(x + w, Y(v)); ctx.stroke();
-      U.text(ctx, o.yfmt ? o.yfmt(v) : +v.toFixed(6), x - 5, Y(v), { color: C.muted, size: 10.5, align: 'right' });
+      U.text(ctx, o.yfmt ? o.yfmt(v) : U.fmt(Math.abs(v) < ys * 1e-6 ? 0 : v), x - 5, Y(v), { color: C.muted, size: 10.5, align: 'right' });
     }
     ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();

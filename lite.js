@@ -30,6 +30,10 @@
   const strip = (s) => String(s).replace(/<[^>]+>/g, '');
 
   CHP.F = function F(d) {
+    if (!d.v) d.v = d.p.map((q) => [q[0], q[1], q[6] || '']);
+    d.how = d.how || ['Write down the known values with their units.', 'Put them into the formula.', 'Calculate and give the unit.'];
+    d.mi = d.mi || ['Mixing units (for example cm and m) before calculating.'];
+    d.an = d.an || d.w;
     const keyOf = (x) => x[3] || x[0];
     const params = d.p.map(([id, label, min, max, step, value, unit, display]) => {
       const vv = d.v.find((x) => keyOf(x) === id);

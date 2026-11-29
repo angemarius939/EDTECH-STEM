@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-250 interactive formulas, organised by class from Primary 6 to Senior 6 (34–40 per class), a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+500 interactive formulas, organised by class from Primary 6 to Senior 6 (66–78 per class), a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -29,6 +29,8 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 **Periodic table and element mixer (`#elements`, inside the chemistry lab):** all 118 elements coloured by family (with English and French names), each with its atomic number, mass, state, group and period, what it is used for and a safety level. Learners drag elements into a mixing bowl (or tap *Add to mixer*) and press *Mix*. The result shows the compound formed, the equation, what you would see, what it is used for, a better and safer way, what it means in real life, and a safety badge (safe, caution, harmful). More than 40 important mixes are described in detail (salt, water, carbon monoxide from charcoal, methane, rust, alloys, bleach, urea, mercury amalgam…); other metal–non-metal pairs are predicted from the usual ion charges. Every result leads with its **real-life application**. Combinations that cannot react are **not allowed**: the Mix button is disabled and the app explains why (noble gases have full shells, gold and platinum do not corrode, nitrogen’s triple bond, radioactive or short-lived elements, metalloid alloys, unknown three-element groups). Every result carries a clear warning: never mix chemicals in real life without a qualified professional.
 
 **Formula library (`lite.js`, `more5.js`–`more8.js`):** 142 more formulas across physics, chemistry, mathematics, computing and AI, from fractions, discounts and rainwater harvesting (P6) to relativity, the Nernst equation, softmax and password cracking time (S6). Each has a live scene and graph, worked steps, an Understand section, three real-life examples, predict, practice and games.
+
+**Formula library II (`more9.js`–`more12.js`):** 250 further formulas, about 35 more for every class: HCF and LCM, boiling point at altitude and relative speed (P6–S1); free fall, net pay and projectiles (S2–S3); colligative properties, series, vectors and probability (S4); SHM, magnetism, kinetics, confidence intervals and queueing (S5); quantum and nuclear physics, black holes, AC circuits, solubility, cryptography and AI training (S6).
 
 **Advanced real-life practice:** the Practice tab has a *Standard* and a *★ Advanced real-life* level. Advanced questions are multi-step real situations (watered milk test, LED savings, child running onto the road, loan instalments, diluting bleach for a clinic…) or “work backwards” problems where the learner finds an input from a measured result. Every question has a full worked solution.
 
@@ -92,6 +94,7 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `more4.js` | 9 more formulas across P6–S6 |
 | `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lite.js`, `more5.js`–`more8.js` | Compact builder and the 142-formula library |
+| `more9.js`–`more12.js` | 250 further formulas (P6–S6) |
 | `practical.js` | Advanced real-life questions and the no-lab practical |
 | `lab.js` | The drag-and-drop chemistry lab |
 | `games.js` | The five learning games |
