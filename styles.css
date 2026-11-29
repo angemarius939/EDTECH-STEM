@@ -555,3 +555,26 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .whybox .tip{margin-top:8px;color:var(--muted);font-size:14px}
 .appbox{margin-top:12px;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(22,163,74,.14));border:1px solid rgba(22,163,74,.35)}
 .appbox p{margin:0;font-size:15px}
+/* ---------- Practice levels and no-lab practical ---------- */
+.pmode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:10px;gap:3px}
+.pmbtn{border:0;background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.pmbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
+.nolab h3{margin:18px 0 6px;font-size:16px}
+.nlintro{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;padding:10px 14px}
+.nolab select{font:inherit;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.nltable{overflow-x:auto}
+.nltable table{border-collapse:collapse;width:100%;font-size:14px;min-width:460px}
+.nltable th,.nltable td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.nltable th{background:var(--soft);font-weight:600}
+.nltable input{width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;text-align:center}
+.nly{font-weight:700}
+.btn.small{padding:4px 10px;font-size:12px}
+.nlbtns{display:flex;gap:8px;margin:10px 0}
+.nlcv{width:100%;height:220px;display:block;border-radius:10px;background:var(--soft)}
+.nlq{margin-top:12px}
+.nlhome{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.nlhome>div{background:var(--soft);border-radius:10px;padding:10px 14px}
+.nlhome h4{margin:0 0 6px;font-size:14px}
+.nlhome ul,.nlhome ol{margin:0;padding-left:18px;font-size:14px}
+.nlsafe{margin-top:10px;background:rgba(245,158,11,.14);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.solution[hidden]{display:none !important}

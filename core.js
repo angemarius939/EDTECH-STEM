@@ -291,6 +291,7 @@
             <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
             <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+            ${CHP.renderPractical ? '<button role="tab" aria-selected="false" data-tab="lab">No-lab practical</button>' : ''}
             ${CHP.renderGame ? '<button role="tab" aria-selected="false" data-tab="game">Game</button>' : ''}
           </div>
           <div class="tabpane" id="pane"></div>
@@ -395,6 +396,7 @@
     cur.story = null;
     CHP.stopGame();
     if (tab === 'game' && CHP.renderGame) { CHP.renderGame(pane, cur); return; }
+    if (tab === 'lab' && CHP.renderPractical) { CHP.renderPractical(pane, cur); return; }
     if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }
     if (tab === 'real') {
@@ -533,8 +535,9 @@
 
   function newPractice(pane, n) {
     const { m } = cur;
-    const q = m.practice();
-    pane.innerHTML = `<div class="qnum">Question ${n} · new numbers every time</div><p>${q.q}</p>
+    const adv = cur.pmode === 'adv' && CHP.advancedQuestion;
+    const q = (adv && CHP.advancedQuestion(m)) || m.practice();
+    pane.innerHTML = `${CHP.advancedQuestion ? `<div class="pmode" role="group" aria-label="Question level"><button class="pmbtn" data-pm="std" aria-pressed="${!adv}">Standard</button><button class="pmbtn" data-pm="adv" aria-pressed="${!!adv}">★ Advanced real-life</button></div>` : ''}<div class="qnum">Question ${n} · ${adv ? 'advanced challenge: several steps or working backwards' : 'new numbers every time'}</div><p>${q.q}</p>
       <form class="answer-row" id="pform"><input id="pans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><span>${q.unit || ''}</span><button class="btn primary" type="submit">Check</button></form>
       <div id="pfb2"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="psol">Show worked solution</button><button class="btn" id="pnext">New question</button></div>
@@ -553,6 +556,7 @@
         : `<div class="feedback no"><b>Not yet.</b> Check your steps and try again, or open the worked solution.${q.tip ? ' Tip: ' + q.tip : ''}</div>`;
     });
     document.getElementById('psol').addEventListener('click', () => { document.getElementById('psolbox').hidden = false; });
+    pane.querySelectorAll('[data-pm]').forEach((b) => b.addEventListener('click', () => { cur.pmode = b.dataset.pm; newPractice(pane, 1); }));
     document.getElementById('pnext').addEventListener('click', () => newPractice(pane, n + 1));
   }
 

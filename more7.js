@@ -1,0 +1,466 @@
+/* CHP formula library: Senior 4 and Senior 5. */
+(function () {
+  'use strict';
+  const F = CHP.F, v = F.v, f = CHP.util.fmt;
+  const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const rad = (d) => (d * Math.PI) / 180;
+  const fact = (n) => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+
+  /* =========================== SENIOR 4 =========================== */
+  F({ id: 'elastic-energy', s: 'physics', t: 'Energy · Springs', y: 'S4', title: 'Elastic potential energy', sc: 'sport',
+    f: `${v('E')} = ½ ${v('k')} ${v('x')}²`, sum: 'A stretched or squashed spring stores energy. Double the stretch and the energy is four times bigger.',
+    v: [['E', 'Stored energy', 'J'], ['k', 'Spring constant', 'N/m'], ['x', 'Extension', 'm']],
+    p: [['k', 'Spring constant', 10, 5000, 10, 400, 'N/m'], ['x', 'Extension', 0.01, 0.5, 0.01, 0.1, 'm']],
+    o: (p) => [['Stored energy', 0.5 * p.k * p.x * p.x, 'J']], st: (p) => [`E = ½ × ${p.k} × ${f(p.x)}²`, `= <b>${f(0.5 * p.k * p.x * p.x, 4)} J</b>`],
+    q: (p) => `A spring with k = ${p.k} N/m is stretched ${f(p.x)} m. How much energy does it store?`, pr: ['Stretching a spring twice as far stores…', ['2× the energy', '4× the energy', 'the same energy'], 1, 'E ∝ x².'],
+    w: 'Energy = ½ × k × extension².', an: 'Pulling a catapult band further makes the stone fly much faster.', why: 'Springs, catapults, bows and trampolines store and release energy.',
+    u: [['Moto suspension', 'Springs absorb bumps by storing energy and releasing it slowly.'], ['Archery', 'A drawn bow stores elastic energy that launches the arrow.'], ['Trampolines', 'Springs store your energy and push you back up.']],
+    how: ['Square the extension.', 'Multiply by k and halve.'], mi: ['Forgetting to square x.'],
+    ex: [['Sport', 'Catapult', 'A catapult band (k = 300 N/m) is pulled 0.2 m.', { k: 300, x: 0.2 }], ['Road', 'Moto spring', 'A moto spring (k = 5 000 N/m) is squashed 0.05 m.', { k: 5000, x: 0.05 }, 'road'], ['Sport', 'Trampoline spring', 'A spring (k = 2 000 N/m) stretches 0.1 m.', { k: 2000, x: 0.1 }]] });
+
+  F({ id: 'lens-power', s: 'physics', t: 'Light · Lenses', y: 'S4', title: 'Power of a lens', sc: 'clinic',
+    f: `${v('P')} = ${fr('1', v('fl', 'f (m)'))}`, sum: 'Lens power in dioptres is 1 divided by the focal length in metres. Opticians use it to prescribe glasses.',
+    v: [['P', 'Power', 'D'], ['f', 'Focal length', 'cm', 'fl']],
+    p: [['fl', 'Focal length (− for diverging)', -200, 200, 5, 50, 'cm']], ok: (p) => p.fl !== 0,
+    o: (p) => [['Power', 100 / p.fl, 'D']], st: (p) => [`f = ${p.fl} cm = ${f(p.fl / 100)} m`, `P = 1 ÷ ${f(p.fl / 100)} = <b>${f(100 / p.fl)} D</b>`, p.fl > 0 ? '!Positive: converging lens (long-sight glasses).' : '!Negative: diverging lens (short-sight glasses).'],
+    q: (p) => `A lens has a focal length of ${p.fl} cm. What is its power in dioptres?`, abs: 0.01, pr: ['A lens of focal length 25 cm has power…', ['4 D', '25 D', '0.25 D'], 0, '1 ÷ 0.25 m = 4 D.'],
+    w: 'Power (D) = 1 ÷ focal length (m).', an: 'A strong lens bends light sharply and has a short focal length.', why: 'Glasses prescriptions are written in dioptres.',
+    u: [['Eyeglasses', 'A −2 D lens corrects short sight; +2 D helps long sight.'], ['Reading glasses', 'Older people often need +1 to +3 D for reading.'], ['Cameras', 'Lens power decides how close a camera can focus.']],
+    how: ['Change cm to m.', 'Divide 1 by the focal length.'], mi: ['Using cm directly.'],
+    ex: [['Clinic', 'Reading glasses', 'A reading lens has f = 40 cm.', { fl: 40 }], ['Clinic', 'Short-sight glasses', 'A diverging lens has f = −50 cm.', { fl: -50 }], ['School', 'Magnifying glass', 'A magnifier has f = 10 cm.', { fl: 10 }, 'school']] });
+
+  F({ id: 'electric-field', s: 'physics', t: 'Electricity · Electric fields', y: 'S4', title: 'Electric field between plates', sc: 'lab',
+    f: `${v('E')} = ${fr(v('V'), v('d'))} ,&nbsp; ${v('Fo', 'F')} = ${v('q')}${v('E')}`, sum: 'Between two parallel plates the electric field is uniform: voltage divided by separation. A charge there feels force qE.',
+    v: [['E', 'Field strength', 'V/m'], ['V', 'Voltage', 'V'], ['d', 'Plate separation', 'cm'], ['q', 'Charge', 'μC'], ['F', 'Force', 'N', 'Fo']],
+    p: [['V', 'Voltage', 10, 5000, 10, 1000, 'V'], ['d', 'Separation', 0.5, 20, 0.5, 2, 'cm'], ['q', 'Charge', 0.1, 10, 0.1, 1, 'μC']],
+    o: (p) => [['Field strength', p.V / (p.d / 100), 'V/m'], ['Force on charge', ((p.q * 1e-6 * p.V) / (p.d / 100)), 'N']], st: (p) => [`E = ${p.V} ÷ ${f(p.d / 100)} = <b>${f(p.V / (p.d / 100))} V/m</b>`, `F = ${f(p.q)}×10⁻⁶ × ${f(p.V / (p.d / 100))} = ${f((p.q * 1e-6 * p.V) / (p.d / 100), 4)} N`],
+    q: (p) => `Two plates ${f(p.d)} cm apart have ${p.V} V across them. What is the field strength in V/m?`, pr: ['Halving the plate gap at the same voltage makes E…', ['half', 'double', 'the same'], 1, 'E = V/d.'],
+    w: 'Field = voltage ÷ distance.', an: 'A steeper hill (more volts over less distance) pushes a ball harder.', why: 'It explains inkjet printers, old TVs, lightning and air purifiers.',
+    u: [['Inkjet printers', 'Charged ink drops are steered by electric fields.'], ['Lightning', 'Air breaks down when the field reaches about 3 million V/m.'], ['Air purifiers', 'Electrostatic filters pull dust onto charged plates.']],
+    how: ['Change cm to m.', 'Divide voltage by separation.'], mi: ['Leaving the separation in cm.'],
+    ex: [['Lab', 'School plates', '2 000 V across plates 4 cm apart.', { V: 2000, d: 4 }], ['Office', 'Printer deflector', '1 500 V across a 1 cm gap.', { V: 1500, d: 1 }, 'room'], ['Home', 'Air purifier', '5 000 V across 2 cm plates.', { V: 5000, d: 2 }, 'room']] });
+
+  F({ id: 'magnetic-flux', s: 'physics', t: 'Magnetism · Flux', y: 'S4', title: 'Magnetic flux', sc: 'power',
+    f: `${v('Phi', 'Φ')} = ${v('B')} × ${v('A')} × cos ${v('th', 'θ')}`, sum: 'Magnetic flux measures how much field passes through an area. It is largest when the coil faces the field directly.',
+    v: [['Φ', 'Flux', 'mWb', 'Phi'], ['B', 'Field strength', 'T'], ['A', 'Area', 'cm²'], ['θ', 'Angle between field and the normal', '°', 'th']],
+    p: [['B', 'Field', 0.01, 2, 0.01, 0.5, 'T'], ['A', 'Area', 1, 500, 1, 100, 'cm²'], ['th', 'Angle', 0, 90, 1, 0, '°']],
+    o: (p) => [['Flux', p.B * (p.A / 1e4) * Math.cos(rad(p.th)) * 1000, 'mWb']], st: (p) => [`Φ = ${f(p.B)} × ${f(p.A / 1e4, 4)} × cos ${p.th}°`, `= <b>${f(p.B * (p.A / 1e4) * Math.cos(rad(p.th)) * 1000, 4)} mWb</b>`],
+    q: (p) => `A ${p.A} cm² coil is in a ${f(p.B)} T field at ${p.th}° to the normal. What is the flux in mWb?`, abs: 0.0001, pr: ['When a coil is turned edge-on to the field (θ = 90°), the flux is…', ['maximum', 'zero', 'negative infinity'], 1, 'cos 90° = 0.'],
+    w: 'Flux = field × area × cos angle.', an: 'Like rain through a hoop: most when the hoop is flat to the rain.', why: 'Generators make electricity by changing flux as coils spin.',
+    u: [['Generators', 'Spinning coils change flux from maximum to zero and back, inducing AC.'], ['Transformers', 'Flux in the iron core links the two coils.'], ['Card readers', 'Changing flux from magnetic strips is read by a coil.']],
+    how: ['Change cm² to m² (÷ 10 000).', 'Multiply B × A × cos θ.'], mi: ['Using sin instead of cos.'],
+    ex: [['Power station', 'Generator coil', 'A 400 cm² coil in a 1.2 T field, facing it.', { B: 1.2, A: 400, th: 0 }], ['Workshop', 'Tilted coil', 'A 100 cm² coil in 0.5 T at 60°.', { B: 0.5, A: 100, th: 60 }, 'factory'], ['Lab', 'Small magnet', 'A 20 cm² coil in 0.1 T at 30°.', { B: 0.1, A: 20, th: 30 }, 'lab']] });
+
+  F({ id: 'inverse-square', s: 'physics', t: 'Waves · Intensity', y: 'S4', title: 'Intensity and the inverse square law', sc: 'power',
+    f: `${v('I')} = ${fr(v('P'), '4π' + v('r') + '²')}`, sum: 'Sound, light and radio spread out over a growing sphere. Twice as far away, the intensity is four times smaller.',
+    v: [['I', 'Intensity', 'W/m²'], ['P', 'Power of the source', 'W'], ['r', 'Distance', 'm']],
+    p: [['P', 'Source power', 1, 10000, 1, 100, 'W'], ['r', 'Distance', 0.5, 1000, 0.5, 10, 'm']],
+    o: (p) => [['Intensity', p.P / (4 * Math.PI * p.r * p.r), 'W/m²']], st: (p) => [`I = ${p.P} ÷ (4π × ${f(p.r)}²)`, `= <b>${f(p.P / (4 * Math.PI * p.r * p.r), 4)} W/m²</b>`],
+    q: (p) => `A ${p.P} W source radiates equally in all directions. What is the intensity ${f(p.r)} m away?`, tol: 0.02, pr: ['Moving 3 times further from a lamp makes the light…', ['3 times dimmer', '9 times dimmer', 'the same'], 1, 'I ∝ 1/r² → 3² = 9.'],
+    w: 'Intensity = power ÷ (4π × distance²).', an: 'Paint sprayed on a growing balloon gets thinner as it spreads.', why: 'It explains phone signal strength, loudspeaker safety and sunlight on planets.',
+    u: [['Phone masts', 'Signal falls quickly with distance, so masts are spread across the country.'], ['Hearing safety', 'Standing further from speakers protects your hearing.'], ['Radiation safety', 'Workers keep distance from X-ray sources.']],
+    how: ['Square the distance.', 'Multiply by 4π.', 'Divide the power by it.'], mi: ['Dividing by r instead of r².'],
+    ex: [['Concert', 'Loudspeaker', 'A 500 W speaker; you stand 20 m away.', { P: 500, r: 20 }, 'sport'], ['Home', 'Light bulb', 'A 60 W bulb lights a desk 2 m away.', { P: 60, r: 2 }, 'night'], ['Town', 'Radio mast', 'A 5 000 W transmitter, 1 000 m away.', { P: 5000, r: 1000 }]] });
+
+  F({ id: 'decibels', s: 'physics', t: 'Sound · Loudness', y: 'S4', title: 'Sound level in decibels', sc: 'road',
+    f: `${v('L')} = 10 log₁₀ ${fr(v('I'), 'I₀')}`, sum: 'The decibel scale compares intensity with the quietest sound we can hear (I₀ = 10⁻¹² W/m²). Every +10 dB means 10 times more intense.',
+    v: [['L', 'Sound level', 'dB'], ['I', 'Intensity', 'W/m² (power of ten)']],
+    p: [['I', 'Intensity (10^x W/m²)', -12, 1, 0.5, -5, '', (q) => '10^' + q + ' W/m²']],
+    o: (p) => [['Sound level', 10 * (p.I + 12), 'dB']], st: (p) => [`L = 10 × log(10^${p.I} ÷ 10^−12)`, `= 10 × ${f(p.I + 12)} = <b>${f(10 * (p.I + 12))} dB</b>`, 10 * (p.I + 12) >= 85 ? '!85 dB or more for long periods can damage hearing.' : '!Below 85 dB: generally safe.'],
+    q: (p) => `A sound has intensity 10^${p.I} W/m². What is its level in dB? (I₀ = 10⁻¹² W/m²)`, abs: 0.1, pr: ['A sound goes from 60 dB to 80 dB. Its intensity becomes…', ['20× bigger', '100× bigger', '2× bigger'], 1, '+20 dB = 10² = 100×.'],
+    w: 'dB = 10 × log(intensity ÷ 10⁻¹²).', an: 'Each step of 10 dB is like adding a zero to the intensity.', why: 'It sets safe noise limits for workers, schools and music.',
+    u: [['Hearing protection', 'Workplace rules require ear protection above about 85 dB.'], ['Traffic noise', 'Busy roads reach 70–80 dB.'], ['Phones', 'Phones warn when headphone volume is too high for too long.']],
+    how: ['Divide I by 10⁻¹².', 'Take log₁₀.', 'Multiply by 10.'], mi: ['Thinking 80 dB is only a little louder than 70 dB.'],
+    ex: [['Library', 'Whisper', 'A whisper is about 10⁻¹⁰ W/m².', { I: -10 }, 'school'], ['Road', 'Busy traffic', 'Busy traffic is about 10⁻⁴·⁵ W/m².', { I: -4.5 }], ['Concert', 'Loud music', 'A concert is about 10⁻¹ W/m².', { I: -1 }, 'sport']] });
+
+  F({ id: 'combined-gas', s: 'chemistry', t: 'Gases · Combined gas law', y: 'S4', title: 'Combined gas law', sc: 'lab',
+    f: `${fr(v('P1', 'P₁') + v('V1', 'V₁'), v('T1', 'T₁'))} = ${fr(v('P2', 'P₂') + v('V2', 'V₂'), v('T2', 'T₂'))}`, sum: 'Combining Boyle’s, Charles’s and the pressure law: PV ÷ T stays constant for a fixed amount of gas.',
+    v: [['P₁', 'Starting pressure', 'kPa', 'P1'], ['V₁', 'Starting volume', 'L', 'V1'], ['T₁', 'Starting temperature', '°C', 'T1'], ['P₂', 'New pressure', 'kPa', 'P2'], ['T₂', 'New temperature', '°C', 'T2']],
+    p: [['P1', 'P₁', 50, 300, 5, 100, 'kPa'], ['V1', 'V₁', 0.5, 50, 0.5, 10, 'L'], ['T1', 'T₁', -20, 100, 1, 27, '°C'], ['P2', 'P₂', 50, 300, 5, 200, 'kPa'], ['T2', 'T₂', -20, 200, 1, 127, '°C']],
+    o: (p) => [['New volume V₂', (p.P1 * p.V1 * (p.T2 + 273)) / ((p.T1 + 273) * p.P2), 'L']], st: (p) => [`V₂ = P₁V₁T₂ ÷ (T₁P₂)`, `= ${p.P1} × ${f(p.V1)} × ${p.T2 + 273} ÷ (${p.T1 + 273} × ${p.P2})`, `= <b>${f((p.P1 * p.V1 * (p.T2 + 273)) / ((p.T1 + 273) * p.P2))} L</b>`],
+    q: (p) => `${f(p.V1)} L of gas at ${p.P1} kPa and ${p.T1} °C is changed to ${p.P2} kPa and ${p.T2} °C. What is the new volume?`, pr: ['Pressure doubles and kelvin temperature doubles. Volume…', ['doubles', 'halves', 'stays the same'], 2, 'The two effects cancel.'],
+    w: 'PV ÷ T is constant (T in kelvin).', an: 'Three gas laws rolled into one.', why: 'Weather balloons, scuba tanks and engines change pressure and temperature together.',
+    u: [['Weather balloons', 'They expand as pressure and temperature drop with height.'], ['Engines', 'Gas in cylinders is compressed and heated together.'], ['Scuba diving', 'Divers calculate air supply at different depths.']],
+    how: ['Change °C to K.', 'V₂ = P₁V₁T₂ ÷ (T₁P₂).'], mi: ['Using °C.'],
+    ex: [['Sky', 'Weather balloon', '10 L at 100 kPa and 27 °C rises to 50 kPa and −23 °C.', { P1: 100, V1: 10, T1: 27, P2: 50, T2: -23 }, 'space'], ['Garage', 'Pump cylinder', '2 L at 100 kPa and 20 °C compressed to 250 kPa and 60 °C.', { P1: 100, V1: 2, T1: 20, P2: 250, T2: 60 }, 'road'], ['Lab', 'Gas syringe', '50 L at 120 kPa and 25 °C goes to 100 kPa and 0 °C.', { P1: 120, V1: 50, T1: 25, P2: 100, T2: 0 }]] });
+
+  F({ id: 'graham', s: 'chemistry', t: 'Gases · Diffusion', y: 'S4', title: 'Graham’s law of diffusion', sc: 'lab',
+    f: `${fr('rate₁', 'rate₂')} = √${fr(v('M2', 'M₂'), v('M1', 'M₁'))}`, sum: 'Light gas molecules move faster and spread (diffuse) more quickly than heavy ones.',
+    v: [['M₁', 'Molar mass of gas 1', 'g/mol', 'M1'], ['M₂', 'Molar mass of gas 2', 'g/mol', 'M2']],
+    p: [['M1', 'Gas 1 (NH₃ 17, H₂ 2, He 4)', 2, 100, 1, 17, 'g/mol'], ['M2', 'Gas 2 (HCl 36.5 → 36, CO₂ 44)', 2, 150, 1, 36, 'g/mol']],
+    o: (p) => [['Gas 1 is faster by', Math.sqrt(p.M2 / p.M1), '×']], st: (p) => [`ratio = √(${p.M2} ÷ ${p.M1})`, `= <b>${f(Math.sqrt(p.M2 / p.M1), 3)} ×</b>`],
+    q: (p) => `How many times faster does a gas of M = ${p.M1} diffuse than a gas of M = ${p.M2}?`, tol: 0.01, pr: ['Ammonia (17) and hydrogen chloride (36.5) meet in a tube. They meet…', ['nearer the HCl end', 'nearer the NH₃ end', 'in the middle'], 0, 'NH₃ is lighter and travels further.'],
+    w: 'Rate ratio = √(heavier mass ÷ lighter mass).', an: 'Small, light children run across the playground faster than heavy adults.', why: 'It explains smells spreading, gas leaks and uranium enrichment.',
+    u: [['Smells', 'Light, fast molecules from cooking spread across a room.'], ['Helium balloons', 'Helium leaks through the balloon skin faster than air.'], ['Gas detectors', 'Detector placement depends on how fast gases spread and whether they rise.']],
+    how: ['Divide the heavier molar mass by the lighter one.', 'Take the square root.'], mi: ['Forgetting the square root.'],
+    ex: [['School lab', 'Ammonia and HCl', 'NH₃ (17) and HCl (36.5, use 36).', { M1: 17, M2: 36 }], ['Party', 'Helium vs air', 'Helium (4) vs air (29).', { M1: 4, M2: 29 }, 'out'], ['Lab', 'Hydrogen vs oxygen', 'H₂ (2) vs O₂ (32).', { M1: 2, M2: 32 }]] });
+
+  F({ id: 'molecular-formula', s: 'chemistry', t: 'Formulae · Molecular formula', y: 'S4', title: 'From empirical to molecular formula', sc: 'lab',
+    f: `${v('n')} = ${fr(v('Mr', 'M<sub>r</sub>'), v('Me', 'empirical mass'))}`, sum: 'The empirical formula gives the simplest ratio of atoms. Divide the real molar mass by the empirical mass to find how many times to multiply it.',
+    v: [['n', 'Multiplier', ''], ['M<sub>r</sub>', 'Molar mass of the compound', 'g/mol', 'Mr'], ['empirical mass', 'Mass of the empirical formula', 'g/mol', 'Me']],
+    p: [['Me', 'Empirical formula mass (CH₂O = 30, CH = 13, CH₂ = 14)', 10, 100, 1, 30, 'g/mol'], ['n', 'True multiplier (to set Mr)', 1, 8, 1, 6, '']],
+    o: (p) => [['Multiplier n', (p.Me * p.n) / p.Me, ''], ['Molar mass', p.Me * p.n, 'g/mol']], st: (p) => [`Mr = ${p.Me * p.n}`, `n = ${p.Me * p.n} ÷ ${p.Me} = <b>${p.n}</b>`, '!Multiply every subscript in the empirical formula by n.'],
+    q: (p) => `A compound has empirical formula mass ${p.Me} and molar mass ${p.Me * p.n}. By what number must the empirical formula be multiplied?`, pr: ['Empirical formula CH₂O (30), Mr = 180. Molecular formula?', ['C₆H₁₂O₆', 'CH₂O', 'C₃H₆O₃'], 0, '180 ÷ 30 = 6.'],
+    w: 'n = molar mass ÷ empirical formula mass.', an: 'A recipe ratio (1 : 2 : 1) scaled up to the full-size batch.', why: 'It finds the true formula of new compounds from lab analysis.',
+    u: [['Glucose', 'CH₂O × 6 = C₆H₁₂O₆.'], ['Benzene', 'CH × 6 = C₆H₆, a key industrial chemical.'], ['Drug discovery', 'Chemists confirm new medicine formulas this way.']],
+    how: ['Find the empirical formula mass.', 'Divide the molar mass by it.', 'Multiply the formula by n.'], mi: ['Dividing the wrong way.'],
+    ex: [['Hospital', 'Glucose', 'Empirical CH₂O (30); Mr 180.', { Me: 30, n: 6 }, 'clinic'], ['Industry', 'Benzene', 'Empirical CH (13); Mr 78.', { Me: 13, n: 6 }, 'factory'], ['Lab', 'Ethene', 'Empirical CH₂ (14); Mr 28.', { Me: 14, n: 2 }]] });
+
+  F({ id: 'limiting-reagent', s: 'chemistry', t: 'Chemical calculations', y: 'S4', title: 'Limiting reagent', sc: 'factory',
+    f: `product = smaller of ${fr(v('a', 'n<sub>A</sub>'), '2')} and ${fr(v('b', 'n<sub>B</sub>'), '1')}`, sum: 'In 2H₂ + O₂ → 2H₂O, the reactant that runs out first limits how much water forms. Divide each amount by its number in the equation; the smaller wins.',
+    v: [['n<sub>A</sub>', 'Moles of hydrogen', 'mol', 'a'], ['n<sub>B</sub>', 'Moles of oxygen', 'mol', 'b']],
+    p: [['a', 'Hydrogen (H₂)', 0.5, 20, 0.5, 6, 'mol'], ['b', 'Oxygen (O₂)', 0.5, 20, 0.5, 2, 'mol']],
+    o: (p) => [['Water formed', 2 * Math.min(p.a / 2, p.b), 'mol']], st: (p) => [`H₂: ${f(p.a)} ÷ 2 = ${f(p.a / 2)} ; O₂: ${f(p.b)} ÷ 1 = ${f(p.b)}`, `${p.a / 2 < p.b ? 'hydrogen' : p.a / 2 > p.b ? 'oxygen' : 'neither (exact)'} is limiting`, `water = 2 × ${f(Math.min(p.a / 2, p.b))} = <b>${f(2 * Math.min(p.a / 2, p.b))} mol</b>`],
+    q: (p) => `${f(p.a)} mol of H₂ reacts with ${f(p.b)} mol of O₂ (2H₂ + O₂ → 2H₂O). How many moles of water form?`, pr: ['4 mol H₂ and 4 mol O₂. Which runs out first?', ['H₂', 'O₂', 'Both together'], 0, 'H₂ needs only 2 mol O₂; 4 mol H₂ is used up first.'],
+    w: 'Divide each reactant by its equation number; the smallest limits the product.', an: 'Making sandwiches: 10 slices of bread and 3 eggs make only 3 egg sandwiches.', why: 'Factories add excess of the cheap reactant so the expensive one is fully used.',
+    u: [['Rocket engines', 'Fuel and oxidiser ratios are set so neither is wasted.'], ['Cooking gas', 'Too little air limits burning and makes carbon monoxide.'], ['Fertiliser plants', 'Excess nitrogen ensures costly hydrogen is used up.']],
+    how: ['Write the balanced equation.', 'Divide moles by the coefficients.', 'Smallest = limiting; use it for the product.'], mi: ['Choosing the reactant with the smaller number of moles without using the ratio.'],
+    ex: [['Bus', 'Fuel cell bus', '10 mol H₂ and 3 mol O₂ react in a fuel cell.', { a: 10, b: 3 }, 'road'], ['Lab', 'Exact mix', '4 mol H₂ and 2 mol O₂.', { a: 4, b: 2 }], ['Rocket', 'Rocket engine', '8 mol H₂ and 6 mol O₂.', { a: 8, b: 6 }, 'space']] });
+
+  F({ id: 'hess', s: 'chemistry', t: 'Energetics · Hess’s law', y: 'S4', title: 'Hess’s law', sc: 'lab',
+    f: `ΔH = ${v('a', 'ΔH₁')} + ${v('b', 'ΔH₂')}`, sum: 'The total energy change is the same whichever route a reaction takes. Add the steps to find the overall ΔH.',
+    v: [['ΔH₁', 'Energy change of step 1', 'kJ', 'a'], ['ΔH₂', 'Energy change of step 2', 'kJ', 'b']],
+    p: [['a', 'Step 1', -800, 800, 1, -111, 'kJ'], ['b', 'Step 2', -800, 800, 1, -283, 'kJ']],
+    o: (p) => [['Overall ΔH', p.a + p.b, 'kJ']], st: (p) => [`ΔH = (${p.a}) + (${p.b}) = <b>${p.a + p.b} kJ</b>`, '!Default: C → CO (−111) then CO → CO₂ (−283) gives C → CO₂ (−394).'],
+    q: (p) => `A reaction happens in two steps: ΔH₁ = ${p.a} kJ and ΔH₂ = ${p.b} kJ. What is the overall ΔH?`, abs: 0.5, pr: ['Route A gives −394 kJ directly. Route B goes via CO. Route B’s total is…', ['−394 kJ', 'more negative', 'less negative'], 0, 'Hess: same start and end → same ΔH.'],
+    w: 'Overall ΔH = sum of the steps.', an: 'Climbing a hill by any path gives the same height gain.', why: 'It finds energy changes that cannot be measured directly.',
+    u: [['Fuel design', 'Chemists calculate the energy of fuels from known steps.'], ['Germain Hess (1840)', 'Hess showed reaction heats add up, a form of energy conservation.'], ['Food energy', 'Energy from digesting sugar equals burning it, even though the steps differ.']],
+    how: ['List the steps.', 'Reverse a step → change its sign.', 'Add.'], mi: ['Forgetting to change the sign when a step is reversed.'],
+    ex: [['Charcoal', 'Burning carbon', 'C → CO (−111 kJ), then CO → CO₂ (−283 kJ).', { a: -111, b: -283 }, 'kitchen'], ['Lab', 'Making water', 'Step 1: −242 kJ, step 2 (condensing): −44 kJ.', { a: -242, b: -44 }], ['Industry', 'Making lime', 'Step 1: +178 kJ, step 2: −65 kJ.', { a: 178, b: -65 }, 'factory']] });
+
+  F({ id: 'logarithm', s: 'computing', t: 'Mathematics · Logarithms', y: 'S4', title: 'Logarithms', sc: 'school',
+    f: `${v('y')} = log<sub>${v('b')}</sub> ${v('x')} &nbsp;⇔&nbsp; ${v('b')}<sup>${v('y')}</sup> = ${v('x')}`, sum: 'A logarithm asks: “what power of b gives x?” log₁₀ 1 000 = 3 because 10³ = 1 000.',
+    v: [['y', 'The power (logarithm)', ''], ['b', 'Base', ''], ['x', 'Number', '']],
+    p: [['b', 'Base', 2, 10, 1, 10, ''], ['x', 'Number', 1, 100000, 1, 1000, '']],
+    o: (p) => [['Logarithm', Math.log(p.x) / Math.log(p.b), '']], st: (p) => [`log_${p.b}(${p.x}) = ln ${p.x} ÷ ln ${p.b}`, `= <b>${f(Math.log(p.x) / Math.log(p.b), 4)}</b>`, `check: ${p.b}^${f(Math.log(p.x) / Math.log(p.b), 4)} ≈ ${p.x}`],
+    q: (p) => `Find log base ${p.b} of ${p.x}.`, tol: 0.01, abs: 0.01, pr: ['log₂ 32 = ?', ['5', '16', '6'], 0, '2⁵ = 32.'],
+    w: 'log_b(x) = the power you raise b to, to get x.', an: 'Counting how many times you double (or ×10) to reach a number.', why: 'Logs handle huge ranges: pH, decibels, earthquakes and computer algorithms.',
+    u: [['pH scale', 'pH = −log₁₀[H⁺].'], ['Earthquakes', 'Each step on the Richter scale is about 10 times more ground motion.'], ['Computing', 'Binary search needs about log₂ n steps.']],
+    how: ['Use log of x ÷ log of b on a calculator.'], mi: ['Confusing log_b(x) with x ÷ b.'],
+    ex: [['Computing', 'Binary search', 'How many halvings to search 1 024 items? (log₂)', { b: 2, x: 1024 }, 'room'], ['Chemistry', 'pH', 'log₁₀ of 100 000.', { b: 10, x: 100000 }, 'lab'], ['Finance', 'Doubling money', 'log₂ of 64.', { b: 2, x: 64 }, 'market']] });
+
+  F({ id: 'loan-repayment', s: 'computing', t: 'Mathematics · Finance', y: 'S4', title: 'Loan repayments', sc: 'market',
+    f: `${v('M')} = ${fr(v('P') + ' r', '1 − (1 + r)<sup>−' + v('n') + '</sup>')}`, sum: 'For a loan repaid in equal monthly instalments, this formula gives each payment, where r is the monthly interest rate.',
+    v: [['M', 'Monthly payment', 'RWF'], ['P', 'Loan amount', 'RWF'], ['r', 'Yearly interest rate', '%', 'R'], ['n', 'Number of months', '']],
+    p: [['P', 'Loan', 100000, 20000000, 100000, 2000000, 'RWF'], ['R', 'Yearly interest', 1, 30, 0.5, 16, '%'], ['n', 'Months', 3, 120, 1, 24, '']],
+    o: (p) => { const r = p.R / 1200, M = (p.P * r) / (1 - (1 + r) ** -p.n); return [['Monthly payment', M, 'RWF'], ['Total repaid', M * p.n, 'RWF'], ['Total interest', M * p.n - p.P, 'RWF']]; },
+    st: (p) => { const r = p.R / 1200, M = (p.P * r) / (1 - (1 + r) ** -p.n); return [`r = ${f(p.R)} % ÷ 12 = ${f(r, 4)} per month`, `M = ${f(p.P)} × ${f(r, 4)} ÷ (1 − ${f(1 + r, 5)}^−${p.n})`, `= <b>${f(M)} RWF</b> per month`]; },
+    q: (p) => `A loan of ${p.P} RWF at ${f(p.R)} % per year is repaid monthly over ${p.n} months. What is the monthly payment?`, tol: 0.01, pr: ['A longer loan term (same rate) usually means…', ['smaller payments but more total interest', 'bigger payments and less interest', 'no difference'], 0, 'Spreading payments lowers each one but interest builds longer.'],
+    w: 'Payment = P r ÷ (1 − (1 + r)^−n).', an: 'Paying back in equal slices, where each slice covers interest plus some of the loan.', why: 'It helps compare bank, SACCO and microfinance loans before borrowing.',
+    u: [['SACCOs', 'Savings cooperatives show members their monthly repayments.'], ['Moto loans', 'Riders compare loan terms before buying a motorcycle.'], ['Mortgages', 'House loans over many years use this formula.']],
+    how: ['Monthly rate r = yearly % ÷ 1 200.', 'Put P, r and n into the formula.'], mi: ['Using the yearly rate as the monthly rate.'],
+    ex: [['SACCO', 'Small business loan', '500 000 RWF at 18 % for 12 months.', { P: 500000, R: 18, n: 12 }], ['Road', 'Moto loan', '2 000 000 RWF at 16 % for 24 months.', { P: 2000000, R: 16, n: 24 }, 'road'], ['Bank', 'House loan', '20 000 000 RWF at 15 % for 120 months.', { P: 20000000, R: 15, n: 120 }, 'out']] });
+
+  F({ id: 'permutations', s: 'computing', t: 'Mathematics · Counting', y: 'S4', title: 'Permutations (ordered choices)', sc: 'sport',
+    f: `<sup>${v('n')}</sup>P<sub>${v('r')}</sub> = ${fr(v('n') + '!', '(' + v('n') + ' − ' + v('r') + ')!')}`, sum: 'The number of ways to choose and arrange r things from n, when order matters (like 1st, 2nd and 3rd place).',
+    v: [['n', 'Items to choose from', ''], ['r', 'Positions to fill', '']],
+    p: [['n', 'n', 1, 15, 1, 8, ''], ['r', 'r', 0, 15, 1, 3, '']], ok: (p) => p.r <= p.n,
+    o: (p) => [['Arrangements', p.r <= p.n ? fact(p.n) / fact(p.n - p.r) : 0, '']], st: (p) => [`${p.n}P${p.r} = ${p.n}! ÷ ${Math.max(0, p.n - p.r)}!`, `= <b>${f(p.r <= p.n ? fact(p.n) / fact(p.n - p.r) : 0)}</b>`],
+    q: (p) => `In how many ways can ${p.r} prizes (1st, 2nd, 3rd…) be awarded among ${p.n} runners?`, pr: ['8 runners, gold–silver–bronze. How many outcomes?', ['24', '336', '56'], 1, '8 × 7 × 6 = 336.'],
+    w: 'nPr = n × (n − 1) × … (r numbers).', an: 'Filling seats one by one: fewer choices left each time.', why: 'Rankings, codes and timetables count ordered arrangements.',
+    u: [['Sports podiums', 'Count possible 1–2–3 finishes in a race.'], ['PIN codes without repeats', 'Different-digit codes are permutations.'], ['Timetables', 'Order of lessons in a day.']],
+    how: ['Multiply n × (n − 1) × … for r terms.'], mi: ['Using combinations when order matters.'],
+    ex: [['Stadium', 'Race podium', '10 runners compete for 1st, 2nd and 3rd.', { n: 10, r: 3 }], ['School', 'Class leaders', 'Choose a head prefect and a deputy from 15 candidates.', { n: 15, r: 2 }, 'school'], ['Phone', 'Code with no repeats', '4-digit code using different digits 0–9.', { n: 10, r: 4 }, 'phone']] });
+
+  F({ id: 'combinations', s: 'computing', t: 'Mathematics · Counting', y: 'S4', title: 'Combinations (unordered choices)', sc: 'school',
+    f: `<sup>${v('n')}</sup>C<sub>${v('r')}</sub> = ${fr(v('n') + '!', v('r') + '!(' + v('n') + ' − ' + v('r') + ')!')}`, sum: 'The number of ways to choose r things from n when order does not matter, like picking a team.',
+    v: [['n', 'Items to choose from', ''], ['r', 'Items chosen', '']],
+    p: [['n', 'n', 1, 30, 1, 11, ''], ['r', 'r', 0, 30, 1, 5, '']], ok: (p) => p.r <= p.n,
+    o: (p) => { let c = 1; const r = Math.min(p.r, p.n - p.r); if (p.r > p.n) return [['Combinations', 0, '']]; for (let i = 1; i <= r; i++) c = (c * (p.n - r + i)) / i; return [['Combinations', Math.round(c), '']]; },
+    st: (p) => { let c = 1; const r = Math.min(p.r, p.n - p.r); for (let i = 1; i <= r && p.r <= p.n; i++) c = (c * (p.n - r + i)) / i; return [`${p.n}C${p.r} = ${p.n}! ÷ (${p.r}! × ${Math.max(0, p.n - p.r)}!)`, `= <b>${p.r <= p.n ? Math.round(c) : 0}</b>`]; },
+    q: (p) => `In how many ways can ${p.r} pupils be chosen from ${p.n} (order does not matter)?`, pr: ['Choose 2 from 4 friends (order does not matter).', ['6', '12', '8'], 0, '4C2 = 6.'],
+    w: 'nCr = nPr ÷ r!.', an: 'Picking a group: AB is the same group as BA.', why: 'Teams, lotteries, committees and probability use combinations.',
+    u: [['Lotteries', 'Choosing 6 numbers from 49 has about 14 million combinations.'], ['Football squads', 'Coaches choose players for a team from a squad.'], ['Genetics and AI', 'Combinations count possible feature sets.']],
+    how: ['Compute nPr.', 'Divide by r!.'], mi: ['Forgetting to divide by r!.'],
+    ex: [['School', 'Debate team', 'Choose 3 debaters from 12 pupils.', { n: 12, r: 3 }], ['Football', 'Starting five', 'Choose 5 basketball starters from 10 players.', { n: 10, r: 5 }, 'sport'], ['Lottery', 'Lottery numbers', 'Choose 6 numbers from 30.', { n: 30, r: 6 }, 'market']] });
+
+  F({ id: 'determinant', s: 'computing', t: 'Mathematics · Matrices', y: 'S4', title: 'Determinant of a 2×2 matrix', sc: 'room',
+    f: `det = ${v('a')}${v('d')} − ${v('b')}${v('c')}`, sum: 'For the matrix [a b; c d], the determinant ad − bc tells how much the matrix scales areas. If it is 0, the matrix has no inverse.',
+    v: [['a', 'Top left', ''], ['b', 'Top right', ''], ['c', 'Bottom left', ''], ['d', 'Bottom right', '']],
+    p: [['a', 'a', -10, 10, 1, 3, ''], ['b', 'b', -10, 10, 1, 1, ''], ['c', 'c', -10, 10, 1, 2, ''], ['d', 'd', -10, 10, 1, 4, '']],
+    o: (p) => [['Determinant', p.a * p.d - p.b * p.c, '']], st: (p) => [`det = ${p.a} × ${p.d} − ${p.b} × ${p.c}`, `= <b>${p.a * p.d - p.b * p.c}</b>`, p.a * p.d - p.b * p.c === 0 ? '!Zero: shapes are squashed flat; no inverse.' : '!Area scale factor = |det|.'],
+    q: (p) => `Find the determinant of [[${p.a}, ${p.b}], [${p.c}, ${p.d}]].`, abs: 0.5, pr: ['det of [[2, 3], [4, 6]] is…', ['0', '24', '−2'], 0, '12 − 12 = 0.'],
+    w: 'det = ad − bc.', an: 'How much a stretchy sheet grows or shrinks when transformed.', why: 'Determinants solve equations, transform computer graphics and test invertibility.',
+    u: [['Computer graphics', 'Games use matrices to rotate and scale objects; the determinant is the area change.'], ['Solving equations', 'Cramer’s rule uses determinants.'], ['Robotics', 'Engineers check determinants to avoid “stuck” arm positions.']],
+    how: ['Multiply the diagonal a × d.', 'Subtract b × c.'], mi: ['Adding instead of subtracting.'],
+    ex: [['Games', 'Scaling a sprite', 'Matrix [[2, 0], [0, 3]] scales a game character.', { a: 2, b: 0, c: 0, d: 3 }, 'phone'], ['Graphics', 'Shear', 'Matrix [[1, 2], [0, 1]] shears an image.', { a: 1, b: 2, c: 0, d: 1 }], ['Maths', 'Squashed', 'Matrix [[2, 4], [1, 2]].', { a: 2, b: 4, c: 1, d: 2 }, 'school']] });
+
+  F({ id: 'vectors', s: 'computing', t: 'Mathematics · Vectors', y: 'S4', title: 'Magnitude and direction of a vector', sc: 'lake',
+    f: `|${v('vv', 'v')}| = √(${v('x')}² + ${v('y')}²) ,&nbsp; θ = tan⁻¹(${v('y')} ÷ ${v('x')})`, sum: 'A vector has size and direction. Its length comes from Pythagoras and its angle from tan.',
+    v: [['|v|', 'Magnitude', '', 'vv'], ['x', 'Horizontal part', ''], ['y', 'Vertical part', '']],
+    p: [['x', 'x', 0.5, 20, 0.5, 3, ''], ['y', 'y', -20, 20, 0.5, 4, '']],
+    o: (p) => [['Magnitude', Math.hypot(p.x, p.y), ''], ['Direction', (Math.atan2(p.y, p.x) * 180) / Math.PI, '°']], st: (p) => [`|v| = √(${f(p.x)}² + ${f(p.y)}²) = <b>${f(Math.hypot(p.x, p.y))}</b>`, `θ = tan⁻¹(${f(p.y)} ÷ ${f(p.x)}) = ${f((Math.atan2(p.y, p.x) * 180) / Math.PI)}°`],
+    q: (p) => `A vector has components (${f(p.x)}, ${f(p.y)}). What is its magnitude?`, tol: 0.01, pr: ['Vector (6, 8) has magnitude…', ['10', '14', '48'], 0, '√(36 + 64) = 10.'],
+    w: 'Length = √(x² + y²).', an: 'Walking 3 km east and 4 km north puts you 5 km from the start.', why: 'Navigation, forces, wind and game physics all use vectors.',
+    u: [['Boats on Lake Kivu', 'A boat’s real path combines its own velocity with the water current.'], ['Aviation', 'Pilots add wind vectors to plan headings.'], ['Games', 'Characters move by velocity vectors each frame.']],
+    how: ['Square both components.', 'Add and take the square root.', 'Angle: tan⁻¹(y ÷ x).'], mi: ['Adding components without squaring.'],
+    ex: [['Lake Kivu', 'Boat and current', 'A boat goes 4 m/s across and the current pushes 3 m/s along.', { x: 4, y: 3 }], ['Sky', 'Plane and wind', 'A plane moves 200 km/h east with a 50 km/h north wind (use 20 and 5, ×10).', { x: 20, y: 5 }, 'space'], ['Game', 'Character move', 'A character moves (5, −12) pixels per frame.', { x: 5, y: -12 }, 'phone']] });
+
+  F({ id: 'ip-addresses', s: 'computing', t: 'Computing · Networks', y: 'S4', title: 'How many addresses can a network have?', sc: 'room',
+    f: `addresses = 2<sup>${v('b', 'bits')}</sup>`, sum: 'Each extra bit doubles the number of addresses. IPv4 has 32 bits (about 4.3 billion); IPv6 has 128 bits.',
+    v: [['bits', 'Number of address bits', '', 'b']], p: [['b', 'Bits', 1, 64, 1, 8, '']],
+    o: (p) => [['Addresses', 2 ** p.b, '']], st: (p) => [`2^${p.b} = <b>${2 ** p.b > 1e9 ? (2 ** p.b).toExponential(3) : f(2 ** p.b)}</b>`, '!A home network with 8 host bits has 256 addresses (254 usable).'],
+    q: (p) => `How many different addresses can be made with ${p.b} bits?`, ok: (p) => p.b <= 32, tol: 0.001, pr: ['8 bits give how many addresses?', ['16', '64', '256'], 2, '2⁸ = 256.'],
+    w: 'Addresses = 2 ^ bits.', an: 'Each bit is a light switch; every on/off pattern is a different address.', why: 'It explains why the internet moved from IPv4 to IPv6.',
+    u: [['Home Wi-Fi', 'A typical router gives up to 254 devices addresses.'], ['IPv4 shortage', 'With 4.3 billion addresses, the world ran out as phones multiplied.'], ['IPv6', '2¹²⁸ addresses is enough for every device for the foreseeable future.']],
+    how: ['Raise 2 to the number of bits.'], mi: ['Multiplying 2 × bits.'],
+    ex: [['Home', 'Home network', 'A home network uses 8 host bits.', { b: 8 }], ['School', 'School network', 'A school network uses 10 host bits.', { b: 10 }, 'school'], ['Internet', 'IPv4', 'The IPv4 internet uses 32 bits.', { b: 32 }, 'power']] });
+
+  F({ id: 'video-size', s: 'computing', t: 'Computing · Media', y: 'S4', title: 'Video file size from bitrate', sc: 'phone',
+    f: `size (MB) = ${fr(v('r', 'bitrate (Mbps)') + ' × ' + v('t', 'seconds'), '8')}`, sum: 'Video bitrate is how many megabits are used per second. Multiply by the length and divide by 8 to get megabytes.',
+    v: [['bitrate', 'Video bitrate', 'Mbps', 'r'], ['time', 'Length', 'min', 't']],
+    p: [['r', 'Bitrate (SD 1, HD 5, 4K 20)', 0.5, 40, 0.5, 5, 'Mbps'], ['t', 'Length', 1, 180, 1, 10, 'min']],
+    o: (p) => [['File size', (p.r * p.t * 60) / 8, 'MB']], st: (p) => [`${f(p.r)} × ${p.t * 60} s = ${f(p.r * p.t * 60)} megabits`, `÷ 8 = <b>${f((p.r * p.t * 60) / 8)} MB</b>`],
+    q: (p) => `A ${p.t}-minute video is streamed at ${f(p.r)} Mbps. How many MB of data does it use?`, pr: ['10 minutes of HD at 5 Mbps uses about…', ['50 MB', '375 MB', '3 000 MB'], 1, '5 × 600 ÷ 8 = 375 MB.'],
+    w: 'MB = Mbps × seconds ÷ 8.', an: 'Like a tap: flow rate × time = water used.', why: 'It helps choose video quality to save mobile data.',
+    u: [['YouTube and lessons', 'Lower quality settings use much less data.'], ['Video calls', 'Calls use about 1–3 Mbps.'], ['Schools', 'Schools plan bandwidth for streaming lessons.']],
+    how: ['Change minutes to seconds.', 'Multiply by bitrate.', 'Divide by 8.'], mi: ['Forgetting ÷ 8.'],
+    ex: [['Phone', 'A lesson video', 'A 15-minute lesson streamed at 1.5 Mbps.', { r: 1.5, t: 15 }], ['Home', 'A football match', 'A 90-minute match in HD (5 Mbps).', { r: 5, t: 90 }, 'room'], ['Phone', 'Video call', 'A 30-minute video call at 2 Mbps.', { r: 2, t: 30 }]] });
+
+  F({ id: 'gravity-field', s: 'physics', t: 'Gravitation · Field strength', y: 'S4', title: 'Gravitational field strength', sc: 'space',
+    f: `${v('g')} = ${fr(v('G') + v('M'), v('r') + '²')}`, sum: 'The pull of gravity per kilogram depends on the planet’s mass and how far you are from its centre.',
+    v: [['g', 'Field strength', 'N/kg'], ['G', '6.67×10⁻¹¹', ''], ['M', 'Planet mass', '× Earth'], ['r', 'Distance from centre', '× Earth radius']],
+    p: [['M', 'Mass', 0.01, 320, 0.01, 1, '× Earth'], ['r', 'Distance', 0.2, 12, 0.01, 1, '× Earth radius']],
+    o: (p) => [['Field strength', (6.67e-11 * p.M * 5.97e24) / (p.r * 6.371e6) ** 2, 'N/kg']], st: (p) => [`g = 6.67×10⁻¹¹ × ${f(p.M * 5.97, 4)}×10²⁴ ÷ (${f(p.r * 6.371, 4)}×10⁶)²`, `= <b>${f((6.67e-11 * p.M * 5.97e24) / (p.r * 6.371e6) ** 2, 4)} N/kg</b>`],
+    q: (p) => `A planet has ${f(p.M)} Earth masses. At ${f(p.r)} Earth radii from its centre, what is g? (Earth: M = 5.97×10²⁴ kg, R = 6.371×10⁶ m)`, tol: 0.02, pr: ['Twice as far from Earth’s centre, g becomes…', ['half', 'a quarter', 'the same'], 1, 'g ∝ 1/r².'],
+    w: 'g = G × M ÷ r².', an: 'Gravity is like light from a lamp: weaker as it spreads further.', why: 'It sets your weight on different planets and the orbits of satellites.',
+    u: [['Space missions', 'Astronauts on the Moon feel about ⅙ of Earth’s gravity.'], ['Satellites', 'g at orbit height sets the satellite speed.'], ['Mining surveys', 'Tiny changes in g reveal dense ore bodies underground.']],
+    how: ['Multiply G by M.', 'Divide by r².'], mi: ['Using diameter instead of radius.'],
+    ex: [['Earth', 'At the surface', 'Earth’s surface: 1 Earth mass, 1 Earth radius.', { M: 1, r: 1 }, 'out'], ['Moon', 'On the Moon', 'Moon: 0.0123 Earth masses, 0.273 Earth radii.', { M: 0.0123, r: 0.273 }], ['Space', 'Satellite orbit', 'A GPS orbit is about 4.2 Earth radii from the centre.', { M: 1, r: 4.2 }]] });
+
+  /* =========================== SENIOR 5 =========================== */
+  F({ id: 'kepler', s: 'physics', t: 'Gravitation · Orbits', y: 'S5', title: 'Kepler’s third law', sc: 'space',
+    f: `${v('T')}² ∝ ${v('a')}³ ,&nbsp; ${v('T')} (years) = ${v('a')}<sup>1.5</sup> (AU)`, sum: 'Planets further from the Sun take much longer to orbit. The square of the period is proportional to the cube of the orbit radius.',
+    v: [['T', 'Orbital period', 'years'], ['a', 'Orbit radius', 'AU (Earth = 1)']],
+    p: [['a', 'Orbit radius', 0.3, 40, 0.01, 1, 'AU']],
+    o: (p) => [['Orbital period', p.a ** 1.5, 'years']], st: (p) => [`T = ${f(p.a)}^1.5`, `= <b>${f(p.a ** 1.5)} years</b>`],
+    q: (p) => `A planet orbits the Sun at ${f(p.a)} AU. What is its orbital period in years?`, tol: 0.01, pr: ['Jupiter is about 5.2 AU from the Sun. Its year is about…', ['5 years', '12 years', '27 years'], 1, '5.2^1.5 ≈ 11.9 years.'],
+    w: 'T² = a³ (years and AU).', an: 'Outer runners on a track have further to go and also run slower.', why: 'It predicts orbits of planets, moons and satellites.',
+    u: [['Johannes Kepler (1619)', 'Kepler found this law from Tycho Brahe’s careful observations.'], ['Exoplanets', 'Astronomers find planet distances from their orbital periods.'], ['Satellites', 'Geostationary satellites orbit at the height where T = 24 h.']],
+    how: ['Write the radius in AU.', 'Raise it to the power 1.5.'], mi: ['Using a² instead of a³.'],
+    ex: [['Space', 'Mars', 'Mars orbits at 1.52 AU.', { a: 1.52 }], ['Space', 'Saturn', 'Saturn orbits at 9.58 AU.', { a: 9.58 }], ['Space', 'Mercury', 'Mercury orbits at 0.39 AU.', { a: 0.39 }]] });
+
+  F({ id: 'carnot', s: 'physics', t: 'Thermodynamics · Heat engines', y: 'S5', title: 'Maximum efficiency of a heat engine', sc: 'factory',
+    f: `η<sub>max</sub> = 1 − ${fr(v('Tc', 'T<sub>cold</sub>'), v('Th', 'T<sub>hot</sub>'))}`, sum: 'No heat engine can turn all heat into work. The best possible efficiency depends on the hot and cold temperatures in kelvin.',
+    v: [['T<sub>hot</sub>', 'Hot temperature', '°C', 'Th'], ['T<sub>cold</sub>', 'Cold temperature', '°C', 'Tc']],
+    p: [['Th', 'Hot side', 50, 1500, 10, 550, '°C'], ['Tc', 'Cold side', -20, 100, 1, 25, '°C']], ok: (p) => p.Th > p.Tc,
+    o: (p) => [['Maximum efficiency', 100 * (1 - (p.Tc + 273) / (p.Th + 273)), '%']], st: (p) => [`T_hot = ${p.Th + 273} K, T_cold = ${p.Tc + 273} K`, `η = 1 − ${p.Tc + 273} ÷ ${p.Th + 273} = <b>${f(100 * (1 - (p.Tc + 273) / (p.Th + 273)))} %</b>`],
+    q: (p) => `A heat engine works between ${p.Th} °C and ${p.Tc} °C. What is its maximum possible efficiency?`, pr: ['To raise the maximum efficiency, engineers…', ['raise the hot temperature', 'raise the cold temperature', 'paint it black'], 0, 'Bigger temperature difference → higher efficiency.'],
+    w: 'Max efficiency = 1 − T_cold ÷ T_hot (kelvin).', an: 'Water falling further turns a water wheel with more work.', why: 'It sets limits on power stations, car engines and fridges.',
+    u: [['Power stations', 'Thermal plants reach about 35–45 %, below the Carnot limit.'], ['Car engines', 'Petrol engines convert only about 25–30 % of fuel energy to motion.'], ['Sadi Carnot (1824)', 'Carnot worked out this limit while studying steam engines.']],
+    how: ['Change both temperatures to kelvin.', 'Divide cold by hot.', 'Subtract from 1.'], mi: ['Using °C.'],
+    ex: [['Power station', 'Steam turbine', 'Steam at 550 °C, river cooling at 25 °C.', { Th: 550, Tc: 25 }], ['Road', 'Car engine', 'Combustion at 1 200 °C, exhaust at 100 °C (as cold side).', { Th: 1200, Tc: 100 }, 'road'], ['Geothermal', 'Geothermal plant', 'Hot water at 180 °C, cooling at 20 °C.', { Th: 180, Tc: 20 }, 'out']] });
+
+  F({ id: 'spring-mass', s: 'physics', t: 'Oscillations · SHM', y: 'S5', title: 'Period of a mass on a spring', sc: 'road',
+    f: `${v('T')} = 2π √${fr(v('m'), v('k'))}`, sum: 'A mass bouncing on a spring oscillates with a period that depends only on the mass and the spring stiffness.',
+    v: [['T', 'Period', 's'], ['m', 'Mass', 'kg'], ['k', 'Spring constant', 'N/m']],
+    p: [['m', 'Mass', 0.05, 500, 0.05, 1, 'kg'], ['k', 'Spring constant', 1, 50000, 1, 100, 'N/m']],
+    o: (p) => [['Period', 2 * Math.PI * Math.sqrt(p.m / p.k), 's'], ['Frequency', 1 / (2 * Math.PI * Math.sqrt(p.m / p.k)), 'Hz']], st: (p) => [`T = 2π × √(${f(p.m)} ÷ ${p.k})`, `= <b>${f(2 * Math.PI * Math.sqrt(p.m / p.k), 4)} s</b>`],
+    q: (p) => `A ${f(p.m)} kg mass hangs on a spring with k = ${p.k} N/m. What is the period of oscillation?`, tol: 0.01, pr: ['Four times the mass on the same spring makes the period…', ['4× longer', '2× longer', 'the same'], 1, 'T ∝ √m.'],
+    w: 'Period = 2π√(mass ÷ k).', an: 'A heavy moto rider bounces more slowly on the suspension.', why: 'It is used to design vehicle suspensions, buildings and instruments.',
+    u: [['Vehicle suspension', 'Springs are chosen so cars bounce slowly and comfortably.'], ['Earthquake design', 'Buildings are designed so their natural period avoids common ground shaking.'], ['Phones', 'Tiny vibrating masses in phones act as motion sensors.']],
+    how: ['Divide m by k.', 'Square root.', '× 2π.'], mi: ['Forgetting the square root.'],
+    ex: [['Road', 'Moto suspension', 'A 150 kg loaded moto on springs of k = 20 000 N/m.', { m: 150, k: 20000 }], ['Lab', 'Lab spring', 'A 0.5 kg mass on a 50 N/m spring.', { m: 0.5, k: 50 }, 'lab'], ['Road', 'Car corner', '300 kg on a 30 000 N/m spring.', { m: 300, k: 30000 }]] });
+
+  F({ id: 'double-slit', s: 'physics', t: 'Waves · Interference', y: 'S5', title: 'Young’s double slit', sc: 'lab',
+    f: `${v('w')} = ${fr(v('L', 'λ') + ' ' + v('D'), v('s'))}`, sum: 'Light through two narrow slits makes bright and dark fringes. Their spacing shows that light is a wave and measures its wavelength.',
+    v: [['w', 'Fringe spacing', 'mm'], ['λ', 'Wavelength', 'nm', 'L'], ['D', 'Slit-to-screen distance', 'm'], ['s', 'Slit separation', 'mm']],
+    p: [['L', 'Wavelength', 380, 750, 5, 600, 'nm'], ['D', 'Screen distance', 0.5, 5, 0.1, 2, 'm'], ['s', 'Slit separation', 0.05, 2, 0.05, 0.5, 'mm']],
+    o: (p) => [['Fringe spacing', ((p.L * 1e-9 * p.D) / (p.s * 1e-3)) * 1000, 'mm']], st: (p) => [`w = ${p.L}×10⁻⁹ × ${f(p.D)} ÷ ${f(p.s)}×10⁻³`, `= <b>${f(((p.L * 1e-9 * p.D) / (p.s * 1e-3)) * 1000, 4)} mm</b>`],
+    q: (p) => `Light of ${p.L} nm passes through slits ${f(p.s)} mm apart onto a screen ${f(p.D)} m away. What is the fringe spacing in mm?`, tol: 0.01, pr: ['Red light (700 nm) vs blue light (450 nm): which gives wider fringes?', ['Red', 'Blue', 'Same'], 0, 'w ∝ λ.'],
+    w: 'Fringe spacing = λD ÷ s.', an: 'Two stones dropped in a pond make ripples that add and cancel.', why: 'It proved light is a wave and is used to measure wavelengths.',
+    u: [['Thomas Young (1801)', 'Young’s experiment showed light behaves as a wave.'], ['Spectroscopy', 'Interference measures colours of light from stars and chemicals.'], ['Anti-reflection coatings', 'Glasses and camera lenses use thin-film interference.']],
+    how: ['Convert nm and mm to m.', 'Multiply λ × D.', 'Divide by s.'], mi: ['Mixing mm and m.'],
+    ex: [['School lab', 'Red laser', 'A 650 nm laser, slits 0.25 mm apart, screen 2 m away.', { L: 650, s: 0.25, D: 2 }], ['Lab', 'Green laser', '532 nm, slits 0.5 mm apart, screen 3 m away.', { L: 532, s: 0.5, D: 3 }], ['Lab', 'Blue light', '450 nm, slits 0.2 mm, screen 1.5 m.', { L: 450, s: 0.2, D: 1.5 }]] });
+
+  F({ id: 'grating', s: 'physics', t: 'Waves · Diffraction grating', y: 'S5', title: 'Diffraction grating', sc: 'lab',
+    f: `${v('d')} sin ${v('th', 'θ')} = ${v('n')}${v('L', 'λ')}`, sum: 'A grating has thousands of lines per mm. Light diffracts into sharp beams at angles that depend on its wavelength.',
+    v: [['d', 'Line spacing', 'μm'], ['θ', 'Angle of the beam', '°', 'th'], ['n', 'Order', ''], ['λ', 'Wavelength', 'nm', 'L']],
+    p: [['N', 'Lines per mm', 100, 1200, 50, 300, ''], ['L', 'Wavelength', 380, 750, 5, 600, 'nm'], ['n', 'Order', 1, 3, 1, 1, '']], ok: (p) => (p.n * p.L * 1e-9 * p.N * 1000) < 1,
+    o: (p) => { const s = p.n * p.L * 1e-9 * p.N * 1000; return [['Angle', s <= 1 ? (Math.asin(s) * 180) / Math.PI : NaN, '°']]; },
+    st: (p) => { const d = 1e-3 / p.N, s = (p.n * p.L * 1e-9) / d; return [`d = 1 mm ÷ ${p.N} = ${f(d * 1e6, 4)} μm`, `sin θ = ${p.n} × ${p.L}×10⁻⁹ ÷ ${f(d, 4)} = ${f(s, 4)}`, s <= 1 ? `θ = <b>${f((Math.asin(s) * 180) / Math.PI)}°</b>` : '!No beam: sin θ would be more than 1.']; },
+    q: (p) => `A grating has ${p.N} lines per mm. At what angle is the order ${p.n} beam of ${p.L} nm light?`, tol: 0.01, pr: ['A CD splits white light into colours because its tracks act as…', ['a diffraction grating', 'a mirror only', 'a lens'], 0, 'Closely spaced tracks diffract light.'],
+    w: 'd sin θ = nλ.', an: 'Many evenly spaced slits all send light that adds up only at special angles.', why: 'Gratings identify chemicals and stars by their colours.',
+    u: [['CDs and DVDs', 'Their tracks split light into rainbow colours.'], ['Spectrometers', 'Chemists identify elements from their spectral lines.'], ['Astronomy', 'Star spectra reveal temperature and composition.']],
+    how: ['d = 1 ÷ lines per metre.', 'sin θ = nλ ÷ d.', 'Inverse sine.'], mi: ['Using lines per mm without converting.'],
+    ex: [['Lab', 'Sodium lamp', '589 nm light, 300 lines/mm, first order.', { L: 590, N: 300, n: 1 }], ['Lab', 'Red laser', '650 nm, 600 lines/mm, first order.', { L: 650, N: 600, n: 1 }], ['Lab', 'Green light', '500 nm light on a 1 200 lines/mm grating, first order.', { L: 500, N: 1200, n: 1 }]] });
+
+  F({ id: 'orbital-speed', s: 'physics', t: 'Gravitation · Satellites', y: 'S5', title: 'Speed of a satellite in orbit', sc: 'space',
+    f: `${v('vv', 'v')} = √${fr(v('G') + v('M'), v('r'))}`, sum: 'A satellite stays in orbit because it moves sideways fast enough that it keeps “falling around” the Earth.',
+    v: [['v', 'Orbital speed', 'km/s', 'vv'], ['G', '6.67×10⁻¹¹', ''], ['M', 'Earth mass 5.97×10²⁴ kg', ''], ['r', 'Orbit radius', 'km', 'h']],
+    p: [['h', 'Height above Earth', 200, 36000, 100, 400, 'km']],
+    o: (p) => { const r = 6.371e6 + p.h * 1000, vv = Math.sqrt((6.67e-11 * 5.97e24) / r); return [['Orbital speed', vv / 1000, 'km/s'], ['Period', (2 * Math.PI * r) / vv / 3600, 'h']]; },
+    st: (p) => { const r = 6.371e6 + p.h * 1000, vv = Math.sqrt((6.67e-11 * 5.97e24) / r); return [`r = 6 371 + ${p.h} = ${f(r / 1000)} km`, `v = √(GM ÷ r) = <b>${f(vv / 1000, 4)} km/s</b>`, `period = 2πr ÷ v = ${f((2 * Math.PI * r) / vv / 3600)} h`]; },
+    q: (p) => `A satellite orbits ${p.h} km above Earth (R = 6 371 km). What is its orbital speed in km/s?`, tol: 0.01, pr: ['A higher orbit means the satellite moves…', ['faster', 'slower', 'at the same speed'], 1, 'v = √(GM/r) falls as r grows.'],
+    w: 'Orbit speed = √(GM ÷ r).', an: 'Throw a ball so fast that the ground curves away beneath it.', why: 'It sets how satellites for TV, weather, GPS and internet are placed.',
+    u: [['International Space Station', 'At about 400 km it circles Earth every 90 minutes.'], ['GPS satellites', 'They orbit at about 20 200 km, twice a day.'], ['Rwanda’s satellites', 'Rwanda launched small satellites to support connectivity and Earth observation.']],
+    how: ['Add Earth’s radius to the height.', 'v = √(GM ÷ r).'], mi: ['Using the height instead of the distance from Earth’s centre.'],
+    ex: [['Space', 'Space station', 'The ISS orbits about 400 km up.', { h: 400 }], ['Space', 'GPS satellite', 'GPS satellites orbit about 20 200 km up.', { h: 20200 }], ['Space', 'Geostationary TV satellite', 'TV satellites orbit about 35 786 km up (use 35 800).', { h: 35800 }]] });
+
+  F({ id: 'cooling', s: 'physics', t: 'Heat · Newton’s law of cooling', y: 'S5', title: 'Newton’s law of cooling', sc: 'kitchen',
+    f: `${v('T')} = ${v('Ta', 'T<sub>room</sub>')} + (${v('T0', 'T₀')} − ${v('Ta', 'T<sub>room</sub>')}) e<sup>−${v('k')}${v('t')}</sup>`, sum: 'A hot object cools fast at first and slower as it approaches room temperature.',
+    v: [['T', 'Temperature after time t', '°C'], ['T<sub>room</sub>', 'Room temperature', '°C', 'Ta'], ['T₀', 'Starting temperature', '°C', 'T0'], ['k', 'Cooling constant', '/min'], ['t', 'Time', 'min']],
+    p: [['T0', 'Starting temperature', 30, 100, 1, 90, '°C'], ['Ta', 'Room temperature', 0, 35, 1, 22, '°C'], ['k', 'Cooling constant', 0.01, 0.3, 0.01, 0.05, '/min'], ['t', 'Time', 0, 120, 1, 15, 'min']],
+    o: (p) => [['Temperature', p.Ta + (p.T0 - p.Ta) * Math.exp(-p.k * p.t), '°C']], st: (p) => [`T = ${p.Ta} + (${p.T0} − ${p.Ta}) × e^(−${f(p.k)} × ${p.t})`, `= <b>${f(p.Ta + (p.T0 - p.Ta) * Math.exp(-p.k * p.t))} °C</b>`],
+    q: (p) => `Tea at ${p.T0} °C cools in a ${p.Ta} °C room with k = ${f(p.k)} per minute. What is its temperature after ${p.t} minutes?`, tol: 0.01, pr: ['Hot tea cools fastest…', ['at the start', 'near room temperature', 'at a constant rate'], 0, 'The bigger the temperature difference, the faster it cools.'],
+    w: 'Temperature gap shrinks exponentially.', an: 'Like a ball rolling up a slope and slowing as it nears the top.', why: 'It is used in food safety, forensics and designing coolers.',
+    u: [['Food safety', 'Cooked food must cool quickly to avoid bacteria growth.'], ['Forensics', 'Investigators estimate time of death from body temperature.'], ['Milk cooling', 'Dairy cooling tanks are designed to bring milk to 4 °C fast.']],
+    how: ['Find the starting difference T₀ − T_room.', 'Multiply by e^(−kt).', 'Add room temperature.'], mi: ['Letting temperature fall below room temperature.'],
+    ex: [['Kitchen', 'Cup of tea', 'Tea at 90 °C in a 22 °C room, k = 0.05, after 20 min.', { T0: 90, Ta: 22, k: 0.05, t: 20 }], ['Dairy', 'Milk cooler', 'Milk at 37 °C in a 4 °C tank, k = 0.1, after 30 min.', { T0: 37, Ta: 4, k: 0.1, t: 30 }, 'farm'], ['Kitchen', 'Cooling rice', 'Rice at 95 °C in a 25 °C room, k = 0.03, after 60 min.', { T0: 95, Ta: 25, k: 0.03, t: 60 }]] });
+
+  F({ id: 'potential-divider', s: 'physics', t: 'Electricity · Circuits', y: 'S5', title: 'Potential divider', sc: 'night',
+    f: `${v('Vo', 'V<sub>out</sub>')} = ${v('Vi', 'V<sub>in</sub>')} × ${fr(v('R2', 'R₂'), v('R1', 'R₁') + ' + ' + v('R2', 'R₂'))}`, sum: 'Two resistors in series share the voltage in proportion to their resistances. Sensors use this to turn light or heat into a voltage.',
+    v: [['V<sub>in</sub>', 'Supply voltage', 'V', 'Vi'], ['R₁', 'Top resistor', 'kΩ', 'R1'], ['R₂', 'Bottom resistor', 'kΩ', 'R2'], ['V<sub>out</sub>', 'Output voltage', 'V', 'Vo']],
+    p: [['Vi', 'Supply', 1, 24, 0.5, 9, 'V'], ['R1', 'R₁', 0.1, 100, 0.1, 10, 'kΩ'], ['R2', 'R₂ (e.g. light sensor)', 0.1, 100, 0.1, 5, 'kΩ']],
+    o: (p) => [['Output voltage', (p.Vi * p.R2) / (p.R1 + p.R2), 'V']], st: (p) => [`V_out = ${f(p.Vi)} × ${f(p.R2)} ÷ (${f(p.R1)} + ${f(p.R2)})`, `= <b>${f((p.Vi * p.R2) / (p.R1 + p.R2), 4)} V</b>`],
+    q: (p) => `A ${f(p.Vi)} V supply feeds R₁ = ${f(p.R1)} kΩ and R₂ = ${f(p.R2)} kΩ in series. What is the voltage across R₂?`, tol: 0.01, pr: ['R₁ = R₂. V_out is…', ['half the supply', 'all of the supply', 'zero'], 0, 'Equal resistors share equally.'],
+    w: 'V_out = V_in × R₂ ÷ (R₁ + R₂).', an: 'Two people sharing a load in proportion to their strength.', why: 'Street lights, thermostats and volume knobs use potential dividers.',
+    u: [['Automatic street lights', 'A light-dependent resistor changes V_out to switch lamps on at dusk.'], ['Thermostats', 'A thermistor changes V_out with temperature.'], ['Volume controls', 'A variable resistor sets how much signal reaches the speaker.']],
+    how: ['Add R₁ and R₂.', 'Divide R₂ by the total.', 'Multiply by V_in.'], mi: ['Using R₁ on top of the fraction.'],
+    ex: [['Street', 'Street light sensor', '9 V supply, R₁ = 10 kΩ, LDR in the dark = 90 kΩ.', { Vi: 9, R1: 10, R2: 90 }], ['Clinic', 'Thermometer circuit', '5 V supply, R₁ = 10 kΩ, thermistor = 2.5 kΩ.', { Vi: 5, R1: 10, R2: 2.5 }, 'clinic'], ['Home', 'Volume knob', '12 V, R₁ = 3 kΩ, R₂ = 1 kΩ.', { Vi: 12, R1: 3, R2: 1 }, 'room']] });
+
+  F({ id: 'ph-base', s: 'chemistry', t: 'Acids and bases · pH of alkalis', y: 'S5', title: 'pH of a strong alkali', sc: 'lab',
+    f: `pH = 14 + log₁₀[${v('OH', 'OH⁻')}]`, sum: 'Water always has [H⁺][OH⁻] = 10⁻¹⁴. For a strong alkali, find pOH from [OH⁻] and subtract from 14.',
+    v: [['[OH⁻]', 'Hydroxide concentration', 'mol/L (power of ten)', 'OH']],
+    p: [['OH', '[OH⁻] = 10^x mol/L', -7, 0.3, 0.1, -2, '', (q) => '10^' + f(q) + ' mol/L (' + f(10 ** q, 3) + ')']],
+    o: (p) => [['pH', 14 + p.OH, '']], st: (p) => [`pOH = −log(10^${f(p.OH)}) = ${f(-p.OH)}`, `pH = 14 − ${f(-p.OH)} = <b>${f(14 + p.OH)}</b>`],
+    q: (p) => `A solution of sodium hydroxide has [OH⁻] = 10^${f(p.OH)} mol/L. What is its pH?`, abs: 0.05, pr: ['0.1 mol/L NaOH has pH…', ['1', '13', '7'], 1, 'pOH = 1 → pH = 13.'],
+    w: 'pH = 14 − pOH, where pOH = −log[OH⁻].', an: 'The pH and pOH see-saw always add to 14.', why: 'Soaps, cleaners and cement are alkaline; pH tells how harsh they are.',
+    u: [['Soap making', 'Soap makers control pH so soap is not too harsh for skin.'], ['Drain cleaners', 'Strong alkalis (pH 13–14) dissolve grease but burn skin.'], ['Cement', 'Wet cement has pH about 12–13 and can burn skin.']],
+    how: ['pOH = −log[OH⁻].', 'pH = 14 − pOH.'], mi: ['Using −log[OH⁻] as the pH.'],
+    ex: [['Lab', 'Dilute NaOH', '0.01 mol/L NaOH: [OH⁻] = 10⁻² mol/L.', { OH: -2 }], ['Home', 'Drain cleaner', '1 mol/L NaOH: [OH⁻] = 10⁰ mol/L.', { OH: 0 }, 'room'], ['Building', 'Lime water', 'Limewater has [OH⁻] ≈ 10⁻¹·⁶ mol/L.', { OH: -1.6 }, 'factory']] });
+
+  F({ id: 'weak-acid-ph', s: 'chemistry', t: 'Acids and bases · Weak acids', y: 'S5', title: 'pH of a weak acid', sc: 'kitchen',
+    f: `pH = ½(${v('pK', 'pK<sub>a</sub>')} − log₁₀ ${v('c')})`, sum: 'Weak acids only partly ionise. Their pH depends on both their strength (pKa) and concentration.',
+    v: [['pK<sub>a</sub>', 'Acid strength', '', 'pK'], ['c', 'Concentration', 'mol/L']],
+    p: [['pK', 'pKa (ethanoic 4.76, citric 3.1, carbonic 6.35)', 2, 10, 0.01, 4.76, ''], ['c', 'Concentration', 0.001, 2, 0.001, 0.1, 'mol/L']],
+    o: (p) => [['pH', 0.5 * (p.pK - Math.log10(p.c)), '']], st: (p) => [`pH = ½ × (${f(p.pK)} − log ${f(p.c, 4)})`, `= ½ × (${f(p.pK)} + ${f(-Math.log10(p.c), 4)}) = <b>${f(0.5 * (p.pK - Math.log10(p.c)), 4)}</b>`],
+    q: (p) => `What is the pH of a ${f(p.c, 4)} mol/L weak acid with pKa = ${f(p.pK)}?`, tol: 0.01, pr: ['0.1 mol/L ethanoic acid vs 0.1 mol/L HCl. Which has the lower pH?', ['Ethanoic acid', 'HCl', 'Same'], 1, 'HCl ionises fully (pH 1); ethanoic acid only partly (pH ≈ 2.9).'],
+    w: 'pH = ½(pKa − log c).', an: 'A shy acid that releases only a few of its H⁺ ions.', why: 'Vinegar, fruit juices, soft drinks and acid rain are weak acids.',
+    u: [['Vinegar', 'Household vinegar (~0.8 mol/L ethanoic acid) has pH about 2.4.'], ['Soft drinks', 'Carbonic and phosphoric acids give drinks a tangy taste.'], ['Soil science', 'Weak organic acids affect soil pH and nutrient availability.']],
+    how: ['Take log of c.', 'Subtract from pKa.', 'Halve.'], mi: ['Treating a weak acid as fully ionised.'],
+    ex: [['Kitchen', 'Vinegar', '0.8 mol/L ethanoic acid (pKa 4.76).', { pK: 4.76, c: 0.8 }], ['Kitchen', 'Lemon juice', '0.3 mol/L citric acid (pKa 3.1).', { pK: 3.1, c: 0.3 }], ['Rain', 'Rain water', '0.00001 mol/L carbonic acid (pKa 6.35).', { pK: 6.35, c: 0.00001 }, 'out']] });
+
+  F({ id: 'first-order-half-life', s: 'chemistry', t: 'Kinetics · Half-life', y: 'S5', title: 'Half-life of a first-order reaction', sc: 'clinic',
+    f: `t<sub>½</sub> = ${fr('ln 2', v('k'))}`, sum: 'For a first-order reaction the half-life is constant: it does not depend on how much you start with.',
+    v: [['t<sub>½</sub>', 'Half-life', 'min'], ['k', 'Rate constant', '/min']],
+    p: [['k', 'Rate constant', 0.001, 2, 0.001, 0.05, '/min']],
+    o: (p) => [['Half-life', Math.LN2 / p.k, 'min']], st: (p) => [`t½ = 0.693 ÷ ${f(p.k, 4)}`, `= <b>${f(Math.LN2 / p.k)} min</b>`],
+    q: (p) => `A first-order reaction has k = ${f(p.k, 4)} per minute. What is its half-life?`, tol: 0.01, pr: ['A first-order drug has a half-life of 4 h. After 8 h, how much is left?', ['½', '¼', '0'], 1, 'Two half-lives → ¼.'],
+    w: 'Half-life = 0.693 ÷ k.', an: 'Every half-life, half of whatever is left disappears.', why: 'Doctors use half-lives to plan medicine doses.',
+    u: [['Medicine doses', 'Drugs with short half-lives must be taken more often.'], ['Pesticides', 'Half-lives show how long chemicals stay in soil.'], ['Radioactive tracers', 'Medical tracers are chosen with short half-lives.']],
+    how: ['Divide ln 2 (0.693) by k.'], mi: ['Using log₁₀ 2 instead of ln 2.'],
+    ex: [['Clinic', 'Paracetamol', 'Paracetamol is removed with k ≈ 0.0058 per minute.', { k: 0.0058 }], ['Farm', 'Pesticide in soil', 'A pesticide breaks down with k = 0.002 per minute.', { k: 0.002 }, 'farm'], ['Lab', 'Peroxide', 'Hydrogen peroxide decomposes with k = 0.04 per minute.', { k: 0.04 }, 'lab']] });
+
+  F({ id: 'raoult', s: 'chemistry', t: 'Solutions · Vapour pressure', y: 'S5', title: 'Raoult’s law', sc: 'kitchen',
+    f: `${v('P')} = ${v('x')} × ${v('P0', 'P°')}`, sum: 'Dissolving something in a liquid lowers its vapour pressure. The vapour pressure is proportional to the fraction of solvent molecules.',
+    v: [['P', 'Vapour pressure of the solution', 'kPa'], ['x', 'Mole fraction of solvent', ''], ['P°', 'Vapour pressure of the pure solvent', 'kPa', 'P0']],
+    p: [['x', 'Mole fraction of water', 0.5, 1, 0.01, 0.95, ''], ['P0', 'Pure water vapour pressure', 1, 101.3, 0.1, 3.2, 'kPa']],
+    o: (p) => [['Vapour pressure', p.x * p.P0, 'kPa'], ['Lowered by', (1 - p.x) * p.P0, 'kPa']], st: (p) => [`P = ${f(p.x)} × ${f(p.P0)}`, `= <b>${f(p.x * p.P0, 4)} kPa</b>`],
+    q: (p) => `Water (pure vapour pressure ${f(p.P0)} kPa) makes up a mole fraction of ${f(p.x)} in a solution. What is the solution’s vapour pressure?`, tol: 0.01, pr: ['Salty water boils at a higher temperature than pure water because…', ['its vapour pressure is lower', 'salt evaporates', 'it is heavier'], 0, 'Lower vapour pressure needs more heat to reach atmospheric pressure.'],
+    w: 'Vapour pressure = solvent fraction × pure vapour pressure.', an: 'Fewer water molecules at the surface can escape when solute particles crowd them.', why: 'It explains why salted water boils hotter and antifreeze works.',
+    u: [['Cooking', 'Salt slightly raises the boiling point of cooking water.'], ['Antifreeze', 'Car coolant lowers the freezing point and raises boiling point.'], ['Food preservation', 'Sugar in jam lowers water activity so microbes cannot grow.']],
+    how: ['Find the mole fraction of the solvent.', 'Multiply by the pure vapour pressure.'], mi: ['Using the mole fraction of the solute.'],
+    ex: [['Kitchen', 'Salted water', 'Water mole fraction 0.98 at 25 °C (P° = 3.2 kPa).', { x: 0.98, P0: 3.2 }], ['Kitchen', 'Jam', 'Sugar syrup with water fraction 0.8 (P° = 3.2 kPa).', { x: 0.8, P0: 3.2 }], ['Garage', 'Coolant', 'Water fraction 0.7 in coolant at 100 °C (P° = 101.3 kPa).', { x: 0.7, P0: 101.3 }, 'road']] });
+
+  F({ id: 'gas-density-ideal', s: 'chemistry', t: 'Gases · Density', y: 'S5', title: 'Density of a gas', sc: 'out',
+    f: `ρ = ${fr(v('P') + v('M'), 'R' + v('T'))}`, sum: 'From PV = nRT, the density of a gas is its pressure times molar mass divided by RT. Hot air is less dense, so it rises.',
+    v: [['ρ', 'Density', 'kg/m³'], ['P', 'Pressure', 'kPa'], ['M', 'Molar mass', 'g/mol'], ['T', 'Temperature', '°C']],
+    p: [['P', 'Pressure', 50, 200, 1, 101, 'kPa'], ['M', 'Molar mass (air 29)', 2, 100, 1, 29, 'g/mol'], ['T', 'Temperature', -30, 150, 1, 25, '°C']],
+    o: (p) => [['Density', (p.P * 1000 * p.M / 1000) / (8.314 * (p.T + 273)), 'kg/m³']], st: (p) => [`ρ = ${p.P * 1000} × ${f(p.M / 1000, 3)} ÷ (8.314 × ${p.T + 273})`, `= <b>${f((p.P * 1000 * p.M / 1000) / (8.314 * (p.T + 273)), 4)} kg/m³</b>`],
+    q: (p) => `What is the density of a gas (M = ${p.M} g/mol) at ${p.P} kPa and ${p.T} °C? (R = 8.314)`, tol: 0.01, pr: ['Kigali is higher than the coast. Its air density is…', ['lower', 'higher', 'the same'], 0, 'Lower pressure → lower density.'],
+    w: 'Density = P × M ÷ (R × T).', an: 'Warm air spreads its molecules out, so a litre of it weighs less.', why: 'It matters for aircraft take-off, hot-air balloons and weather.',
+    u: [['Airports at altitude', 'Thin air at high airports means planes need longer runways.'], ['Hot-air balloons', 'Heated air inside is less dense than the cooler air outside.'], ['Weather', 'Density differences drive winds.']],
+    how: ['Use Pa, kg/mol and K.', 'ρ = PM ÷ RT.'], mi: ['Using g/mol and °C.'],
+    ex: [['Coast', 'Air at sea level', 'Air (29) at 101 kPa and 25 °C.', { P: 101, M: 29, T: 25 }], ['Kigali', 'Air in Kigali', 'Air at about 85 kPa and 22 °C.', { P: 85, M: 29, T: 22 }], ['Festival', 'Hot air balloon', 'Air at 101 kPa heated to 100 °C.', { P: 101, M: 29, T: 100 }]] });
+
+  F({ id: 'poisson', s: 'computing', t: 'Mathematics · Probability', y: 'S5', title: 'Poisson distribution', sc: 'road',
+    f: `P(X = ${v('k')}) = ${fr(v('l', 'λ') + '<sup>' + v('k') + '</sup> e<sup>−λ</sup>', v('k') + '!')}`, sum: 'Counts of random events in a fixed time (calls, arrivals, accidents) often follow a Poisson distribution with average λ.',
+    v: [['λ', 'Average number of events', '', 'l'], ['k', 'Number of events', '']],
+    p: [['l', 'Average λ', 0.5, 15, 0.5, 3, ''], ['k', 'k events', 0, 20, 1, 2, '']],
+    o: (p) => [['Probability', (p.l ** p.k * Math.exp(-p.l)) / fact(p.k), '']], st: (p) => [`P = ${f(p.l)}^${p.k} × e^−${f(p.l)} ÷ ${p.k}!`, `= <b>${f((p.l ** p.k * Math.exp(-p.l)) / fact(p.k), 4)}</b>`],
+    q: (p) => `On average ${f(p.l)} buses arrive per 10 minutes. What is the probability that exactly ${p.k} arrive in a 10-minute period?`, tol: 0.02, abs: 0.0005, pr: ['If λ = 2, what is P(0 events)?', ['e⁻² ≈ 0.135', '0', '0.5'], 0, 'P(0) = e^−λ.'],
+    w: 'P(k) = λ^k e^−λ ÷ k!.', an: 'Raindrops on a tile: you know the average, but each minute varies.', why: 'It plans staff, hospital beds, phone networks and road safety.',
+    u: [['Call centres', 'Managers use Poisson models to staff phone lines.'], ['Hospitals', 'Emergency arrivals per hour follow Poisson patterns.'], ['Road safety', 'Accident counts at junctions are compared with Poisson averages.']],
+    how: ['Raise λ to the power k.', 'Multiply by e^−λ.', 'Divide by k!.'], mi: ['Forgetting k!.'],
+    ex: [['Bus stop', 'Buses arriving', 'Average 3 buses per 10 min; exactly 2 arrive.', { l: 3, k: 2 }], ['Clinic', 'Patients per hour', 'Average 4 patients per hour; exactly 6 arrive.', { l: 4, k: 6 }, 'clinic'], ['Phone', 'Messages', 'Average 1.5 messages per minute; none arrive.', { l: 1.5, k: 0 }, 'phone']] });
+
+  F({ id: 'expected-value', s: 'computing', t: 'Mathematics · Probability', y: 'S5', title: 'Expected value', sc: 'market',
+    f: `E = ${v('p')} × ${v('a', 'win')} − (1 − ${v('p')}) × ${v('b', 'loss')}`, sum: 'The expected value is the average result per try over many tries. If it is negative, you lose money in the long run.',
+    v: [['p', 'Chance of winning', ''], ['win', 'Amount won', 'RWF', 'a'], ['loss', 'Amount lost', 'RWF', 'b']],
+    p: [['p', 'Chance of winning', 0.01, 0.99, 0.01, 0.1, ''], ['a', 'Prize', 100, 100000, 100, 5000, 'RWF'], ['b', 'Cost if you lose', 100, 10000, 100, 1000, 'RWF']],
+    o: (p) => [['Expected value per play', p.p * p.a - (1 - p.p) * p.b, 'RWF']], st: (p) => [`E = ${f(p.p)} × ${p.a} − ${f(1 - p.p)} × ${p.b}`, `= <b>${f(p.p * p.a - (1 - p.p) * p.b)} RWF</b> per play`, p.p * p.a - (1 - p.p) * p.b < 0 ? '!Negative: you lose money on average.' : '!Positive: you gain on average.'],
+    q: (p) => `A game costs ${p.b} RWF if you lose. You win ${p.a} RWF with probability ${f(p.p)}. What is the expected value per play?`, abs: 1, pr: ['A game: 10 % chance to win 5 000 RWF, otherwise lose 1 000 RWF. Expected value?', ['−400 RWF', '+400 RWF', '0'], 0, '0.1 × 5 000 − 0.9 × 1 000 = −400.'],
+    w: 'Expected value = chance × gain − chance × loss.', an: 'Your average result if you played thousands of times.', why: 'It shows why betting usually loses money and how insurance is priced.',
+    u: [['Betting', 'Betting companies set odds so players have a negative expected value.'], ['Insurance', 'Insurers price premiums from expected claims.'], ['Business decisions', 'Firms compare projects by expected profit.']],
+    how: ['Multiply each outcome by its probability.', 'Add (losses are negative).'], mi: ['Ignoring the probability of losing.'],
+    ex: [['Market', 'Betting slip', '5 % chance to win 10 000 RWF, otherwise lose 500 RWF.', { p: 0.05, a: 10000, b: 500 }], ['Farm', 'Insurance', '2 % chance a 100 000 RWF claim is paid; premium 3 000 RWF (as loss).', { p: 0.02, a: 100000, b: 3000 }, 'farm'], ['School', 'Raffle ticket', '1 % chance to win 50 000 RWF; ticket 1 000 RWF.', { p: 0.01, a: 50000, b: 1000 }, 'school']] });
+
+  F({ id: 'complex-modulus', s: 'computing', t: 'Mathematics · Complex numbers', y: 'S5', title: 'Modulus and argument of a complex number', sc: 'power',
+    f: `|${v('z')}| = √(${v('a')}² + ${v('b')}²) ,&nbsp; arg z = tan⁻¹(${v('b')} ÷ ${v('a')})`, sum: 'A complex number a + bi is a point on a plane. Its modulus is its distance from 0 and its argument is its angle.',
+    v: [['|z|', 'Modulus', '', 'z'], ['a', 'Real part', ''], ['b', 'Imaginary part', '']],
+    p: [['a', 'Real part a', -10, 10, 0.5, 3, ''], ['b', 'Imaginary part b', -10, 10, 0.5, 4, '']], ok: (p) => p.a !== 0 || p.b !== 0,
+    o: (p) => [['Modulus', Math.hypot(p.a, p.b), ''], ['Argument', (Math.atan2(p.b, p.a) * 180) / Math.PI, '°']], st: (p) => [`|z| = √(${f(p.a)}² + ${f(p.b)}²) = <b>${f(Math.hypot(p.a, p.b), 4)}</b>`, `arg = ${f((Math.atan2(p.b, p.a) * 180) / Math.PI)}°`],
+    q: (p) => `Find the modulus of z = ${f(p.a)} + ${f(p.b)}i.`, tol: 0.01, pr: ['|3 + 4i| = ?', ['5', '7', '12'], 0, '√(9 + 16) = 5.'],
+    w: 'Modulus = √(a² + b²).', an: 'A treasure map: walk a steps east and b steps north.', why: 'Engineers use complex numbers for AC circuits, signals and control systems.',
+    u: [['AC electricity', 'Impedance in AC circuits is a complex number; its modulus is the total opposition.'], ['Signal processing', 'Phone signals are analysed with complex numbers.'], ['Fractals', 'The Mandelbrot set uses complex numbers.']],
+    how: ['Square the real and imaginary parts.', 'Add and take the square root.'], mi: ['Squaring i as +1.'],
+    ex: [['Power', 'AC impedance', 'A circuit has impedance 30 + 40i ohms (use 3 + 4i, × 10).', { a: 3, b: 4 }], ['Phone', 'Signal sample', 'A signal value is −2 + 5i.', { a: -2, b: 5 }, 'phone'], ['Maths', 'A point', 'z = 6 − 8i.', { a: 6, b: -8 }, 'school']] });
+
+  F({ id: 'radian-arc', s: 'computing', t: 'Mathematics · Radians', y: 'S5', title: 'Arc length in radians', sc: 'road',
+    f: `${v('s')} = ${v('r')}${v('th', 'θ')} ,&nbsp; A = ½${v('r')}²${v('th', 'θ')}`, sum: 'Radians measure angles by arc length: one radian is the angle that makes an arc equal to the radius.',
+    v: [['s', 'Arc length', 'm'], ['r', 'Radius', 'm'], ['θ', 'Angle in radians', 'rad', 'th']],
+    p: [['r', 'Radius', 0.1, 50, 0.1, 5, 'm'], ['th', 'Angle', 0.1, 6.28, 0.01, 1.2, 'rad']],
+    o: (p) => [['Arc length', p.r * p.th, 'm'], ['Sector area', 0.5 * p.r * p.r * p.th, 'm²'], ['In degrees', (p.th * 180) / Math.PI, '°']], st: (p) => [`s = ${f(p.r)} × ${f(p.th)} = <b>${f(p.r * p.th)} m</b>`, `area = ½ × ${f(p.r)}² × ${f(p.th)} = ${f(0.5 * p.r * p.r * p.th)} m²`],
+    q: (p) => `A sector has radius ${f(p.r)} m and angle ${f(p.th)} rad. What is its arc length?`, pr: ['π radians equals…', ['90°', '180°', '360°'], 1, 'A half circle.'],
+    w: 'Arc = radius × angle (in radians).', an: 'Lay the radius along the edge of the circle: that bend is 1 radian.', why: 'Radians simplify formulas in physics, engineering and calculus.',
+    u: [['Engines and wheels', 'Angular speed in rad/s gives wheel edge speed v = rω.'], ['Calculus', 'Sine and cosine derivatives only work neatly in radians.'], ['Road bends', 'Curve lengths are found from radius and angle.']],
+    how: ['Make sure the angle is in radians.', 'Multiply by the radius.'], mi: ['Using degrees in s = rθ.'],
+    ex: [['Road', 'A road bend', 'A bend of radius 50 m turns 0.8 rad.', { r: 50, th: 0.8 }], ['Clock', 'Minute hand', 'A 0.1 m minute hand turns 1.57 rad in 15 minutes.', { r: 0.1, th: 1.57 }, 'room'], ['Farm', 'Sprinkler', 'A sprinkler of radius 8 m turns 2 rad.', { r: 8, th: 2 }, 'farm']] });
+
+  F({ id: 'newton-raphson', s: 'computing', t: 'Computing · Numerical methods', y: 'S5', title: 'Newton–Raphson (finding square roots)', sc: 'room',
+    f: `x<sub>new</sub> = ½(${v('x')} + ${fr(v('N'), v('x'))})`, sum: 'Computers find square roots by guessing and improving. Each step of Newton’s method roughly doubles the correct digits.',
+    v: [['N', 'Number to square-root', ''], ['x', 'Current guess', '']],
+    p: [['N', 'Number N', 2, 1000, 1, 10, ''], ['x', 'Starting guess', 1, 100, 1, 3, '']],
+    o: (p) => { let x = p.x; const xs = []; for (let i = 0; i < 3; i++) { x = 0.5 * (x + p.N / x); xs.push(x); } return [['After 3 steps', xs[2], ''], ['After 1 step', xs[0], ''], ['True √N', Math.sqrt(p.N), '']]; },
+    st: (p) => { let x = p.x; const s = []; for (let i = 0; i < 3; i++) { const nx = 0.5 * (x + p.N / x); s.push(`step ${i + 1}: ½(${f(x, 6)} + ${p.N}/${f(x, 6)}) = ${f(nx, 8)}`); x = nx; } s.push(`√${p.N} = <b>${f(Math.sqrt(p.N), 8)}</b>`); return s; },
+    q: (p) => `Use one Newton–Raphson step x_new = ½(x + N/x) with N = ${p.N} and x = ${p.x}. What is x_new?`, qi: 1, tol: 0.001, pr: ['Start at x = 3 for √10. One step gives about…', ['3.1667', '5', '3'], 0, '½(3 + 10/3) = 3.1667.'],
+    w: 'Better guess = average of x and N ÷ x.', an: 'If x is too small, N ÷ x is too big; their average is closer.', why: 'Calculators and computers use this method to compute roots fast.',
+    u: [['Calculators', 'Square-root keys use fast iterative methods like this.'], ['Engineering', 'Newton’s method solves equations no formula can.'], ['Video games', 'A famous fast square-root trick in 3D games used one Newton step.']],
+    how: ['Divide N by your guess.', 'Average with your guess.', 'Repeat.'], mi: ['Stopping after one step for a very bad guess.'],
+    ex: [['Computer', 'Square root of 10', 'N = 10, starting guess 3 (one step).', { N: 10, x: 3 }], ['Computer', 'Square root of 50', 'N = 50, starting guess 7 (one step).', { N: 50, x: 7 }], ['Computer', 'Square root of 2', 'N = 2, starting guess 1 (one step).', { N: 2, x: 1 }]] });
+
+  F({ id: 'trapezium-rule', s: 'computing', t: 'Computing · Numerical methods', y: 'S5', title: 'Trapezium rule for area under a curve', sc: 'farm',
+    f: `area ≈ ${fr(v('h'), '2')}[y₀ + 2(y₁ + … + y<sub>n−1</sub>) + y<sub>n</sub>] ,&nbsp; here y = x² from 0 to ${v('b')}`, sum: 'Split the area under a curve into trapeziums and add them. More strips give a better estimate.',
+    v: [['b', 'Upper limit', ''], ['n', 'Number of strips', ''], ['h', 'Strip width', '']],
+    p: [['b', 'Upper limit b', 1, 10, 0.5, 3, ''], ['n', 'Strips n', 1, 50, 1, 4, '']],
+    o: (p) => { const h = p.b / p.n; let s = 0; for (let i = 0; i <= p.n; i++) { const y = (i * h) ** 2; s += i === 0 || i === p.n ? y : 2 * y; } return [['Trapezium estimate', (h / 2) * s, ''], ['Exact area (b³/3)', p.b ** 3 / 3, '']]; },
+    st: (p) => { const h = p.b / p.n; let s = 0; for (let i = 0; i <= p.n; i++) { const y = (i * h) ** 2; s += i === 0 || i === p.n ? y : 2 * y; } return [`h = ${f(p.b)} ÷ ${p.n} = ${f(h, 4)}`, `area ≈ ${f(h / 2, 4)} × ${f(s, 5)} = <b>${f((h / 2) * s, 5)}</b>`, `exact = ${f(p.b ** 3 / 3, 5)}`]; },
+    q: (p) => `Use the trapezium rule with ${p.n} strips to estimate the area under y = x² from 0 to ${f(p.b)}.`, tol: 0.01, pr: ['Using more strips in the trapezium rule…', ['improves accuracy', 'makes it worse', 'changes nothing'], 0, 'Thinner trapeziums hug the curve better.'],
+    w: 'Area ≈ h/2 × (first + 2 × middles + last).', an: 'Measuring an odd-shaped field by splitting it into strips.', why: 'Computers estimate areas, distances and totals from measured data.',
+    u: [['Surveying rivers', 'Engineers estimate river cross-sections from depth readings.'], ['Speed data', 'Distance travelled from speed readings is the area under the graph.'], ['Medicine', 'Total drug exposure is the area under a blood-level curve.']],
+    how: ['Find strip width h.', 'Add first and last y, plus twice the middle ones.', 'Multiply by h/2.'], mi: ['Forgetting to double the middle values.'],
+    ex: [['Farm', 'Curved field', 'Estimate area under y = x² from 0 to 4 with 4 strips.', { b: 4, n: 4 }], ['Road', 'Distance from speed', 'Same curve from 0 to 2 with 2 strips.', { b: 2, n: 2 }, 'road'], ['Lab', 'Better estimate', 'From 0 to 3 with 10 strips.', { b: 3, n: 10 }, 'lab']] });
+
+  F({ id: 'mse', s: 'computing', t: 'AI · Measuring error', y: 'S5', title: 'Mean squared error (how wrong is a model?)', sc: 'room',
+    f: `MSE = ${fr('1', v('n'))} Σ(y − ŷ)²`, sum: 'AI models are trained by reducing their average squared error between predictions ŷ and true values y.',
+    v: [['n', 'Number of examples', ''], ['e₁, e₂, e₃', 'Errors for three predictions', '', 'e1']],
+    p: [['e1', 'Error 1 (y − ŷ)', -10, 10, 0.5, 2, ''], ['e2', 'Error 2', -10, 10, 0.5, -1, ''], ['e3', 'Error 3', -10, 10, 0.5, 3, '']],
+    o: (p) => [['MSE', (p.e1 ** 2 + p.e2 ** 2 + p.e3 ** 2) / 3, ''], ['RMSE', Math.sqrt((p.e1 ** 2 + p.e2 ** 2 + p.e3 ** 2) / 3), '']], st: (p) => [`squares: ${f(p.e1 ** 2)}, ${f(p.e2 ** 2)}, ${f(p.e3 ** 2)}`, `MSE = ${f(p.e1 ** 2 + p.e2 ** 2 + p.e3 ** 2)} ÷ 3 = <b>${f((p.e1 ** 2 + p.e2 ** 2 + p.e3 ** 2) / 3, 4)}</b>`],
+    q: (p) => `A model makes errors of ${f(p.e1)}, ${f(p.e2)} and ${f(p.e3)}. What is the mean squared error?`, tol: 0.01, abs: 0.01, pr: ['Why square the errors?', ['So negative and positive errors do not cancel and big errors count more', 'To make numbers smaller', 'No reason'], 0, 'Squaring removes signs and punishes big mistakes.'],
+    w: 'MSE = average of squared errors.', an: 'A darts score where missing by a lot costs much more than missing by a little.', why: 'Training AI means finding settings that make MSE as small as possible.',
+    u: [['Weather forecasts', 'Forecasters compare models by their errors.'], ['Crop yield prediction', 'AI models predicting harvests are judged by error.'], ['House prices', 'Price-prediction apps report RMSE.']],
+    how: ['Find each error y − ŷ.', 'Square them.', 'Average.'], mi: ['Averaging errors without squaring (they cancel).'],
+    ex: [['Farm', 'Yield predictions', 'Errors of 2, −1 and 3 tonnes.', { e1: 2, e2: -1, e3: 3 }, 'farm'], ['Weather', 'Temperature forecast', 'Errors of 1, 1 and −2 °C.', { e1: 1, e2: 1, e3: -2 }, 'out'], ['Market', 'Price model', 'Errors of 5, −5 and 0 (×1 000 RWF).', { e1: 5, e2: -5, e3: 0 }, 'market']] });
+
+  F({ id: 'percent-error', s: 'computing', t: 'Mathematics · Measurement', y: 'S5', title: 'Percentage error', sc: 'lab',
+    f: `% error = ${fr('|' + v('m', 'measured') + ' − ' + v('t', 'true') + '|', v('t', 'true'))} × 100`, sum: 'Percentage error shows how far a measurement is from the accepted value, compared with that value.',
+    v: [['measured', 'Measured value', '', 'm'], ['true', 'Accepted value', '', 't']],
+    p: [['m', 'Measured', 0.1, 1000, 0.1, 9.6, ''], ['t', 'True value', 0.1, 1000, 0.1, 9.8, '']],
+    o: (p) => [['Percentage error', (100 * Math.abs(p.m - p.t)) / p.t, '%']], st: (p) => [`|${f(p.m)} − ${f(p.t)}| = ${f(Math.abs(p.m - p.t))}`, `÷ ${f(p.t)} × 100 = <b>${f((100 * Math.abs(p.m - p.t)) / p.t)} %</b>`],
+    q: (p) => `A student measures ${f(p.m)} when the accepted value is ${f(p.t)}. What is the percentage error?`, tol: 0.01, abs: 0.01, pr: ['g measured as 9.6 m/s² (true 9.8). Error?', ['about 2 %', '0.2 %', '20 %'], 0, '0.2 ÷ 9.8 × 100 ≈ 2 %.'],
+    w: '% error = difference ÷ true value × 100.', an: 'Missing a 100 m target by 1 m is a 1 % error.', why: 'Scientists judge how reliable experiments and instruments are.',
+    u: [['School practicals', 'Students report percentage error in lab reports.'], ['Weighing scales', 'Market scales are checked for accuracy against standard masses.'], ['Medical devices', 'Thermometers must be within a small percentage error.']],
+    how: ['Subtract and ignore the sign.', 'Divide by the true value.', '× 100.'], mi: ['Dividing by the measured value.'],
+    ex: [['School lab', 'Measuring g', 'Pendulum gives g = 9.6 m/s²; true 9.81.', { m: 9.6, t: 9.81 }], ['Market', 'Checking a scale', 'A 5 kg standard reads 5.2 kg.', { m: 5.2, t: 5 }, 'market'], ['Clinic', 'Thermometer', 'A thermometer reads 36.5 °C; true 37.0 °C.', { m: 36.5, t: 37 }, 'clinic']] });
+})();
