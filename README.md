@@ -22,27 +22,14 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 Topics build on each other across the years: simple interest (P6) leads to compound interest (S4), the atom (S1) to half-life (S6), speed-time graphs (S2) to the derivative (S5) and integration (S6), and the derivative to gradient descent, the rule that trains AI models.
 
-Each module has five parts:
+Each formula page uses a studio layout: the list of the class's formulas on the left, the live simulation in the middle, the formula card and "with your numbers" on the right, and a learning panel underneath. Each formula has:
 
-1. **Live simulation**: an animated canvas that reacts the moment a value changes. Some modules can be touched directly (drag data points, tap a learner).
-2. **The formula, explained**: hover over a symbol to highlight its meaning and its slider.
+1. **Live simulation**: a 2D lab that reacts the moment a value changes (and a 3D real-life scene for 13 formulas). Some modules can be touched directly.
+2. **The formula, explained**: the formula in plain words at the top, and a legend where hovering over a symbol highlights its meaning and its slider.
 3. **With your numbers**: the formula worked step by step with the current slider values.
-4. **Real life**: an animated 2D cartoon of a Rwandan situation (moto fares and braking, kitchen gardens, water towers, solar home systems, liming farm soil, milk cooling, malaria tests, savings groups and more), with a 3-step infographic: what we know → use the formula → answer. A **real-life problem** mode redraws the same cartoon with new numbers for the learner to solve, with a hint and a worked solution.
-5. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
-
-**3D real life**: 13 formulas, at least one in every class, also have a 3D scene of the real situation, built with Three.js. Learners switch between "2D lab" and "3D real life" and can drag to look around. The scenes react to the same sliders as the 2D lab:
-
-| Class | 3D scene |
-|---|---|
-| P6 | A bus travelling between two towns (speed) · Lifting a stone with a bar (lever) |
-| S1 | Objects floating and sinking in a water tank (density) · A 3D atom with orbiting electrons |
-| S2 | A village water tank with jets at different depths (pressure) · A stone on a spring balance lowered into water (Archimedes) |
-| S3 | Water heating on a stove (Q = mcΔT) · A transformer feeding power lines or a phone charger |
-| S4 | A goal kick on a full-size football pitch (projectile) · Gas particles in a cylinder with a piston (ideal gas) |
-| S5 | A playground swing (pendulum) |
-| S6 | Light freeing electrons in a vacuum tube (photoelectric effect) · A ball rolling down a 3D error surface (gradient descent) |
-
-The 3D engine (`three.min.js`, about 600 KB) only loads when a learner opens a 3D view, and it is cached for offline use after that.
+4. **Understand**: why the formula matters, an everyday picture (analogy), how to use it step by step, common mistakes, and three famous places where it was used successfully (for example Gauss finding the asteroid Ceres with least squares, Libby's radiocarbon dating, Turing's Bayesian code-breaking).
+5. **Real life · 3 examples**: three different Rwandan or everyday situations per formula, each with an animated 2D cartoon and a 3-step infographic (what we know → use the formula → answer). Example 1 has a **real-life problem** mode that redraws the cartoon with new numbers; examples 2 and 3 ask the learner to check themselves before revealing the answer.
+6. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
 
 Other features:
 
@@ -76,7 +63,8 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `middle.js` | Senior 2 and Senior 3 formulas |
 | `chemistry.js`, `physics.js`, `computing.js`, `upper.js` | Senior 3 to Senior 6 formulas |
 | `scenes3d.js` | The 3D real-life scenes |
-| `stories.js` | The animated real-life cartoons, infographics and real-life problems |
+| `stories.js` | The animated real-life cartoons, infographics and real-life problems (example 1) |
+| `learn.js` | The Understand content and real-life examples 2 and 3 |
 | `three.min.js` | Three.js r128 3D engine (MIT licence) |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen |
 

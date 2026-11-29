@@ -218,8 +218,72 @@ footer { color: var(--muted); font-size: 13px; padding-block: 24px 40px; border-
 .rltext { font-size: 14px; }
 .more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 
+/* Studio layout: formula list · stage · formula card, learning panel below */
+.inwords { margin: 8px 0 0; max-width: 70ch; color: var(--muted); font-size: 15px; }
+.inwords b { color: var(--accent); }
+.studio { display: grid; grid-template-columns: 220px minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "list stage side" "list learn learn"; gap: 16px; align-items: start; padding-bottom: 40px; }
+.flist { grid-area: list; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); display: grid; gap: 4px; max-height: calc(100vh - 90px); overflow-y: auto; padding-right: 2px; }
+.flist-h { font: 600 12px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 2px 6px 6px; }
+.fitem { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 7px 8px; cursor: pointer; }
+.fitem:hover { background: var(--card); border-color: var(--line); }
+.fitem.on { background: var(--card); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.fi-n { font: 600 12px var(--f-mono); color: var(--accent); }
+.fi-t { display: grid; min-width: 0; }
+.fi-t b { font: 600 13.5px var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi-t small { color: var(--muted); font-size: 11.5px; }
+.stagecol { grid-area: stage; }
+.studio .side { grid-area: side; }
+.learnpanel { grid-area: learn; }
+.learnpanel .tabs button { flex: 0 1 auto; padding-inline: 18px; }
+.learnpanel .tabpane { padding: 18px 20px 22px; }
+
+/* Understand tab */
+.why-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.why-card { background: var(--soft); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.why-card p { margin: 6px 0 0; }
+.why-card ol, .why-card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.why-card.warn { background: color-mix(in srgb, var(--warn) 12%, var(--card)); }
+.why-k { font: 700 12px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.why-card.warn .why-k { color: var(--warn); }
+.why-card.big p { font-size: 15.5px; }
+.why-analogy { margin-top: 12px; border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+.why-analogy b { font-size: 13px; }
+.why-analogy p { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.why-h { font-size: 18px; margin: 20px 0 10px; }
+.used-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.used { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 14px 16px; background: var(--card); display: grid; gap: 4px; align-content: start; }
+.used b { font: 600 15px var(--f-display); padding-right: 26px; }
+.used p { margin: 0; font-size: 14px; color: var(--muted); }
+.used-n { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--card); font: 700 12px/24px var(--f-display); text-align: center; }
+.why-next { margin-top: 16px; }
+
+/* Real life tab: example chips and two-column body */
+.exnav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.exchip { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; min-width: 0; }
+.exchip span { font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.exchip b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exchip small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exchip[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--card)); box-shadow: inset 0 -3px 0 var(--accent); }
+.exbody { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.excol { min-width: 0; }
+.exbody .story canvas { margin-top: 0; }
+.exbody h3 { margin-bottom: 6px; }
+
+@media (max-width: 1100px) {
+  .studio { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "list list" "stage side" "learn learn"; }
+  .flist { position: static; display: flex; overflow-x: auto; max-height: none; padding-bottom: 4px; }
+  .flist-h { display: none; }
+  .fitem { flex: 0 0 auto; max-width: 220px; background: var(--card); border-color: var(--line); }
+}
+@media (max-width: 900px) {
+  .studio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "list" "stage" "side" "learn"; }
+  .why-grid, .exbody { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) { .exnav { grid-template-columns: minmax(0, 1fr); } }
+
 /* Present mode for teachers using a projector */
-body.present .top, body.present .crumbs, body.present .side, body.present footer { display: none; }
+body.present .top, body.present .crumbs, body.present .side, body.present footer, body.present .flist, body.present .learnpanel, body.present .mhead { display: none; }
+body.present .studio { grid-template-columns: 1fr; grid-template-areas: "stage"; }
 body.present .mgrid { grid-template-columns: 1fr; }
 body.present .stage canvas { aspect-ratio: auto; height: calc(100vh - 230px); }
 body.present .wrap { max-width: none; }

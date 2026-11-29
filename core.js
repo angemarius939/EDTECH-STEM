@@ -233,15 +233,20 @@
     const idx = list.indexOf(m);
     const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
     document.title = m.title + ' · CHP Learning Lab';
+    const LN = (CHP.LEARN || {})[m.id];
     app.innerHTML = `
     <div class="${s.cls}" id="mod">
       <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${yearName(m.year)}</span><span>/</span><span>${s.name}</span><span>/</span><span>${m.topic}</span></div>
       <div class="wrap mhead">
-        <div><div class="tag">${yearName(m.year)} · ${s.name}</div><h1>${m.title}</h1></div>
-        <div class="mnav"><button class="btn" data-go="${prev.id}" aria-label="Previous formula">← ${prev.title}</button><button class="btn" data-go="${next.id}" aria-label="Next formula">${next.title} →</button></div>
+        <div><div class="tag">${yearName(m.year)} · ${s.name}</div><h1>${m.title}</h1>${LN ? `<p class="inwords"><b>In plain words:</b> ${LN.words}</p>` : ''}</div>
+        <div class="mnav"><button class="btn" data-go="${prev.id}" aria-label="Previous formula">← Previous</button><button class="btn" data-go="${next.id}" aria-label="Next formula">Next →</button></div>
       </div>
-      <div class="wrap mgrid">
-        <div class="panel">
+      <div class="wrap studio">
+        <nav class="flist" aria-label="${yearName(m.year)} formulas">
+          <div class="flist-h">${yearName(m.year)} formulas</div>
+          ${list.map((x, i) => `<button class="fitem ${SUBJECTS[x.subject].cls}${x === m ? ' on' : ''}" data-go="${x.id}" ${x === m ? 'aria-current="page"' : ''}><span class="fi-n">${String(i + 1).padStart(2, '0')}</span><span class="fi-t"><b>${x.title}</b><small>${SUBJECTS[x.subject].name}${done[x.id] ? ' · ✓' : ''}</small></span></button>`).join('')}
+        </nav>
+        <div class="panel stagecol">
           <div class="stage">
             <div class="stagewrap"><canvas id="cv" role="img" aria-label="Interactive simulation of ${m.title}"></canvas><div id="v3wrap" hidden></div></div>
             <div class="stagebar">
@@ -268,15 +273,16 @@
             <div class="results" id="results"></div>
             <div class="steps" id="steps"></div>
           </div>
-          <div class="panel">
-            <div class="tabs" role="tablist">
-              <button role="tab" aria-selected="true" data-tab="real">Real life</button>
-              <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
-              <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
-            </div>
-            <div class="tabpane" id="pane"></div>
-          </div>
         </div>
+        <section class="panel learnpanel" aria-label="Learn more about ${m.title}">
+          <div class="tabs" role="tablist">
+            ${LN ? '<button role="tab" aria-selected="true" data-tab="why">Understand</button>' : ''}
+            <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
+            <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
+            <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+          </div>
+          <div class="tabpane" id="pane"></div>
+        </section>
       </div>
     </div>`;
 
@@ -333,7 +339,7 @@
       app.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
       renderTab(b.dataset.tab);
     }));
-    renderTab('real');
+    renderTab(LN ? 'why' : 'real');
 
     if (m.init) m.init(st, p);
     sizeCanvas();
@@ -374,6 +380,7 @@
     const { m } = cur;
     const pane = document.getElementById('pane');
     cur.story = null;
+    if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && CHP.STORIES && CHP.STORIES[m.id]) { renderStory(pane); return; }
     if (tab === 'real') {
       const r = m.real;
@@ -395,45 +402,90 @@
   }
 
 
-  /* ---------- real-life story: cartoon + infographic + real-life problems ---------- */
+  /* ---------- Understand tab ---------- */
+  function renderWhy(pane) {
+    const { m } = cur, L = CHP.LEARN[m.id];
+    pane.innerHTML = `
+      <div class="why-grid">
+        <div class="why-card big"><span class="why-k">Why this formula?</span><p>${L.why}</p><div class="why-analogy"><b>Picture it</b><p>${L.analogy}</p></div></div>
+        <div class="why-card"><span class="why-k">How to use it</span><ol class="why-steps">${L.steps.map((x) => `<li>${x}</li>`).join('')}</ol></div>
+        <div class="why-card warn"><span class="why-k">Common mistakes</span><ul>${L.mistakes.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <h3 class="why-h">Where it was used successfully</h3>
+      <div class="used-grid">${L.used.map(([t, x], i) => `<article class="used"><span class="used-n">${i + 1}</span><b>${t}</b><p>${x}</p></article>`).join('')}</div>
+      <div class="why-next"><button class="btn primary" id="gotoreal">See 3 real-life examples →</button></div>`;
+    document.getElementById('gotoreal').addEventListener('click', () => { const b = app.querySelector('[data-tab="real"]'); if (b) b.click(); });
+  }
+
+  /* ---------- Real life tab: 3 illustrated examples, infographic and real-life problems ---------- */
   const fmtAns = (x, unit) => (unit === 'RWF' ? U.money(x) : U.fmt(x, 4));
   function renderStory(pane) {
-    const { m } = cur, r = m.real, S = CHP.STORIES[m.id];
+    const { m } = cur, r = m.real, S = CHP.STORIES[m.id], L = (CHP.LEARN || {})[m.id];
+    const exs = [{ kind: 'story', place: r.place, title: r.title, text: r.text, preset: r.preset }].concat(L ? L.ex.map((e) => Object.assign({ kind: 'scene' }, e)) : []);
     pane.innerHTML = `
-      <span class="place">${r.place}</span><h3>${r.title}</h3>
-      <div class="story"><canvas id="storycv" role="img" aria-label="Animated cartoon of the real-life example: ${r.title}"></canvas></div>
-      <div id="rlq"></div>
-      <div class="info3" id="info3"></div>
-      <div class="rlbtns">
-        <button class="btn primary" id="rlp">Try a real-life problem</button>
-        <button class="btn" id="rlex" hidden>Back to the example</button>
-        ${r.preset ? '<button class="btn" id="loadreal">Load into the simulation</button>' : ''}
-      </div>
-      <p class="rltext">${r.text[0]}</p>
-      ${r.text.length > 1 ? `<details class="more"><summary>Read more</summary>${r.text.slice(1).map((x) => `<p>${x}</p>`).join('')}</details>` : ''}`;
+      ${exs.length > 1 ? `<div class="exnav" role="tablist" aria-label="Real-life examples">${exs.map((e, i) => `<button class="exchip" role="tab" data-ex="${i}" aria-selected="${i === 0}"><span>Example ${i + 1}</span><b>${e.title}</b><small>${e.place}</small></button>`).join('')}</div>` : ''}
+      <div class="exbody">
+        <div class="excol">
+          <div class="story"><canvas id="storycv" role="img" aria-label="Animated illustration of the real-life example"></canvas></div>
+          <div class="rlbtns" id="rlbtns"></div>
+        </div>
+        <div class="excol">
+          <span class="place" id="explace"></span><h3 id="extitle"></h3>
+          <p class="rltext" id="extext"></p>
+          <div id="rlq"></div>
+          <div class="info3" id="info3"></div>
+          <div id="exmore"></div>
+        </div>
+      </div>`;
     const cv = document.getElementById('storycv');
-    cur.story = { S, cv, ctx: cv.getContext('2d'), v: S.ex, t0: cur.t, n: 0 };
+    cur.story = { S, cv, ctx: cv.getContext('2d'), v: S.ex, t0: cur.t, n: 0, exs };
     sizeStory();
-    showStory(S.ex, false);
-    document.getElementById('rlp').addEventListener('click', () => { cur.story.n++; showStory(S.rand(), true); });
-    document.getElementById('rlex').addEventListener('click', () => showStory(S.ex, false));
-    if (r.preset) document.getElementById('loadreal').addEventListener('click', () => CHP.setParams(r.preset));
+    const pick = (i) => {
+      pane.querySelectorAll('[data-ex]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.ex === i));
+      const e = exs[i], st = cur.story; st.idx = i; st.kind = e.kind; st.scene = e.scene; st.t0 = cur.t;
+      document.getElementById('explace').textContent = e.place;
+      document.getElementById('extitle').textContent = e.title;
+      const btns = document.getElementById('rlbtns');
+      if (e.kind === 'story') {
+        document.getElementById('extext').innerHTML = e.text[0];
+        document.getElementById('exmore').innerHTML = e.text.length > 1 ? `<details class="more"><summary>Read more</summary>${e.text.slice(1).map((x) => `<p>${x}</p>`).join('')}</details>` : '';
+        btns.innerHTML = `<button class="btn primary" id="rlp">Try a real-life problem</button><button class="btn" id="rlex" hidden>Back to the example</button>${e.preset ? '<button class="btn" id="loadreal">Load into the simulation</button>' : ''}`;
+        document.getElementById('rlp').addEventListener('click', () => { st.n++; showStory(S.rand(), true); });
+        document.getElementById('rlex').addEventListener('click', () => showStory(S.ex, false));
+        if (e.preset) document.getElementById('loadreal').addEventListener('click', () => CHP.setParams(e.preset));
+        showStory(S.ex, false);
+      } else {
+        document.getElementById('extext').innerHTML = e.text;
+        document.getElementById('exmore').innerHTML = '';
+        btns.innerHTML = `<button class="btn" id="rlreveal">Show the answer</button>`;
+        const F = { given: e.given, formula: e.formula, label: e.label, answer: e.answer, unit: e.unit, steps: e.steps, q: 'Work it out from the cartoon and the “What we know” card, then check your answer.', tol: 0.02, abs: 0.005 };
+        showFacts(F, true, 'Check yourself');
+        document.getElementById('rlreveal').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; st.paint(true); });
+      }
+    };
+    pane.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.ex)));
+    pick(0);
   }
   function showStory(v, practice) {
-    const st = cur.story, F = st.S.facts(v);
-    st.v = v; st.t0 = cur.t;
+    const st = cur.story;
+    st.v = v; st.t0 = cur.t; st.kind = 'story';
     document.getElementById('rlex').hidden = !practice;
     document.getElementById('rlp').textContent = practice ? 'New real-life problem' : 'Try a real-life problem';
+    showFacts(st.S.facts(v), practice, 'Real-life problem ' + st.n + ' · new numbers every time');
+  }
+  function showFacts(F, practice, qlabel) {
+    const st = cur.story;
     const info = (answerShown) => `
       <div class="info"><span class="n">1</span><b>What we know</b><ul>${F.given.map(([k, val]) => `<li><span>${k}</span><strong>${val}</strong></li>`).join('')}</ul></div>
       <div class="info"><span class="n">2</span><b>Use the formula</b>${answerShown || st.hint ? `<code>${F.formula}</code>` : '<button class="btn hintb" id="rlhint" type="button">Show a hint</button>'}</div>
       <div class="info ans"><span class="n">3</span><b>${F.label}</b><big>${answerShown ? fmtAns(F.answer, F.unit) + ' <small>' + (F.unit || '') + '</small>' : '?'}</big></div>`;
     st.hint = false;
     const paint = (shown) => { document.getElementById('info3').innerHTML = info(shown); const hb = document.getElementById('rlhint'); if (hb) hb.addEventListener('click', () => { st.hint = true; paint(false); }); };
+    st.paint = paint;
     paint(!practice);
     const q = document.getElementById('rlq');
     if (!practice) { q.innerHTML = ''; return; }
-    q.innerHTML = `<div class="rlbox"><div class="qnum">Real-life problem ${st.n} · new numbers every time</div><p>${F.q}</p>
+    q.innerHTML = `<div class="rlbox"><div class="qnum">${qlabel}</div><p>${F.q}</p>
       <form class="answer-row" id="rlform"><input id="rlans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><span>${F.unit || ''}</span><button class="btn primary" type="submit">Check</button></form>
       <div id="rlfb"></div><button class="btn" id="rlsol" type="button">Show worked solution</button>
       <div class="solution" id="rlsolbox" hidden>${F.steps.map((s) => `<div>${s}</div>`).join('')}</div></div>`;
@@ -443,7 +495,7 @@
       if (!raw || isNaN(val)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
       const tol = F.tol == null ? 0.02 : F.tol, ok = Math.abs(val - F.answer) <= Math.max(Math.abs(F.answer) * tol, F.abs || 0.0005);
       if (ok) { done[cur.m.id] = true; store.set('done', done); paint(true); }
-      fb.innerHTML = ok ? `<div class="feedback ok"><b>Correct.</b> ${F.label}: ${fmtAns(F.answer, F.unit)} ${F.unit || ''}. The infographic now shows the answer.</div>` : '<div class="feedback no"><b>Not yet.</b> Look at the cartoon and the “What we know” card, then try again or open the worked solution.</div>';
+      fb.innerHTML = ok ? `<div class="feedback ok"><b>Correct.</b> ${F.label}: ${fmtAns(F.answer, F.unit)} ${F.unit || ''}.</div>` : '<div class="feedback no"><b>Not yet.</b> Look at the cartoon and the “What we know” card, then try again or open the worked solution.</div>';
     });
     document.getElementById('rlsol').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; });
   }
@@ -458,7 +510,10 @@
     const st = cur.story;
     if (!st || !st.cv.isConnected || !st.W) return;
     st.ctx.clearRect(0, 0, st.W, st.H);
-    st.ctx.save(); st.S.draw(st.ctx, st.W, st.H, st.v, cur.t - st.t0); st.ctx.restore();
+    st.ctx.save();
+    if (st.kind === 'scene') CHP.toon.compose(st.ctx, st.W, st.H, st.scene, cur.t - st.t0);
+    else st.S.draw(st.ctx, st.W, st.H, st.v, cur.t - st.t0);
+    st.ctx.restore();
   }
 
   function newPractice(pane, n) {
