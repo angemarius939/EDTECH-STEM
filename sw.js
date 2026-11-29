@@ -1,5 +1,7 @@
-/* Offline cache so CHP keeps working in classrooms with weak or no internet. */
-const CACHE = 'chp-v3';
+/* Offline support for CHP.
+   Network first: learners always get the newest version when online,
+   and the saved copy is used when the internet is weak or missing. */
+const CACHE = 'chp-v4';
 const FILES = ['./', './index.html', './styles.css', './core.js', './lower.js', './middle.js', './upper.js', './scenes3d.js', './three.min.js', './chemistry.js', './physics.js', './computing.js', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
@@ -7,11 +9,14 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = e.request.url;
+  if (!url.startsWith(self.location.origin) && !url.includes('fonts.g')) return;
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      const copy = res.clone();
-      if (res.ok && (e.request.url.startsWith(self.location.origin) || e.request.url.includes('fonts.g'))) caches.open(CACHE).then((c) => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match('./index.html')))
+    fetch(e.request)
+      .then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html')))
   );
 });
