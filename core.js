@@ -373,6 +373,8 @@
   function renderTab(tab) {
     const { m } = cur;
     const pane = document.getElementById('pane');
+    cur.story = null;
+    if (tab === 'real' && CHP.STORIES && CHP.STORIES[m.id]) { renderStory(pane); return; }
     if (tab === 'real') {
       const r = m.real;
       pane.innerHTML = `<span class="place">${r.place}</span><h3>${r.title}</h3>${r.text.map((t) => `<p>${t}</p>`).join('')}${r.preset ? '<button class="btn primary" id="loadreal">Load this example into the simulation</button>' : ''}`;
@@ -390,6 +392,73 @@
     } else {
       newPractice(pane, 1);
     }
+  }
+
+
+  /* ---------- real-life story: cartoon + infographic + real-life problems ---------- */
+  const fmtAns = (x, unit) => (unit === 'RWF' ? U.money(x) : U.fmt(x, 4));
+  function renderStory(pane) {
+    const { m } = cur, r = m.real, S = CHP.STORIES[m.id];
+    pane.innerHTML = `
+      <span class="place">${r.place}</span><h3>${r.title}</h3>
+      <div class="story"><canvas id="storycv" role="img" aria-label="Animated cartoon of the real-life example: ${r.title}"></canvas></div>
+      <div id="rlq"></div>
+      <div class="info3" id="info3"></div>
+      <div class="rlbtns">
+        <button class="btn primary" id="rlp">Try a real-life problem</button>
+        <button class="btn" id="rlex" hidden>Back to the example</button>
+        ${r.preset ? '<button class="btn" id="loadreal">Load into the simulation</button>' : ''}
+      </div>
+      <p class="rltext">${r.text[0]}</p>
+      ${r.text.length > 1 ? `<details class="more"><summary>Read more</summary>${r.text.slice(1).map((x) => `<p>${x}</p>`).join('')}</details>` : ''}`;
+    const cv = document.getElementById('storycv');
+    cur.story = { S, cv, ctx: cv.getContext('2d'), v: S.ex, t0: cur.t, n: 0 };
+    sizeStory();
+    showStory(S.ex, false);
+    document.getElementById('rlp').addEventListener('click', () => { cur.story.n++; showStory(S.rand(), true); });
+    document.getElementById('rlex').addEventListener('click', () => showStory(S.ex, false));
+    if (r.preset) document.getElementById('loadreal').addEventListener('click', () => CHP.setParams(r.preset));
+  }
+  function showStory(v, practice) {
+    const st = cur.story, F = st.S.facts(v);
+    st.v = v; st.t0 = cur.t;
+    document.getElementById('rlex').hidden = !practice;
+    document.getElementById('rlp').textContent = practice ? 'New real-life problem' : 'Try a real-life problem';
+    const info = (answerShown) => `
+      <div class="info"><span class="n">1</span><b>What we know</b><ul>${F.given.map(([k, val]) => `<li><span>${k}</span><strong>${val}</strong></li>`).join('')}</ul></div>
+      <div class="info"><span class="n">2</span><b>Use the formula</b>${answerShown || st.hint ? `<code>${F.formula}</code>` : '<button class="btn hintb" id="rlhint" type="button">Show a hint</button>'}</div>
+      <div class="info ans"><span class="n">3</span><b>${F.label}</b><big>${answerShown ? fmtAns(F.answer, F.unit) + ' <small>' + (F.unit || '') + '</small>' : '?'}</big></div>`;
+    st.hint = false;
+    const paint = (shown) => { document.getElementById('info3').innerHTML = info(shown); const hb = document.getElementById('rlhint'); if (hb) hb.addEventListener('click', () => { st.hint = true; paint(false); }); };
+    paint(!practice);
+    const q = document.getElementById('rlq');
+    if (!practice) { q.innerHTML = ''; return; }
+    q.innerHTML = `<div class="rlbox"><div class="qnum">Real-life problem ${st.n} · new numbers every time</div><p>${F.q}</p>
+      <form class="answer-row" id="rlform"><input id="rlans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><span>${F.unit || ''}</span><button class="btn primary" type="submit">Check</button></form>
+      <div id="rlfb"></div><button class="btn" id="rlsol" type="button">Show worked solution</button>
+      <div class="solution" id="rlsolbox" hidden>${F.steps.map((s) => `<div>${s}</div>`).join('')}</div></div>`;
+    document.getElementById('rlform').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('rlans').value.replace(/,/g, '').trim(), val = parseFloat(raw), fb = document.getElementById('rlfb');
+      if (!raw || isNaN(val)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
+      const tol = F.tol == null ? 0.02 : F.tol, ok = Math.abs(val - F.answer) <= Math.max(Math.abs(F.answer) * tol, F.abs || 0.0005);
+      if (ok) { done[cur.m.id] = true; store.set('done', done); paint(true); }
+      fb.innerHTML = ok ? `<div class="feedback ok"><b>Correct.</b> ${F.label}: ${fmtAns(F.answer, F.unit)} ${F.unit || ''}. The infographic now shows the answer.</div>` : '<div class="feedback no"><b>Not yet.</b> Look at the cartoon and the “What we know” card, then try again or open the worked solution.</div>';
+    });
+    document.getElementById('rlsol').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; });
+  }
+  function sizeStory() {
+    const st = cur && cur.story; if (!st) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), rr = st.cv.getBoundingClientRect();
+    st.W = rr.width; st.H = rr.height; st.cv.width = Math.round(rr.width * dpr); st.cv.height = Math.round(rr.height * dpr);
+    st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', sizeStory);
+  function drawStory() {
+    const st = cur.story;
+    if (!st || !st.cv.isConnected || !st.W) return;
+    st.ctx.clearRect(0, 0, st.W, st.H);
+    st.ctx.save(); st.S.draw(st.ctx, st.W, st.H, st.v, cur.t - st.t0); st.ctx.restore();
   }
 
   function newPractice(pane, n) {
@@ -448,6 +517,7 @@
     if (cur.playing) cur.t += dt;
     if (++frameCount % 30 === 0) readColors(document.getElementById('mod'));
     const { ctx, W, H } = cur;
+    if (cur.story) drawStory();
     if (cur.mode === '3d' && cur.r3) render3d(cur.playing ? dt : 0);
     else if (ctx && W > 0) {
       ctx.clearRect(0, 0, W, H);

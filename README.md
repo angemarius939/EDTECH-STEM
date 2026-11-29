@@ -27,7 +27,7 @@ Each module has five parts:
 1. **Live simulation**: an animated canvas that reacts the moment a value changes. Some modules can be touched directly (drag data points, tap a learner).
 2. **The formula, explained**: hover over a symbol to highlight its meaning and its slider.
 3. **With your numbers**: the formula worked step by step with the current slider values.
-4. **Real life**: a Rwandan context (moto fares and braking, kitchen gardens, water towers, solar home systems, liming farm soil, milk cooling, malaria tests, savings groups and more), with a button that loads the example into the simulation.
+4. **Real life**: an animated 2D cartoon of a Rwandan situation (moto fares and braking, kitchen gardens, water towers, solar home systems, liming farm soil, milk cooling, malaria tests, savings groups and more), with a 3-step infographic: what we know → use the formula → answer. A **real-life problem** mode redraws the same cartoon with new numbers for the learner to solve, with a hint and a worked solution.
 5. **Predict, then practise**: a "predict first" question, then unlimited practice questions with random numbers, instant feedback and a worked solution.
 
 **3D real life**: 13 formulas, at least one in every class, also have a 3D scene of the real situation, built with Three.js. Learners switch between "2D lab" and "3D real life" and can drag to look around. The scenes react to the same sliders as the 2D lab:
@@ -76,6 +76,7 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `middle.js` | Senior 2 and Senior 3 formulas |
 | `chemistry.js`, `physics.js`, `computing.js`, `upper.js` | Senior 3 to Senior 6 formulas |
 | `scenes3d.js` | The 3D real-life scenes |
+| `stories.js` | The animated real-life cartoons, infographics and real-life problems |
 | `three.min.js` | Three.js r128 3D engine (MIT licence) |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen |
 

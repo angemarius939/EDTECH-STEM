@@ -198,6 +198,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 footer { color: var(--muted); font-size: 13px; padding-block: 24px 40px; border-top: 1px solid var(--line); margin-top: 20px; }
 
+/* Real-life story */
+.story canvas { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 10px; border: 1px solid var(--line); margin: 6px 0 10px; }
+.info3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.info { position: relative; background: var(--soft); border-radius: 10px; padding: 10px 10px 10px 12px; min-width: 0; display: grid; gap: 6px; align-content: start; font-size: 12.5px; }
+.info .n { position: absolute; top: -8px; left: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--card); font: 700 12px/22px var(--f-display); text-align: center; }
+.info b { font: 600 11.5px var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-left: 8px; }
+.info ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.info li { display: grid; gap: 0; }
+.info li span { color: var(--muted); font-size: 11.5px; }
+.info li strong { font: 600 13px var(--f-mono); overflow-wrap: anywhere; }
+.info code { font: 600 12.5px var(--f-mono); color: var(--accent); white-space: normal; overflow-wrap: anywhere; }
+.info.ans big { font: 700 22px var(--f-mono); color: var(--accent); overflow-wrap: anywhere; }
+.info.ans big small { font-size: 12px; color: var(--muted); }
+.hintb { font-size: 12.5px; padding: 4px 10px; justify-self: start; }
+.rlbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+.rlbox { border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.rlbox p { margin: 4px 0 6px; }
+.rltext { font-size: 14px; }
+.more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+
 /* Present mode for teachers using a projector */
 body.present .top, body.present .crumbs, body.present .side, body.present footer { display: none; }
 body.present .mgrid { grid-template-columns: 1fr; }
