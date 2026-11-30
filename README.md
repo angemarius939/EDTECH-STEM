@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-625 interactive formulas, organised by class from Primary 6 to Senior 6 (70–104 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+1 000 interactive formulas, organised by class from Primary 6 to Senior 6 (140–148 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -95,8 +95,10 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lite.js`, `more5.js`–`more8.js` | Compact builder and the 142-formula library |
 | `more9.js`–`more12.js` | 250 further formulas (P6–S6) |
-| `more13.js`–`more16.js` | Library III (growing): 125 new P6–S3 formulas |
-| `tr-p6.js` | Draft French and Kinyarwanda titles and summaries (Primary 6), marked “draft translation” until teachers approve them in Review |
+| `more13.js`–`more16.js` | Library III: 125 new P6–S3 formulas |
+| `gen.js` | Compact builder that turns a short specification into a full formula page (steps, questions, prediction, uses, three examples) |
+| `more17.js`–`more23.js` | Library IV: 375 new formulas (S3 48, S4 64, S5 70, S6 62, P6 43, S1 44, S2 44) |
+| `tr-p6.js`, `tr-p6b.js`, `tr-s1.js`–`tr-s6.js` | Draft French and Kinyarwanda titles and summaries for all 1 000 formulas, marked “draft translation” until teachers approve them in Review |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `defs.js` | A one-sentence definition for every symbol in every formula |
 | `projects.js` | Real-life projects for both labs (12): plan with sliders, make it live, see what you made with results, score and tips, save to “My projects” and download a PNG project report |
@@ -129,11 +131,8 @@ CHP.register({
 
 ## Roadmap
 
-- Kinyarwanda and French translations of every module
+- Teacher review of the draft French and Kinyarwanda translations (all 1 000 formulas have drafts)
 - Biology modules and more primary-level activities (P4–P5)
-- Teacher dashboard and lesson builder; class codes for shared progress
-- A retrieval-grounded AI tutor limited to reviewed content, with age-appropriate safeguards
-- Review of every module by subject teachers and experts
 
 ## Notes on content
 
