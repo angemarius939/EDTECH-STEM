@@ -8,6 +8,8 @@
   const SUBJ = { physics: 'lab', chemistry: 'lab', computing: 'school' };
   const GROUND = { road: 0x8fbf78, farm: 0x9bc27f, lake: 0x8fbf78, space: 0x1e293b, night: 0x334155, lab: 0x9ca3af, kitchen: 0xb08d6a, room: 0xa98f72, phone: 0xa98f72, market: 0xc9b38f, clinic: 0xcbd5c0, school: 0x9bc27f, factory: 0xa8a29e, power: 0x9bc27f, sport: 0x5fa35a, out: 0x9cc48a };
   const cache = {};
+  const hue = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 360) / 360; };
+  const idCol = (id, l = 0.5) => new THREE.Color().setHSL(hue(id), 0.65, l);
   const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
   const plain = (x) => String(x).replace(/<sup>([^<]*)<\/sup>/g, (a, b) => b.split('').map((c) => SUP[c] || c).join('')).replace(/<[^>]+>/g, '');
 
@@ -160,7 +162,7 @@
   function apparatus(kind, m, H, scene, s, C) {
     const T = THREE, G = new T.Group(); G.position.set(-4.5, 0, 0.5); G.scale.setScalar(1.35); scene.add(G); s.app = G;
     const add = (o, x, y, z) => { o.position.set(x, y, z); G.add(o); return o; };
-    const col = H.hex(C[m.subject === 'chemistry' ? 'chem' : m.subject === 'physics' ? 'phys' : 'comp'] || '#2563eb');
+    const col = idCol(m.id);
     const rnd = U.seeded(m.id.length * 13 + m.title.length);
     const A = (s.A = {});
     switch (kind) {
@@ -315,24 +317,94 @@
     }
   }
 
+
+  /* ---------- variable glyphs: each quantity in the formula gets its own 3D object ---------- */
+  function catU(unit, label) {
+    const u = String(unit || '').trim(), l = String(label || '').toLowerCase();
+    if (/RWF|\$|francs/.test(u) || /price|cost|money|pay|salary|fee|bill|saving|budget/.test(l)) return 'money';
+    if (/°C|°F|^K$/.test(u) || /temperature/.test(l)) return 'temp';
+    if (/^(°|rad)$/.test(u) || /angle|bearing/.test(l)) return 'angle';
+    if (/%/.test(u) || /percent|rate of|fraction|share|probab|chance/.test(l)) return 'percent';
+    if (/km\/h|m\/s$|mph|^m\/s/.test(u) && !/²/.test(u) || /speed|velocity/.test(l)) return 'speed';
+    if (/m\/s²|N\/kg/.test(u) || /acceleration|gravity/.test(l)) return 'accel';
+    if (/^(s|min|h|ms|days?|years?|weeks?|months?)$/.test(u) || /\btime\b|period|duration|\bage\b/.test(l)) return 'time';
+    if (/^(kg|g|mg|t|tonnes?|u)$/.test(u) || /mass/.test(l)) return 'mass';
+    if (/^(m²|cm²|km²|mm²|ha)$/.test(u) || /area/.test(l)) return 'area';
+    if (/^(L|mL|m³|cm³|dm³|litres?)$/.test(u) || /volume|capacity/.test(l)) return 'volume';
+    if (/^(J|kJ|kWh|Wh|eV|MeV|cal|kcal)$/.test(u) || /energy|heat/.test(l)) return 'energy';
+    if (/^(W|kW|MW|hp)$/.test(u) || /power/.test(l)) return 'power';
+    if (/^(N|kN)$/.test(u) || /force|weight|tension|thrust|load|effort/.test(l)) return 'force';
+    if (/Pa|atm|bar|mmHg/.test(u) || /pressure/.test(l)) return 'pressure';
+    if (/^(V|mV|kV)$/.test(u) || /voltage|e\.m\.f|emf|potential/.test(l)) return 'voltage';
+    if (/^(A|mA|μA)$/.test(u) || /current/.test(l)) return 'current';
+    if (/Ω|ohm/.test(u) || /resist/.test(l)) return 'resist';
+    if (/Hz|rpm|per min|beats/.test(u) || /frequency|rate/.test(l)) return 'freq';
+    if (/mol|g\/L|ppm|M$/.test(u) || /concentration|moles|ph\b/.test(l)) return 'chem';
+    if (/bit|byte|B$|MB|GB|KB|TB|Mbps|px|pixel/.test(u) || /data|storage|file|pixel/.test(l)) return 'data';
+    if (/^(m|cm|mm|km|nm|μm|pm|fm|in|ft)$/.test(u) || /length|distance|height|width|radius|depth|diameter|side|wavelength/.test(l)) return 'length';
+    if (!u) return 'count';
+    return 'other';
+  }
+  const at3 = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+  function glyph(cat, H, col, rnd) {
+    const T = THREE, g = new T.Group(); let up = () => {};
+    switch (cat) {
+      case 'money': { const cs = []; for (let i = 0; i < 16; i++) { const c = H.cyl(0.42, 0.42, 0.1, 0xfacc15, 20, { metalness: 0.7, roughness: 0.3 }); c.position.y = 0.06 + i * 0.11; g.add(c); cs.push(c); } up = (n, t) => { const k = Math.max(1, Math.round(1 + n * 15)); cs.forEach((c, i) => (c.visible = i < k)); g.rotation.y = t * 0.6; }; break; }
+      case 'temp': { const tube = H.cyl(0.14, 0.14, 2.6, 0xffffff, 12, { transparent: true, opacity: 0.5 }); tube.position.y = 1.5; g.add(tube); g.add(at3(H.ball(0.3, 0xef4444), 0, 0.25, 0)); const liq = H.cyl(0.09, 0.09, 1, 0xef4444, 10); g.add(liq); up = (n) => { const h = 0.2 + n * 2.3; liq.scale.y = h; liq.position.y = 0.3 + h / 2; }; break; }
+      case 'angle': { const base = H.cyl(0.9, 0.9, 0.05, 0xe5e7eb, 32); g.add(base); const arm = new T.Group(); const bar = H.box(0.9, 0.08, 0.08, col); bar.position.x = 0.45; arm.add(bar); arm.position.y = 0.1; g.add(arm); const fixed = H.box(0.9, 0.06, 0.06, 0x111827); fixed.position.set(0.45, 0.1, 0); g.add(fixed); up = (n, t) => { arm.rotation.y = -(0.1 + n * Math.PI * 0.95) - Math.sin(t * 2) * 0.03; }; break; }
+      case 'percent': { const ring = H.mesh(new T.TorusGeometry(0.7, 0.12, 8, 40), H.std(0xe5e7eb), false); ring.rotation.x = Math.PI / 2; ring.position.y = 0.9; g.add(ring); let arc = null; up = (n, t) => { const a = Math.max(0.05, n) * Math.PI * 2; if (!arc || Math.abs(arc.a - a) > 0.05) { if (arc) { g.remove(arc); arc.geometry.dispose(); } arc = H.mesh(new T.TorusGeometry(0.7, 0.16, 8, 40, a), H.std(col), false); arc.a = a; arc.rotation.x = Math.PI / 2; arc.position.y = 0.9; g.add(arc); } g.rotation.y = t * 0.3; }; break; }
+      case 'speed': { const tr = H.mesh(new T.TorusGeometry(0.7, 0.04, 6, 40), H.std(0x334155), false); tr.rotation.x = Math.PI / 2; tr.position.y = 0.3; g.add(tr); const b = H.ball(0.2, col); g.add(b); let a = 0; up = (n, t, dt) => { a += (0.5 + n * 8) * (dt || 0.016); b.position.set(Math.cos(a) * 0.7, 0.35, Math.sin(a) * 0.7); }; break; }
+      case 'accel': { const b = H.ball(0.22, col); g.add(b); g.add(at3(H.cyl(0.05, 0.05, 2.4, 0x94a3b8, 8), 0.4, 1.2, 0)); let y = 2.3, v = 0; up = (n, t, dt) => { v += (1 + n * 9) * (dt || 0.016); y -= v * (dt || 0.016); if (y < 0.25) { y = 2.3; v = 0; } b.position.set(0, y, 0); }; break; }
+      case 'time': { const top = H.mesh(new T.ConeGeometry(0.5, 0.9, 20), H.std(0xbfdbfe, { transparent: true, opacity: 0.5 })); top.rotation.x = Math.PI; top.position.y = 1.55; const bot = H.mesh(new T.ConeGeometry(0.5, 0.9, 20), H.std(0xbfdbfe, { transparent: true, opacity: 0.5 })); bot.position.y = 0.55; g.add(top, bot); const sand = H.mesh(new T.ConeGeometry(0.4, 0.6, 20), H.std(0xd97706)); g.add(sand); up = (n, t) => { const ph = (t * (0.2 + (1 - n) * 0.3)) % 1; sand.scale.setScalar(0.3 + ph * 0.7); sand.position.y = 0.2 + 0.3 * (0.3 + ph * 0.7); g.rotation.y = Math.sin(t) * 0.2; }; break; }
+      case 'mass': { const blk = H.mesh(new T.CylinderGeometry(0.45, 0.6, 0.8, 6), H.std(0x6b7280, { metalness: 0.6, roughness: 0.4 })); blk.position.y = 0.4; g.add(blk); const hd = H.mesh(new T.TorusGeometry(0.2, 0.06, 6, 16), H.std(0x6b7280, { metalness: 0.6 })); hd.position.y = 0.95; g.add(hd); up = (n, t) => { const k = 0.6 + n * 1.2; blk.scale.setScalar(k); blk.position.y = 0.4 * k; hd.position.y = 0.8 * k + 0.15; }; break; }
+      case 'area': { const tile = H.box(1, 0.08, 1, col); tile.position.y = 0.05; g.add(tile); const ed = new T.LineSegments(new T.EdgesGeometry(tile.geometry), new T.LineBasicMaterial({ color: 0x111827 })); tile.add(ed); up = (n, t) => { const k = 0.4 + n * 1.4; tile.scale.set(k, 1, k); g.rotation.y = t * 0.2; }; break; }
+      case 'volume': { g.add(at3(H.cyl(0.55, 0.55, 1.6, 0xffffff, 24, { transparent: true, opacity: 0.25 }), 0, 0.8, 0)); const liq = H.cyl(0.52, 0.52, 1, 0x38bdf8, 24, { transparent: true, opacity: 0.8 }); g.add(liq); up = (n, t) => { const h = 0.1 + n * 1.45 + Math.sin(t * 2) * 0.02; liq.scale.y = h; liq.position.y = h / 2; }; break; }
+      case 'energy': { const orb = H.ball(0.5, 0xfde047, { emissive: 0xf59e0b, emissiveIntensity: 0.6 }); orb.position.y = 0.9; g.add(orb); up = (n, t) => { orb.scale.setScalar(0.5 + n * 0.9 + Math.sin(t * 4) * 0.05); orb.material.emissiveIntensity = 0.3 + n; }; break; }
+      case 'power': { g.add(at3(H.cyl(0.06, 0.08, 1.4, 0x9ca3af, 8), 0, 0.7, 0)); const hub = new T.Group(); hub.position.set(0, 1.45, 0.08); for (let b = 0; b < 4; b++) { const bl = H.box(0.16, 0.7, 0.03, col); bl.position.y = 0.35; const a = new T.Group(); a.rotation.z = (b * Math.PI) / 2; a.add(bl); hub.add(a); } g.add(hub); up = (n, t, dt) => { hub.rotation.z -= (0.5 + n * 12) * (dt || 0.016); }; break; }
+      case 'force': { const ar = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(-0.8, 0.5, 0), 1.2, 0xdc2626, 0.35, 0.25); g.add(ar); const bx = H.box(0.4, 0.4, 0.4, 0x64748b); bx.position.set(0.8, 0.2, 0); g.add(bx); up = (n, t) => { ar.setLength(0.4 + n * 1.4, 0.3, 0.22); bx.position.x = -0.8 + 0.4 + n * 1.4 + 0.25 + Math.sin(t * 3) * 0.02; }; break; }
+      case 'pressure': { g.add(at3(H.cyl(0.5, 0.5, 1.6, 0xffffff, 20, { transparent: true, opacity: 0.25 }), 0, 0.8, 0)); const pis = H.cyl(0.48, 0.48, 0.15, 0x475569, 20); g.add(pis); const rod = H.cyl(0.06, 0.06, 1, 0x475569, 8); g.add(rod); up = (n) => { const y = 1.5 - n * 1.2; pis.position.y = y; rod.position.y = y + 0.55; }; break; }
+      case 'voltage': { const cells = []; for (let i = 0; i < 6; i++) { const c = H.cyl(0.18, 0.18, 0.55, 0x111827, 14); c.rotation.z = Math.PI / 2; c.position.set(-0.75 + i * 0.3, 0.2, 0); const cap = H.cyl(0.08, 0.08, 0.08, 0xdc2626, 10); cap.rotation.z = Math.PI / 2; cap.position.x = 0.3; c.add(cap); g.add(c); cells.push(c); } up = (n) => { const k = Math.max(1, Math.round(1 + n * 5)); cells.forEach((c, i) => (c.visible = i < k)); }; break; }
+      case 'current': { const pts = []; for (let i = 0; i <= 30; i++) { const a = (i / 30) * Math.PI * 2; pts.push([Math.cos(a) * 0.7, 0.3, Math.sin(a) * 0.7]); } g.add(H.line(pts, 0xb45309)); const ds = []; for (let i = 0; i < 8; i++) { const d = H.ball(0.07, 0x3b82f6); g.add(d); ds.push(d); } let ph = 0; up = (n, t, dt) => { ph += (0.3 + n * 3) * (dt || 0.016); ds.forEach((d, i) => { const a = ph + (i / 8) * Math.PI * 2; d.position.set(Math.cos(a) * 0.7, 0.3, Math.sin(a) * 0.7); }); }; break; }
+      case 'resist': { const pts = [[-0.9, 0.3, 0], [-0.6, 0.3, 0]]; for (let i = 0; i < 8; i++) pts.push([-0.6 + i * 0.15 + 0.075, 0.3 + (i % 2 ? -0.18 : 0.18), 0]); pts.push([0.6, 0.3, 0], [0.9, 0.3, 0]); const l = H.line(pts, 0x111827); g.add(l); const body = H.box(1.3, 0.5, 0.3, 0xfde68a, { transparent: true, opacity: 0.4 }); body.position.y = 0.3; g.add(body); up = (n) => { l.scale.y = 0.6 + n * 1.4; l.position.y = 0.3 - 0.3 * (0.6 + n * 1.4); }; break; }
+      case 'freq': { const rs = []; for (let i = 0; i < 3; i++) { const r = H.mesh(new T.TorusGeometry(0.3, 0.04, 6, 30), H.std(col, { transparent: true, opacity: 0.8 }), false); r.position.y = 0.9; g.add(r); rs.push(r); } g.add(at3(H.ball(0.15, col), 0, 0.9, 0)); up = (n, t) => { rs.forEach((r, i) => { const ph = (t * (0.4 + n * 2.5) + i / 3) % 1; r.scale.setScalar(0.5 + ph * 2.5); r.material.opacity = 0.8 * (1 - ph); }); }; break; }
+      case 'chem': { g.add(at3(H.cyl(0.5, 0.42, 1.2, 0xffffff, 20, { transparent: true, opacity: 0.25 }), 0, 0.6, 0)); const liq = H.cyl(0.47, 0.42, 0.8, 0x8b5cf6, 20, { transparent: true, opacity: 0.4 }); liq.position.y = 0.42; g.add(liq); up = (n, t) => { liq.material.opacity = 0.15 + n * 0.8; liq.material.color.setHSL(0.75 - n * 0.6, 0.7, 0.5); }; break; }
+      case 'data': { const bs = []; for (let i = 0; i < 12; i++) { const b = H.box(0.3, 0.3, 0.3, 0x0f172a, { emissive: 0x22d3ee, emissiveIntensity: 0.1 }); b.position.set(((i % 3) - 1) * 0.34, 0.17 + Math.floor(i / 3) * 0.34, 0); g.add(b); bs.push(b); } up = (n, t) => { const k = Math.max(1, Math.round(n * 12)); bs.forEach((b, i) => { b.visible = i < k; b.material.emissiveIntensity = 0.2 + 0.7 * Math.abs(Math.sin(t * 3 + i)); }); }; break; }
+      case 'length': { const rod = H.box(1, 0.12, 0.25, 0xfde68a); rod.position.y = 0.1; g.add(rod); const ticks = []; for (let i = 0; i <= 10; i++) { const tk = H.box(0.02, 0.14, 0.1, 0x111827); tk.position.set(-0.5 + i * 0.1, 0.2, 0.08); g.add(tk); ticks.push(tk); } up = (n) => { const k = 0.5 + n * 2; rod.scale.x = k; ticks.forEach((tk, i) => (tk.position.x = (-0.5 + i * 0.1) * k)); }; break; }
+      case 'count': { const cs = []; for (let i = 0; i < 25; i++) { const c = H.box(0.22, 0.22, 0.22, i % 2 ? col : 0x94a3b8); c.position.set(((i % 5) - 2) * 0.27, 0.12 + Math.floor(i / 5) * 0.27, 0); g.add(c); cs.push(c); } up = (n, t) => { const k = Math.max(1, Math.round(1 + n * 24)); cs.forEach((c, i) => { c.visible = i < k; c.rotation.y = Math.sin(t + i) * 0.2; }); }; break; }
+      default: { const gem = H.mesh(new T.OctahedronGeometry(0.5), H.std(col, { roughness: 0.3, metalness: 0.3 })); gem.position.y = 0.8; g.add(gem); up = (n, t) => { gem.scale.setScalar(0.5 + n); gem.rotation.y = t; }; }
+    }
+    return { g, up };
+  }
+
   function generic(m) {
     const key = m.sc3 || SUBJ[m.subject] || 'out', kind = kindOf(m);
     return {
       kind,
-      camera: [9, 10, 17], target: [-1.5, 2.6, 1], env: { shadow: 40, groundColor: GROUND[key] || 0x9cc48a },
+      camera: [6, 11, 21], target: [1.2, 2.4, 2.5], env: { shadow: 40, groundColor: GROUND[key] || 0x9cc48a },
       setup({ scene, H, C }, p, s) {
         world(key, H, scene, s, C);
-        const T = THREE, col = H.hex(C[m.subject === 'chemistry' ? 'chem' : m.subject === 'physics' ? 'phys' : 'comp'] || '#2563eb');
+        const T = THREE, col = idCol(m.id);
         // stage platform for this formula's apparatus
-        const stage = H.cyl(7.5, 7.8, 0.3, 0xf8fafc, 48); stage.position.set(-1.5, 0.15, 1); stage.receiveShadow = true; scene.add(stage);
+        const stage = H.cyl(7.5, 7.8, 0.3, idCol(m.id, 0.93), 48); stage.position.set(-1.5, 0.15, 1); stage.receiveShadow = true; scene.add(stage);
         apparatus(kind, m, H, scene, s, C);
         s.app.position.y = 0.3;
-        // one 3D bar for each input slider
-        s.inp = (m.params || []).filter((q) => typeof q.min === 'number' && q.max > q.min).slice(0, 4).map((q, k) => {
-          const bar = H.box(0.8, 1, 0.8, [0x60a5fa, 0x34d399, 0xf472b6, 0xfbbf24][k], { roughness: 0.4 }); bar.position.set(2.2 + k * 1.8, 0.8, 5.2); scene.add(bar);
-          const lb = H.label('', { h: 0.6, bg: 'rgba(255,255,255,0.9)', color: '#14213d' }); scene.add(lb); return { q, bar, lb, h: 1 };
+        // each input of the formula becomes its own 3D object, feeding into the result object
+        const rnd = U.seeded(m.id.length * 31 + m.title.length);
+        const qs = (m.params || []).filter((q) => typeof q.min === 'number' && q.max > q.min).slice(0, 5);
+        const cols = [0x60a5fa, 0x34d399, 0xf472b6, 0xfbbf24, 0xa78bfa];
+        const x0 = 1.2, gap = qs.length > 3 ? 1.9 : 2.3;
+        s.inp = qs.map((q, k) => {
+          const cat = catU(q.unit, q.label), G = glyph(cat, H, cols[k], rnd); G.g.position.set(x0 + k * gap, 0.3, 5.4); G.g.scale.setScalar(1.6); scene.add(G.g);
+          const pad = H.cyl(0.8, 0.85, 0.12, 0xffffff, 28); pad.position.set(x0 + k * gap, 0.24, 5.4); scene.add(pad);
+          const lb = H.label('', { h: 0.6, bg: 'rgba(255,255,255,0.92)', color: '#14213d' }); scene.add(lb);
+          const fl = []; for (let i = 0; i < 4; i++) { const d = H.ball(0.09, cols[k], { emissive: cols[k], emissiveIntensity: 0.6 }); d.castShadow = false; scene.add(d); fl.push(d); }
+          const vv = (m.vars || []).find((v) => v.v === q.id); return { q, G, lb, fl, x: x0 + k * gap, cat, sym: vv ? plain(vv.sym) : q.id };
         });
-        s.tower = H.cyl(0.9, 0.9, 1, col, 32, { roughness: 0.35, metalness: 0.2 }); s.tower.position.set(6, 0.8, 0.6); scene.add(s.tower);
+        const rq = { unit: (CHP.lastOut && CHP.lastOut.results && CHP.lastOut.results[0] && CHP.lastOut.results[0][2]) || '', label: (CHP.lastOut && CHP.lastOut.results && CHP.lastOut.results[0] && CHP.lastOut.results[0][0]) || '' };
+        s.rcat = catU(rq.unit, rq.label); s.res = glyph(s.rcat, H, col, rnd); s.res.g.scale.setScalar(2.6); s.res.g.position.set(6.4, 0.3, 0.6); scene.add(s.res.g);
+        const rpad = H.cyl(1.5, 1.6, 0.2, 0x334155, 32); rpad.position.set(6.4, 0.2, 0.6); scene.add(rpad);
+        s.formula = H.label(plain(m.formula || m.title), { h: 0.9, bg: 'rgba(20,33,61,0.9)' }); s.formula.position.set(3.4, 7.6, 3); scene.add(s.formula);
+        s.tower = { scale: { y: 1 }, position: { y: 0 } };
         s.ring = H.mesh(new T.TorusGeometry(1.3, 0.07, 8, 48), H.std(0xfbbf24, { emissive: 0xfbbf24, emissiveIntensity: 0.6 }), false); s.ring.rotation.x = Math.PI / 2; scene.add(s.ring);
         s.lab = H.label('', { h: 1 }); scene.add(s.lab); s.h = 1; s.R = 0.5;
         s.title = H.label(m.title, { h: 0.9, bg: 'rgba(255,255,255,0.9)', color: '#14213d' }); s.title.position.set(-4.5, 0.6, 6.4); scene.add(s.title);
@@ -344,12 +416,17 @@
         const goalR = v == null ? 0.5 : U.clamp(Math.log10(1 + Math.abs(v)) / 6, 0.05, 1);
         s.R += (goalR - s.R) * Math.min(1, (dt || 0.016) * 4);
         const nrm = s.inp.map(({ q }) => U.clamp((p[q.id] - q.min) / (q.max - q.min), 0, 1));
-        s.inp.forEach((o, k) => { const g = 0.3 + nrm[k] * 3.2; o.h += (g - o.h) * Math.min(1, (dt || 0.016) * 5); o.bar.scale.y = o.h; o.bar.position.y = 0.3 + o.h / 2; o.lb.position.set(o.bar.position.x, 0.9 + o.h + (k % 2) * 0.9, 5.2); o.lb.set(plain(o.q.label.split('(')[0].trim().slice(0, 18) + ': ' + f(p[o.q.id]) + (o.q.unit ? ' ' + o.q.unit : ''))); });
+        s.inp.forEach((o, k) => {
+          o.G.up(nrm[k], t, dt);
+          o.lb.position.set(o.x, 4 + (k % 2) * 0.8, 5.4);
+          o.lb.set(plain(o.sym + ' · ' + o.q.label.split('(')[0].trim().slice(0, 16) + ': ' + f(p[o.q.id]) + (o.q.unit ? ' ' + o.q.unit : '')));
+          o.fl.forEach((d, i) => { const ph = (t * (0.25 + nrm[k] * 0.6) + i / 4) % 1, sx = o.x, sz = 5.4, ex = 6.4, ez = 0.6; d.position.set(sx + (ex - sx) * ph, 1.4 + Math.sin(ph * Math.PI) * 2, sz + (ez - sz) * ph); });
+        });
         if (s.A && s.A.up) s.A.up(nrm, s.R, t, dt);
-        const hgt = 0.6 + s.R * 7; s.h += (hgt - s.h) * Math.min(1, (dt || 0.016) * 4);
-        s.tower.scale.y = s.h; s.tower.position.y = 0.3 + s.h / 2;
-        s.ring.position.set(6, 0.3 + s.h + Math.sin(t * 2) * 0.15, 0.6); s.ring.rotation.z = t;
-        s.lab.position.set(6, 1.6 + s.h, 0.6);
+        s.res.up(s.R, t, dt);
+        s.h = 3.4;
+        s.ring.position.set(6.4, 0.45 + Math.sin(t * 2) * 0.1, 0.6); s.ring.scale.setScalar(1.25); s.ring.rotation.z = t;
+        s.lab.position.set(6.4, 6, 0.6);
         if (r) s.lab.set(plain(r[0] + ': ' + (typeof r[1] === 'number' ? f(r[1]) : r[1]) + (r[2] ? ' ' + r[2] : '')));
         return [-0.5, 2.5, 1];
       },
