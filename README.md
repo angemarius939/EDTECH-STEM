@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-570 interactive formulas, organised by class from Primary 6 to Senior 6 (69–104 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+605 interactive formulas, organised by class from Primary 6 to Senior 6 (70–104 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -95,7 +95,7 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lite.js`, `more5.js`–`more8.js` | Compact builder and the 142-formula library |
 | `more9.js`–`more12.js` | 250 further formulas (P6–S6) |
-| `more13.js`, `more14.js` | Library III (growing): 70 new P6 and S1 formulas |
+| `more13.js`–`more15.js` | Library III (growing): 105 new P6, S1 and S2 formulas |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `defs.js` | A one-sentence definition for every symbol in every formula |
 | `projects.js` | Real-life projects for both labs (12): plan with sliders, make it live, see what you made with results, score and tips, save to “My projects” and download a PNG project report |
