@@ -55,6 +55,7 @@
   let lang = 'en'; try { lang = localStorage.getItem(KEY) || 'en'; } catch (e) { /* ignore */ }
   CHP.lang = () => lang;
   CHP.t = (k) => (lang !== 'en' && D[lang] && D[lang][k]) || k;
+  CHP.addTr = (lg, o) => { D[lg] = Object.assign(D[lg] || {}, o); };
 
   /* teacher-reviewed module translations */
   let TR = [];

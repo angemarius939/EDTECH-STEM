@@ -59,7 +59,7 @@
     const p = DB.profile, yrs = CHP.allowedYears();
     page(app, T('My learning'), `
       <div class="wrap mhead"><div><div class="tag">🎒 ${T('Student')} · ${yname(p.year)}</div><h1>${T('Hello')}, ${esc(p.full_name.split(' ')[0])}</h1><p class="inwords">${T('You can open formulas for')} <b>${yrs.map(yname).join(', ')}</b>.</p></div>
-        <div class="mnav"><a class="btn primary" href="#home">${T('Open my formulas')}</a><a class="btn" href="#tutor">${T('Ask the tutor')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
+        <div class="mnav"><a class="btn primary" href="#homework">📝 ${T('My homework')}</a><a class="btn" href="#home">${T('Open my formulas')}</a><a class="btn" href="#tutor">${T('Ask the tutor')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Join a class')}</div><form id="fj" class="aform inline"><input name="c" placeholder="${T('Class code, e.g. K7P2QX')}" required maxlength="8" style="text-transform:uppercase"><button class="btn primary">${T('Join')}</button></form><p class="aflash" id="fj-m"></p><div id="mycls" class="muted-p">…</div>
           <div class="sub-h" style="margin-top:14px">${T('Change my class')}</div><form id="fy" class="aform inline"><select name="y">${YEARS.map((y) => `<option value="${y}" ${y === p.year ? 'selected' : ''}>${yname(y)}</option>`).join('')}</select><button class="btn">${T('Save')}</button></form></section>
@@ -86,7 +86,7 @@
     const p = DB.profile;
     page(app, T('Teacher dashboard'), `
       <div class="wrap mhead"><div><div class="tag">👩🏽‍🏫 ${T('Teacher')}${p.school ? ' · ' + esc(p.school) : ''}</div><h1>${T('Teacher dashboard')}</h1><p class="inwords">${T('Create classes and share the code with students, follow their progress, build lessons from any formula, write new formulas and review modules.')}</p></div>
-        <div class="mnav"><a class="btn" href="#lessonbuilder">${T('Lesson builder')}</a><a class="btn" href="#newformula">${T('Create a formula')}</a><a class="btn" href="#review">${T('Review modules')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
+        <div class="mnav"><a class="btn primary" href="#assign">📝 ${T('Homework and projects')}</a><a class="btn" href="#lessonbuilder">${T('Lesson builder')}</a><a class="btn" href="#newformula">${T('Create a formula')}</a><a class="btn" href="#review">${T('Review modules')}</a><a class="btn" href="#trreview">🌍 ${T('Translation review')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
       ${DB.isApprovedTeacher() ? '<div class="wrap" id="treq"></div>' : `<div class="wrap notice">⏳ ${T('Your teacher account is waiting for approval by an approved teacher. Until then you can explore everything, but you cannot create classes, lessons, formulas or reviews.')}</div>`}
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Create a class')}</div><form id="fc" class="aform inline"><input name="n" placeholder="${T('Class name, e.g. S2 B Physics')}" required maxlength="50"><select name="y">${YEARS.map((y) => `<option value="${y}">${y}</option>`).join('')}</select><button class="btn primary">${T('Create')}</button></form><p class="aflash" id="fc-m"></p><div id="tcls">…</div></section>

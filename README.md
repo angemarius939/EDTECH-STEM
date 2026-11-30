@@ -101,6 +101,9 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `tr-p6.js`, `tr-p6b.js`, `tr-s1.js`–`tr-s6.js` | Draft French and Kinyarwanda titles and summaries for all 1 000 formulas, marked “draft translation” until teachers approve them in Review |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `teach.js` | “Step by step” teaching guide on every formula (the first tab): 1 the situation, 2 the numbers (what we know plus a pattern table), 3 why it matters here, 4 understand every character — every letter, number, word and symbol with how to say it, what it means and its value in the example, 5 your task solved step by step with the numbers substituted, 6 what to understand and common mistakes, 7 practice with hidden answers, and the three questions to ask before using any formula. Hand-written guides (in `teach.js` and `teach2.js`) for sequences, binary search, speed, density, Pythagoras, simple and compound interest, Ohm’s law, the mole and percentage change |
+| `homework.js` | Homework and real-life project assignments: teachers set practice-question homework on chosen formulas or a real-life project for a class with a due date and instructions, then see every submission (answers, scores, students’ explanations and project results). Students see “My homework”, answer the questions, explain the symbols in their own words, or do the project and press “Submit to my teacher”. Also the **translation review queue** (`#trreview`) where teachers check the draft French and Kinyarwanda titles and summaries ten at a time and approve them |
+| `i18n2.js` | French and Kinyarwanda interface text for the Step by step guide, the projects, homework and translation review |
+| `supabase-assignments.sql` | Database tables and security rules for assignments and submissions (already run in Supabase) |
 | `defs.js` | A one-sentence definition for every symbol in every formula |
 | `projects.js`, `projects2.js` | 100 real-life projects for both labs (49 chemistry, 51 physics), filterable by class with search. Each has a target to hit, the skills it builds, a prediction step, a live animation, results and a score, Bronze/Silver/Gold badges, three “think like a scientist” reflection questions, links to the formulas behind it, home steps and safety, a progress tracker with skill points, “My projects” and a downloadable PNG report including the reflections. Starting plans are deliberately imperfect so learners must improve them |
 | `physlab.js` | Physics lab: pendulum, Ohm’s law, springs, refraction, heating water, waves and free fall, each with a results table, graph, conclusion and home version |
@@ -132,7 +135,8 @@ CHP.register({
 
 ## Roadmap
 
-- Teacher review of the draft French and Kinyarwanda translations (all 1 000 formulas have drafts)
+- Teacher review of the draft French and Kinyarwanda translations (all 1 000 formulas have drafts) in the Translation review screen
+- Full translation of the Step by step guide content and project texts (the interface around them is translated)
 - Biology modules and more primary-level activities (P4–P5)
 
 ## Notes on content

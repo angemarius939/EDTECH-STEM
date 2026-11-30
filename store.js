@@ -13,7 +13,7 @@
   /* ---------------- local (device-only) backend ---------------- */
   const LK = 'chp:db';
   const L = {
-    load() { try { return Object.assign({ users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], session: null }, JSON.parse(localStorage.getItem(LK) || '{}')); } catch (e) { return { users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], session: null }; } },
+    load() { try { return Object.assign({ users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], assignments: [], submissions: [], session: null }, JSON.parse(localStorage.getItem(LK) || '{}')); } catch (e) { return { users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], session: null }; } },
     save(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) { /* storage full or blocked */ } },
   };
   const hash = (s) => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -44,6 +44,12 @@
     async translations() { return L.load().translations; },
     async pendingTeachers() { const d = L.load(); return d.users.filter((u) => u.role === 'teacher' && !u.teacher_approved); },
     async approveTeacher(id) { const d = L.load(); const u = d.users.find((x) => x.id === id); if (u) u.teacher_approved = true; L.save(d); },
+    async saveAssignment(a) { const d = L.load(); if (a.id) Object.assign(d.assignments.find((x) => x.id === a.id), a); else d.assignments.push(Object.assign({ id: uid(), teacher_id: DB.profile.id, created_at: new Date().toISOString() }, a)); L.save(d); },
+    async deleteAssignment(id) { const d = L.load(); d.assignments = d.assignments.filter((x) => x.id !== id); d.submissions = d.submissions.filter((x) => x.assignment_id !== id); L.save(d); },
+    async assignments() { const d = L.load(), me = DB.profile; if (!me) return []; if (me.role === 'teacher') return d.assignments.filter((a) => a.teacher_id === me.id).reverse(); const cids = d.members.filter((m) => m.student_id === me.id).map((m) => m.class_id); return d.assignments.filter((a) => cids.includes(a.class_id)).reverse(); },
+    async submitWork(aid, item, score, answer, reflection) { const d = L.load(); d.submissions = d.submissions.filter((x) => !(x.assignment_id === aid && x.student_id === DB.profile.id && x.item_id === item)); d.submissions.push({ id: uid(), assignment_id: aid, student_id: DB.profile.id, student_name: DB.profile.full_name, item_id: item, score, answer, reflection, created_at: new Date().toISOString() }); L.save(d); },
+    async mySubmissions() { const d = L.load(); return d.submissions.filter((x) => x.student_id === DB.profile.id); },
+    async assignmentSubmissions(aid) { const d = L.load(); return d.submissions.filter((x) => x.assignment_id === aid); },
   };
 
   /* ---------------- Supabase backend ---------------- */
@@ -85,11 +91,17 @@
     async translations() { return need(await sb.from('translations').select('*')); },
     async pendingTeachers() { return need(await sb.rpc('pending_teachers')); },
     async approveTeacher(id) { need(await sb.rpc('approve_teacher', { t: id })); },
+    async saveAssignment(a) { const row = { class_id: a.class_id, kind: a.kind, title: a.title, instructions: a.instructions || '', module_ids: a.module_ids || [], project_ids: a.project_ids || [], questions: a.questions || 3, due_date: a.due_date || null }; if (a.id) need(await sb.from('assignments').update(row).eq('id', a.id)); else need(await sb.from('assignments').insert(Object.assign({ teacher_id: DB.profile.id }, row))); },
+    async deleteAssignment(id) { need(await sb.from('assignments').delete().eq('id', id)); },
+    async assignments() { if (!DB.profile) return []; let q = sb.from('assignments').select('*').order('created_at', { ascending: false }); if (DB.profile.role === 'teacher') q = q.eq('teacher_id', DB.profile.id); return need(await q); },
+    async submitWork(aid, item, score, answer, reflection) { need(await sb.from('submissions').upsert({ assignment_id: aid, student_id: DB.profile.id, student_name: DB.profile.full_name, item_id: item, score, answer, reflection, created_at: new Date().toISOString() }, { onConflict: 'assignment_id,student_id,item_id' })); },
+    async mySubmissions() { return need(await sb.from('submissions').select('*').eq('student_id', DB.profile.id)); },
+    async assignmentSubmissions(aid) { return need(await sb.from('submissions').select('*').eq('assignment_id', aid)); },
   };
 
   /* ---------------- start ---------------- */
   const api = (DB.api = local);
-  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher']
+  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher', 'saveAssignment', 'deleteAssignment', 'assignments', 'submitWork', 'mySubmissions', 'assignmentSubmissions']
     .forEach((k) => (DB[k] = (...a) => DB.api[k](...a)));
   DB.ready = (async () => {
     if (CFG.supabaseUrl && CFG.supabaseKey && window.supabase && window.supabase.createClient) {

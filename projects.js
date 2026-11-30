@@ -267,6 +267,7 @@
   let run = null;
   function render(app, lab, wantId) {
     if (run) cancelAnimationFrame(run.raf);
+    if (!wantId) { try { wantId = sessionStorage.getItem('chp:proj') || undefined; sessionStorage.removeItem('chp:proj'); if (wantId) { filt.lv = 'all'; filt.q = ''; } } catch (e) { /* ignore */ } }
     const all = P.filter((x) => x.lab === lab);
     let list = all.filter((x) => fits(x.level, filt.lv) && (!filt.q || (x.title + ' ' + x.goal).toLowerCase().includes(filt.q.toLowerCase())));
     if (!list.length) list = all;
@@ -321,7 +322,7 @@
     document.getElementById('pmake').addEventListener('click', () => { run.R = Pr.compute(p); run.phase = 'make'; run.t0 = performance.now(); stage.textContent = 'Making…'; document.getElementById('pmake').hidden = true; ctlEls.forEach((e) => (e.disabled = true)); });
     document.getElementById('pagain').addEventListener('click', () => { ctlEls.forEach((e) => (e.disabled = false)); toPlan(); });
     function showResult() {
-      const R = run.R; run.phase = 'done';
+      const R = run.R; run.phase = 'done'; const hwq = CHP.hwProject ? CHP.hwProject() : null, hwc = hwq && hwq.pid === Pr.id;
       const B = ld(BKEY, '{}'), prevBest = B[Pr.id], bd = badge(R.score); if (prevBest == null || R.score > prevBest) { B[Pr.id] = R.score; sv(BKEY, B); }
       const pv = document.getElementById('ppred').value, predOk = pv !== '' && +pv === band(R.score);
       const Sk = ld(SKEY, '{}'); (Pr.skills || ['real']).forEach((k) => (Sk[k] = (Sk[k] || 0) + R.score / 20)); if (predOk) Sk.predict = (Sk.predict || 0) + 3; sv(SKEY, Sk);
@@ -340,7 +341,8 @@
         <label class="pc"><span>2. ${Pr.q || 'Explain the science behind your result.'}</span><textarea id="pr2" rows="2" maxlength="300"></textarea></label>
         <label class="pc"><span>3. How would you make it better in real life?</span><textarea id="pr3" rows="2" maxlength="300"></textarea></label>
         <label class="pc"><span>Your name (for the report)</span><input type="text" id="pname" maxlength="40" placeholder="e.g. Aline"></label>
-        <div class="physbtns"><button class="btn" id="psave">Save to my projects</button><button class="btn primary" id="pdl">Download project report</button></div>`;
+        <div class="physbtns">${hwc ? '<button class="btn primary" id="phw">📤 Submit to my teacher</button>' : ''}<button class="btn" id="psave">Save to my projects</button><button class="btn ${hwc ? '' : 'primary'}" id="pdl">Download project report</button></div><p class="aflash" id="phw-m"></p>`;
+      if (hwc) document.getElementById('phw').addEventListener('click', async () => { const m = document.getElementById('phw-m'); const r = refl(); if (r.filter((x) => x.length > 5).length < 2) { m.className = 'aflash bad'; m.textContent = 'Answer at least two of the “think like a scientist” questions first.'; return; } try { await CHP.hwSubmitProject(Pr.id, Math.round(R.score), R.made + ' · ' + R.stats.map(([l, v, u]) => l + ': ' + (typeof v === 'number' ? f(v, 3) : v) + ' ' + u).join('; '), r); m.className = 'aflash ok'; m.textContent = 'Sent to your teacher ✓ (score ' + Math.round(R.score) + '/100). You can improve it and send again.'; } catch (er) { m.className = 'aflash bad'; m.textContent = er.message; } });
       document.getElementById('psave').addEventListener('click', () => { const a = loadSaved(); a.push({ id: Pr.id, title: Pr.title, lab, when: new Date().toISOString().slice(0, 10), made: R.made, score: Math.round(R.score), name: document.getElementById('pname').value.trim(), refl: refl() }); flashBtn('psave', saveAll(a) ? 'Saved ✓' : 'Could not save on this device'); gallery(); });
       document.getElementById('pdl').addEventListener('click', () => report(document.getElementById('pname').value.trim()));
     }
