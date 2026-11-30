@@ -612,3 +612,4 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .physinfo ol { margin: 0; padding-left: 18px; line-height: 1.6; font-size: 14px; } .physinfo p { margin: 0; line-height: 1.6; font-size: 14px; }
 .physinfo .nolab { border-left: 4px solid #10b981; } .physinfo .warn { border-left: 4px solid #f59e0b; }
 @media (max-width: 860px) { .physgrid { grid-template-columns: 1fr; } .physgrid .bench { height: 280px; } }
+.legend .vdef { display: block; font-size: 12px; line-height: 1.4; color: var(--muted); margin-top: 2px; font-weight: 400; }

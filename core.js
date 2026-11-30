@@ -277,7 +277,7 @@
             <div class="fbox">
               <div class="fx" id="fx">${m.formula}</div>
               <p>${m.summary}</p>
-              <ul class="legend" id="legend">${m.vars.map((v) => `<li data-v="${v.v || v.sym}"><span class="s">${v.sym}</span><span>${v.name}</span><span class="u">${v.unit || ''}</span></li>`).join('')}</ul>
+              <ul class="legend" id="legend">${m.vars.map((v) => `<li data-v="${v.v || v.sym}"><span class="s">${v.sym}</span><span>${v.name}${CHP.defineVar ? `<small class="vdef">${CHP.defineVar(v.name, v.unit, m)}</small>` : ''}</span><span class="u">${v.unit || ''}</span></li>`).join('')}</ul>
             </div>
           </div>
           <div class="panel">
