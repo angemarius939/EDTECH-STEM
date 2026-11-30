@@ -98,6 +98,7 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `more13.js`, `more14.js` | Library III (growing): 70 new P6 and S1 formulas |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `defs.js` | A one-sentence definition for every symbol in every formula |
+| `projects.js` | Real-life projects for both labs (12): plan with sliders, make it live, see what you made with results, score and tips, save to “My projects” and download a PNG project report |
 | `physlab.js` | Physics lab: pendulum, Ohm’s law, springs, refraction, heating water, waves and free fall, each with a results table, graph, conclusion and home version |
 | `practical.js` | Advanced real-life questions and the no-lab practical |
 | `lab.js` | The drag-and-drop chemistry lab |
