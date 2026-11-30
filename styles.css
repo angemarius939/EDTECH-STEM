@@ -723,3 +723,22 @@ header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, v
 @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fchip { font-size: 13px; } .c2, .c4 { display: none; } .hero-copy h1 { font-size: 38px; } }
 .gate .panel { padding: 28px; text-align: center; border-radius: 22px; } .gate h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 8px; } .gate .cta { justify-content: center; }
 .loading { padding: 60px 0; text-align: center; color: var(--muted); }
+
+/* ---- real-life projects: capacity building ---- */
+.projprog { display: grid; gap: 8px; margin-bottom: 10px; }
+.progbar { height: 8px; border-radius: 99px; background: var(--soft, #eef2f7); overflow: hidden; }
+.progbar span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #2563eb); }
+.skillbars { display: flex; flex-wrap: wrap; gap: 6px; }
+.skb { font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.projfilter { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 8px; }
+.projfilter label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.projfilter .grow { flex: 1 1 200px; }
+.projfilter select, .projfilter input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.projchips { max-height: 300px; overflow-y: auto; }
+.aim.tgt { background: rgba(34,197,94,.1); border-left: 3px solid #16a34a; padding: 6px 10px; border-radius: 8px; }
+.skchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0; }
+.skchips span { padding: 2px 8px; border-radius: 99px; background: rgba(124,58,237,.1); color: var(--ink); }
+.pc.predict select, .made textarea { font: inherit; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.badgeline { display: flex; gap: 10px; align-items: center; margin: 8px 0; padding: 8px; border-radius: 12px; background: rgba(250,204,21,.12); }
+.bigbadge { font-size: 34px; line-height: 1; }
+.flinks { display: flex; flex-wrap: wrap; gap: 6px; }

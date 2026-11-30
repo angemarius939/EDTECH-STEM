@@ -219,7 +219,7 @@
       <a class="tile t-chem" href="#lab"><span class="ti">⚗️</span><b>Chemistry lab</b><small>Mix chemicals in a beaker, test gases and read the pH.</small></a>
       <a class="tile t-chem" href="#elements"><span class="ti">🧬</span><b>Periodic table</b><small>118 elements, their uses and what forms when you mix them.</small></a>
       <a class="tile t-phys" href="#physlab"><span class="ti">🔬</span><b>Physics lab</b><small>7 experiments with live readings, tables and graphs.</small></a>
-      <a class="tile t-proj" href="#chemprojects"><span class="ti">🛠️</span><b>Real-life projects</b><small>Build a water filter, solar heater, rocket… and download your report.</small></a>
+      <a class="tile t-proj" href="#chemprojects"><span class="ti">🛠️</span><b>Real-life projects</b><small>100 projects: build, predict, earn badges and download your report.</small></a>
       <a class="tile t-comp" href="#games"><span class="ti">🎮</span><b>Learning games</b><small>Formula race, memory match, launcher and more.</small></a>
       <a class="tile t-tut" href="#tutor"><span class="ti">💬</span><b>Tutor</b><small>Ask about any formula. Safe, offline, from CHP lessons only.</small></a>
       <a class="tile t-teach" href="${CHP.db && CHP.db.isTeacher && CHP.db.isTeacher() ? '#teacher' : '#account'}"><span class="ti">👩🏽‍🏫</span><b>For teachers</b><small>Class codes, progress, lesson builder, your own formulas, reviews.</small></a>

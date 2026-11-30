@@ -252,10 +252,27 @@
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const saveAll = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-40))); return true; } catch (e) { return false; } };
 
+  const SK = { measure: ['📏', 'Measuring'], predict: ['🔮', 'Predicting'], design: ['🛠️', 'Designing'], analyse: ['📊', 'Analysing data'], safety: ['🦺', 'Working safely'], problem: ['🧩', 'Problem solving'], real: ['🌍', 'Real-world thinking'], communicate: ['🗣️', 'Communicating'] };
+  const BKEY = 'chp-proj-best', SKEY = 'chp-proj-skills';
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const badge = (s) => (s >= 90 ? ['🥇', 'Gold'] : s >= 70 ? ['🥈', 'Silver'] : s >= 50 ? ['🥉', 'Bronze'] : ['🔁', 'Keep trying']);
+  const band = (s) => (s >= 80 ? 2 : s >= 50 ? 1 : 0);
+  const LEVELS = [['all', 'All classes'], ['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
+  const ORDER = ['P6', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+  const fits = (lv, want) => { if (want === 'all') return true; const m = lv.split(/[–-]/); const a = ORDER.indexOf(m[0].trim()), b = ORDER.indexOf((m[1] || m[0]).trim()), w = ORDER.indexOf(want); return w >= a && w <= b; };
+  let filt = { lv: 'all', q: '' };
+  try { const y = CHP.db && CHP.db.profile && CHP.db.profile.year; if (y && ORDER.includes(y)) filt.lv = y; } catch (e) { /* none */ }
+
   let run = null;
   function render(app, lab, wantId) {
     if (run) cancelAnimationFrame(run.raf);
-    const list = P.filter((x) => x.lab === lab), Pr = list.find((x) => x.id === wantId) || list[0];
+    const all = P.filter((x) => x.lab === lab);
+    let list = all.filter((x) => fits(x.level, filt.lv) && (!filt.q || (x.title + ' ' + x.goal).toLowerCase().includes(filt.q.toLowerCase())));
+    if (!list.length) list = all;
+    const Pr = all.find((x) => x.id === wantId) || list[0];
+    const best = ld(BKEY, '{}'), skills = ld(SKEY, '{}');
+    const done = all.filter((x) => best[x.id] != null).length, golds = all.filter((x) => best[x.id] >= 90).length;
     const p = {}; Pr.controls.forEach((q) => (p[q[0]] = q[5]));
     run = { Pr, p, k: 0, phase: 'plan', t0: 0, R: Pr.compute(p) };
     const labName = lab === 'chem' ? 'Chemistry lab' : 'Physics lab', labHash = lab === 'chem' ? '#lab' : '#physlab';
@@ -263,14 +280,22 @@
       <div class="proj" id="projpage">
         <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><a href="${labHash}">${labName}</a><span>/</span><span>Real-life projects</span></div>
         <div class="wrap mhead"><div><div class="tag">${labName} · real-life projects</div><h1>Make something real</h1>
-          <p class="inwords">Pick a project, plan it with the sliders, press <b>Make it</b> and watch it being made. The lab then shows exactly what you made, how well it works and how to do it at home.</p></div>
+          <p class="inwords">Pick a project, plan it with the sliders, <b>predict</b>, press <b>Make it</b> and watch it being made. See what you made, earn a badge, explain the science, then do it for real at home or school.</p></div>
           <div class="mnav"><a class="btn" href="${labHash}">Back to ${labName.toLowerCase()}</a><a class="btn" href="${lab === 'chem' ? '#physprojects' : '#chemprojects'}">${lab === 'chem' ? 'Physics' : 'Chemistry'} projects</a></div></div>
-        <div class="wrap expnav" role="tablist">${list.map((x) => `<button class="expchip" role="tab" data-proj="${x.id}" aria-selected="${x.id === Pr.id}"><span class="expi">${x.icon}</span><b>${x.title}</b><small>${x.level}</small></button>`).join('')}</div>
+        <div class="wrap projprog panel"><div><b>${all.length} projects</b> in this lab · you have completed <b>${done}</b> · gold badges <b>${golds}</b></div>
+          <div class="progbar"><span style="width:${Math.round((done / all.length) * 100)}%"></span></div>
+          <div class="skillbars">${Object.keys(SK).map((k) => `<span class="skb" title="${SK[k][1]}">${SK[k][0]} ${SK[k][1]} <b>${Math.round(skills[k] || 0)}</b></span>`).join('')}</div></div>
+        <div class="wrap projfilter"><label>Class <select id="pflv">${LEVELS.map(([v, l]) => `<option value="${v}" ${v === filt.lv ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="grow">Search <input type="search" id="pfq" value="${filt.q.replace(/"/g, '')}" placeholder="e.g. solar, water, soap"></label><span class="muted-p">${list.length} shown</span></div>
+        <div class="wrap expnav projchips" role="tablist">${list.map((x) => `<button class="expchip" role="tab" data-proj="${x.id}" aria-selected="${x.id === Pr.id}"><span class="expi">${x.icon}</span><b>${x.title}</b><small>${x.level}${best[x.id] != null ? ' · ' + badge(best[x.id])[0] : ''}</small></button>`).join('')}</div>
         <div class="wrap physgrid">
           <section class="panel">
             <p class="aim"><b>Your goal:</b> ${Pr.goal}</p>
+            ${Pr.target ? `<p class="aim tgt">🎯 <b>Target:</b> ${Pr.target}</p>` : ''}
+            ${Pr.skills ? `<div class="skchips">Skills you build: ${Pr.skills.map((k) => `<span>${SK[k] ? SK[k][0] + ' ' + SK[k][1] : k}</span>`).join('')}</div>` : ''}
             <div class="bench"><canvas id="projcv" role="img" aria-label="${Pr.title}"></canvas><div class="projstage" id="projstage">Planning</div></div>
             <div class="physctl">${Pr.controls.map((q) => q[7] ? `<label class="pc"><span>${q[1]}</span><select data-pc="${q[0]}">${q[7].map((o, i) => `<option value="${i}" ${i === q[5] ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` : `<label class="pc"><span>${q[1]} <output id="po_${q[0]}">${f(q[5])} ${q[6]}</output></span><input type="range" data-pc="${q[0]}" min="${q[2]}" max="${q[3]}" step="${q[4]}" value="${q[5]}"></label>`).join('')}</div>
+            <label class="pc predict"><span>🔮 Predict first: how well will your plan work?</span><select id="ppred"><option value="">— choose —</option><option value="0">Needs work (under 50)</option><option value="1">Good (50–79)</option><option value="2">Excellent (80+)</option></select></label>
             <div class="physbtns"><button class="btn primary" id="pmake">▶ Make it</button><button class="btn" id="pagain" hidden>Change the plan and try again</button></div>
           </section>
           <aside class="physside">
@@ -281,11 +306,14 @@
         <div class="wrap physinfo">
           <div class="panel nolab"><div class="sub-h">Do it for real at home or school</div><ol>${Pr.home.map((m) => `<li>${m}</li>`).join('')}</ol></div>
           <div class="panel warn"><div class="sub-h">Safety</div><p>${Pr.safety}</p></div>
+          ${Pr.f && Pr.f.length ? `<div class="panel"><div class="sub-h">The science behind it</div><p class="muted-p">Open the formulas this project uses:</p><div class="flinks">${Pr.f.map((id) => { const m = CHP.modules.find((z) => z.id === id); return m ? `<a class="btn" href="#m-${id}">${m.title}</a>` : ''; }).join('')}</div></div>` : ''}
           <div class="panel"><div class="sub-h">My projects</div><div id="pgallery"></div></div>
         </div>
       </div>`;
     app.querySelector('[data-home]').addEventListener('click', () => (location.hash = '#home'));
     app.querySelectorAll('[data-proj]').forEach((b) => b.addEventListener('click', () => render(app, lab, b.dataset.proj)));
+    document.getElementById('pflv').addEventListener('change', (e) => { filt.lv = e.target.value; render(app, lab); });
+    let qt; document.getElementById('pfq').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { filt.q = e.target.value; render(app, lab, Pr.id); const el = document.getElementById('pfq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 400); });
     const ctlEls = app.querySelectorAll('[data-pc]');
     ctlEls.forEach((el) => el.addEventListener('input', () => { const id = el.dataset.pc, q = Pr.controls.find((c) => c[0] === id); p[id] = +el.value; const o = document.getElementById('po_' + id); if (o) o.textContent = f(p[id]) + ' ' + q[6]; run.R = Pr.compute(p); if (run.phase !== 'plan') toPlan(); }));
     const stage = document.getElementById('projstage'), made = document.getElementById('pmade');
@@ -293,23 +321,35 @@
     document.getElementById('pmake').addEventListener('click', () => { run.R = Pr.compute(p); run.phase = 'make'; run.t0 = performance.now(); stage.textContent = 'Making…'; document.getElementById('pmake').hidden = true; ctlEls.forEach((e) => (e.disabled = true)); });
     document.getElementById('pagain').addEventListener('click', () => { ctlEls.forEach((e) => (e.disabled = false)); toPlan(); });
     function showResult() {
-      const R = run.R; run.phase = 'done'; stage.textContent = 'Finished ✓'; ctlEls.forEach((e) => (e.disabled = false)); document.getElementById('pagain').hidden = false;
+      const R = run.R; run.phase = 'done';
+      const B = ld(BKEY, '{}'), prevBest = B[Pr.id], bd = badge(R.score); if (prevBest == null || R.score > prevBest) { B[Pr.id] = R.score; sv(BKEY, B); }
+      const pv = document.getElementById('ppred').value, predOk = pv !== '' && +pv === band(R.score);
+      const Sk = ld(SKEY, '{}'); (Pr.skills || ['real']).forEach((k) => (Sk[k] = (Sk[k] || 0) + R.score / 20)); if (predOk) Sk.predict = (Sk.predict || 0) + 3; sv(SKEY, Sk);
+      const predTxt = pv === '' ? '<p class="muted-p">Tip: predict before you make it — scientists always do.</p>' : `<p class="verdict ${predOk ? 'ok' : 'try'}">🔮 ${predOk ? 'Your prediction was right! +3 predicting points.' : 'Your prediction did not match. Look at the results: what did you not expect?'}</p>`;
+      if (CHP.db && CHP.db.recordProgress) { try { CHP.db.recordProgress('proj-' + Pr.id, R.score >= 50); } catch (e) { /* offline */ } } stage.textContent = 'Finished ✓'; ctlEls.forEach((e) => (e.disabled = false)); document.getElementById('pagain').hidden = false;
       made.innerHTML = `<div class="sub-h">What you made</div>
         <p class="madeline">${R.made}</p>
         <div class="meters">${R.stats.map(([l, v, u]) => `<div class="meter"><small>${l}</small><b>${typeof v === 'number' ? f(v, 3) : v} ${u}</b></div>`).join('')}</div>
         <div class="score"><span class="stars" aria-label="${Math.round(R.score)} out of 100">${stars(R.score)}</span><b>${Math.round(R.score)}/100</b></div>
         <p class="verdict ${R.score >= 70 ? 'ok' : 'try'}">${R.verdict}</p>
+        <div class="badgeline"><span class="bigbadge">${bd[0]}</span><div><b>${bd[1]} badge</b>${prevBest != null ? `<small> · your best before: ${Math.round(prevBest)}/100</small>` : ''}<br><small>${R.score >= 90 ? 'Top level! Try a harder project next.' : 'Next level at ' + (R.score >= 70 ? 90 : R.score >= 50 ? 70 : 50) + '/100 — change one thing and try again.'}</small></div></div>
+        ${predTxt}
         <ul class="projul">${R.tips.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <div class="sub-h" style="margin-top:10px">Think like a scientist</div>
+        <label class="pc"><span>1. What did you change, and what happened?</span><textarea id="pr1" rows="2" maxlength="300"></textarea></label>
+        <label class="pc"><span>2. ${Pr.q || 'Explain the science behind your result.'}</span><textarea id="pr2" rows="2" maxlength="300"></textarea></label>
+        <label class="pc"><span>3. How would you make it better in real life?</span><textarea id="pr3" rows="2" maxlength="300"></textarea></label>
         <label class="pc"><span>Your name (for the report)</span><input type="text" id="pname" maxlength="40" placeholder="e.g. Aline"></label>
         <div class="physbtns"><button class="btn" id="psave">Save to my projects</button><button class="btn primary" id="pdl">Download project report</button></div>`;
-      document.getElementById('psave').addEventListener('click', () => { const a = loadSaved(); a.push({ id: Pr.id, title: Pr.title, lab, when: new Date().toISOString().slice(0, 10), made: R.made, score: Math.round(R.score), name: document.getElementById('pname').value.trim() }); flashBtn('psave', saveAll(a) ? 'Saved ✓' : 'Could not save on this device'); gallery(); });
+      document.getElementById('psave').addEventListener('click', () => { const a = loadSaved(); a.push({ id: Pr.id, title: Pr.title, lab, when: new Date().toISOString().slice(0, 10), made: R.made, score: Math.round(R.score), name: document.getElementById('pname').value.trim(), refl: refl() }); flashBtn('psave', saveAll(a) ? 'Saved ✓' : 'Could not save on this device'); gallery(); });
       document.getElementById('pdl').addEventListener('click', () => report(document.getElementById('pname').value.trim()));
     }
+    function refl() { return ['pr1', 'pr2', 'pr3'].map((id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; }); }
     function flashBtn(id, txt) { const b = document.getElementById(id); const o = b.textContent; b.textContent = txt; setTimeout(() => (b.textContent = o), 1600); }
     function gallery() { const a = loadSaved().filter((x) => x.lab === lab).reverse(); document.getElementById('pgallery').innerHTML = a.length ? `<ul class="pgal">${a.slice(0, 12).map((x) => `<li><b>${x.title}</b> <span class="stars">${stars(x.score)}</span><small>${x.when}${x.name ? ' · ' + x.name.replace(/</g, '') : ''}</small><span>${x.made}</span></li>`).join('')}</ul>` : '<p class="muted-p">Projects you save appear here (kept on this device).</p>'; }
     function report(name) {
-      const R = run.R, cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1500; const c = cv.getContext('2d');
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, 1200, 1500); c.fillStyle = lab === 'chem' ? '#0f766e' : '#1d4ed8'; c.fillRect(0, 0, 1200, 120);
+      const R = run.R, cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1900; const c = cv.getContext('2d');
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, 1200, 1900); c.fillStyle = lab === 'chem' ? '#0f766e' : '#1d4ed8'; c.fillRect(0, 0, 1200, 120);
       const T = (s, x, y, o = {}) => { c.font = `${o.w || 400} ${o.s || 26}px Inter, system-ui, sans-serif`; c.fillStyle = o.c || '#111827'; c.textAlign = o.a || 'left'; c.fillText(s, x, y); };
       const wrap = (s, x, y, w, lh, o) => { const words = String(s).split(' '); let line = ''; for (const wd of words) { const tst = line + wd + ' '; c.font = `${(o && o.w) || 400} ${(o && o.s) || 24}px Inter, system-ui, sans-serif`; if (c.measureText(tst).width > w && line) { T(line, x, y, o); line = wd + ' '; y += lh; } else line = tst; } T(line, x, y, o); return y + lh; };
       T('CHP Learning Lab · ' + labName + ' project report', 50, 75, { s: 34, w: 700, c: '#ffffff' });
@@ -319,6 +359,8 @@
       T('What I made', 50, y, { s: 30, w: 700 }); y = wrap(R.made, 50, y + 40, 1100, 34);
       R.stats.forEach(([l, v, u]) => { T('• ' + l + ': ' + (typeof v === 'number' ? f(v, 3) : v) + ' ' + u, 50, y + 10, { s: 26 }); y += 38; });
       T('Score: ' + Math.round(R.score) + '/100  ' + stars(R.score), 50, y + 30, { s: 30, w: 700, c: R.score >= 70 ? '#15803d' : '#b45309' }); y = wrap(R.verdict, 50, y + 75, 1100, 34);
+      T('Badge: ' + badge(R.score)[1], 50, y + 10, { s: 26, w: 700 }); y += 40;
+      const rq = ['What I changed and what happened', Pr.q || 'The science behind it', 'How I would improve it']; refl().forEach((r, i) => { if (r) { T(rq[i] + ':', 50, y + 10, { s: 22, w: 700 }); y = wrap(r, 50, y + 42, 1100, 30, { s: 22 }); } });
       T('My plan: ' + Pr.controls.map((q) => q[1] + ' ' + (q[7] ? q[7][p[q[0]]] : f(p[q[0]]) + ' ' + q[6])).join(', '), 50, y + 20, { s: 20, c: '#475569' });
       const a = document.createElement('a'); a.download = 'CHP-project-' + Pr.id + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
     }
