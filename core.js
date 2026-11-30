@@ -138,6 +138,7 @@
   const sIdx = (s) => Object.keys(SUBJECTS).indexOf(s);
   const ordered = () => CHP.modules.slice().sort((a, b) => yIdx(a.year) - yIdx(b.year) || sIdx(a.subject) - sIdx(b.subject));
 
+  const okYear = (m) => { const a = CHP.allowedYears ? CHP.allowedYears() : null; return !a || a.includes(m.year); };
   const app = document.getElementById('app');
   let filter = 'all', query = '', year = store.get('year', 'all');
   let cur = null; // running module context
@@ -149,7 +150,7 @@
   function route() {
     const h = location.hash.replace('#', '');
     const m = CHP.modules.find((x) => 'm-' + x.id === h);
-    stop();
+    stop(); CHP.currentModule = null;
     CHP.stopGame();
     if (CHP.pageStop) { try { CHP.pageStop(); } catch (e) { /* ignore */ } CHP.pageStop = null; }
     document.body.classList.remove('present');
@@ -158,6 +159,7 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+  CHP.refreshHome = () => { if (!location.hash || location.hash === '#home') renderHome(); };
   const go = (hash) => { if (location.hash === '#' + hash) route(); else location.hash = hash; };
 
   /* ---------- home ---------- */
@@ -172,8 +174,9 @@
   }
   function inYear(m) { return year === 'all' || m.year === year; }
   function renderHome() {
+    if (year !== 'all' && !okYear({ year })) year = 'all';
     document.title = 'CHP Learning Lab';
-    const pool = CHP.modules.filter(inYear);
+    const pool = CHP.modules.filter((m) => inYear(m) && okYear(m));
     const counts = Object.keys(SUBJECTS).map((k) => {
       const ms = pool.filter((m) => m.subject === k);
       if (!ms.length) return '';
@@ -201,7 +204,7 @@
       <span class="years-label">Choose your class</span>
       <div class="years-row">
         <button class="ybtn" data-y="all" aria-pressed="${year === 'all'}"><b>All</b><small>${CHP.modules.length} formulas</small></button>
-        ${YEARS.map(([k, n]) => { const c2 = CHP.modules.filter((m) => m.year === k).length; return `<button class="ybtn" data-y="${k}" aria-pressed="${year === k}" title="${n}"><b>${k}</b><small>${c2} formulas</small></button>`; }).join('')}
+        ${YEARS.filter(([k]) => okYear({ year: k })).map(([k, n]) => { const c2 = CHP.modules.filter((m) => m.year === k).length; return `<button class="ybtn" data-y="${k}" aria-pressed="${year === k}" title="${n}"><b>${k}</b><small>${c2} formulas</small></button>`; }).join('')}
       </div>
     </nav>
     <div class="wrap toolbar" role="toolbar" aria-label="Filter formulas">
@@ -224,7 +227,7 @@
     const q = query.trim().toLowerCase();
     const list = document.getElementById('list');
     // a search looks across every class; otherwise show the chosen class
-    const ms = ordered().filter((m) => (q ? true : inYear(m)) && (filter === 'all' || m.subject === filter) && matches(m, q));
+    const ms = ordered().filter((m) => okYear(m) && (q ? true : inYear(m)) && (filter === 'all' || m.subject === filter) && matches(m, q));
     let html = '';
     const groups = q || year === 'all' ? YEARS.map(([k, n]) => [n, ms.filter((m) => m.year === k), '']) : Object.keys(SUBJECTS).map((k) => [SUBJECTS[k].name, ms.filter((m) => m.subject === k), SUBJECTS[k].cls]);
     groups.forEach(([name, items, cls]) => {
@@ -241,6 +244,8 @@
     return U.fmt(v, 4) + (pr.unit ? ' ' + pr.unit : '');
   }
   function openModule(m) {
+    if (!okYear(m)) { app.innerHTML = `<div class="wrap mhead"><div><h1>${m.title}</h1><p class="inwords">This formula is for ${yearName(m.year)}. Students can open formulas for their own class, the class before and the class after. Ask your teacher if you need it.</p><p><a class="btn primary" href="#home">Back to my formulas</a></p></div></div>`; return; }
+    CHP.currentModule = m;
     const s = SUBJECTS[m.subject];
     const list = ordered().filter((x) => x.year === m.year);
     const idx = list.indexOf(m);
@@ -360,6 +365,7 @@
     sizeCanvas();
     refresh();
     cur.raf = requestAnimationFrame(frame);
+    if (CHP.afterModule) { try { CHP.afterModule(m); } catch (e) { /* ignore */ } }
     if (CHP.scene3d) {
       document.getElementById('v2d').addEventListener('click', () => setMode('2d'));
       document.getElementById('v3d').addEventListener('click', () => setMode('3d'));
@@ -546,7 +552,7 @@
       const raw = document.getElementById('rlans').value.replace(/,/g, '').trim(), val = parseFloat(raw), fb = document.getElementById('rlfb');
       if (!raw || isNaN(val)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
       const tol = F.tol == null ? 0.02 : F.tol, ok = Math.abs(val - F.answer) <= Math.max(Math.abs(F.answer) * tol, F.abs || 0.0005);
-      if (ok) { done[cur.m.id] = true; store.set('done', done); paint(true); }
+      if (CHP.onDone) CHP.onDone(cur.m.id, ok); if (ok) { done[cur.m.id] = true; store.set('done', done); paint(true); }
       fb.innerHTML = ok ? `<div class="feedback ok"><b>Correct.</b> ${F.label}: ${fmtAns(F.answer, F.unit)} ${F.unit || ''}.</div>` : '<div class="feedback no"><b>Not yet.</b> Look at the cartoon and the “What we know” card, then try again or open the worked solution.</div>';
     });
     document.getElementById('rlsol').addEventListener('click', () => { document.getElementById('rlsolbox').hidden = false; });
@@ -586,7 +592,7 @@
       if (!raw || isNaN(v)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
       const tol = q.tol == null ? 0.02 : q.tol;
       const ok = Math.abs(v - q.answer) <= Math.max(Math.abs(q.answer) * tol, q.abs || 0);
-      if (ok) { done[m.id] = true; store.set('done', done); }
+      if (CHP.onDone) CHP.onDone(m.id, ok); if (ok) { done[m.id] = true; store.set('done', done); }
       fb.innerHTML = ok
         ? `<div class="feedback ok"><b>Correct.</b> The answer is ${U.fmt(q.answer, 4)} ${q.unit || ''}. You can try another question to keep practising.</div>`
         : `<div class="feedback no"><b>Not yet.</b> Check your steps and try again, or open the worked solution.${q.tip ? ' Tip: ' + q.tip : ''}</div>`;

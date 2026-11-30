@@ -141,3 +141,19 @@ Figures marked "illustrative" in the app (for example rainfall and yield data, i
 ---
 
 © 2026 Research Analytics and AI Solutions (RAAS). All rights reserved.
+
+## Accounts, classes, lessons, review and tutor
+
+| File | What it does |
+|---|---|
+| `config.js` | Supabase project URL and publishable key (safe to publish; data is protected by Row Level Security) |
+| `supabase.min.js` | Supabase client library (v2.49.4), hosted with the site |
+| `supabase-schema.sql` | Database tables, security rules and the sign-up trigger. Run once in Supabase → SQL Editor |
+| `store.js` | Data layer: uses Supabase when reachable, otherwise saves on the device (offline demo mode) |
+| `accounts.js` | Student and teacher accounts (username + password, no email needed), class codes, student page, teacher dashboard with class progress, lesson builder, teacher-made formulas (safe calculator, no `eval`), and expert review of every module with translation editing |
+| `i18n.js` | English, Français and Kinyarwanda interface; teacher-reviewed module titles and summaries |
+| `tutor.js` | Offline tutor that answers only from CHP’s own lessons, with safeguards for children |
+
+**Class access:** a student sees formulas for their own class, the class before and the class after. Teachers see every class.
+
+**One-time setup in Supabase:** (1) run `supabase-schema.sql` in the SQL Editor; (2) in Authentication → Sign In / Providers → Email, turn off “Confirm email”, because students sign in with a username instead of an email address.

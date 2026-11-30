@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <header class="top">
@@ -21,11 +21,16 @@
       <span><b>CHP Learning Lab</b><small>Chemistry · Physics · Computing, AI &amp; Maths</small></span>
     </a>
     <nav class="topnav" aria-label="Main"><a href="#home">Formulas</a><a href="#lab">Chemistry lab</a><a href="#physlab">Physics lab</a><a href="#games">Games</a></nav>
+    <select id="langsel" class="iconbtn langsel" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="rw">RW</option></select>
+    <a class="iconbtn" id="acctbtn" href="#account">Sign in</a>
     <button class="iconbtn" id="theme" aria-label="Switch light or dark theme">◐ Theme</button>
   </div>
 </header>
 <div id="app"></div>
-<script src="core.js?v=19"></script>
+<script src="supabase.min.js?v=2.49.4"></script>
+<script src="config.js?v=1"></script>
+<script src="core.js?v=20"></script>
+<script src="store.js?v=2"></script>
 <script src="defs.js?v=2"></script>
 <script src="lower.js?v=12"></script>
 <script src="middle.js?v=12"></script>
@@ -59,6 +64,9 @@
 <script src="play.js?v=12"></script>
 <script src="physlab.js?v=15"></script>
 <script src="projects.js?v=1"></script>
+<script src="accounts.js?v=2"></script>
+<script src="i18n.js?v=1"></script>
+<script src="tutor.js?v=1"></script>
 <script src="practical.js?v=12"></script>
 <script>CHP.start();</script>
 </body>
