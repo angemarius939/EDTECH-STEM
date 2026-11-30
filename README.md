@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-605 interactive formulas, organised by class from Primary 6 to Senior 6 (70–104 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+625 interactive formulas, organised by class from Primary 6 to Senior 6 (70–104 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -95,7 +95,8 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `elements.js` | Periodic table of the 118 elements and the element mixer |
 | `lite.js`, `more5.js`–`more8.js` | Compact builder and the 142-formula library |
 | `more9.js`–`more12.js` | 250 further formulas (P6–S6) |
-| `more13.js`–`more15.js` | Library III (growing): 105 new P6, S1 and S2 formulas |
+| `more13.js`–`more16.js` | Library III (growing): 125 new P6–S3 formulas |
+| `tr-p6.js` | Draft French and Kinyarwanda titles and summaries (Primary 6), marked “draft translation” until teachers approve them in Review |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `defs.js` | A one-sentence definition for every symbol in every formula |
 | `projects.js` | Real-life projects for both labs (12): plan with sliders, make it live, see what you made with results, score and tips, save to “My projects” and download a PNG project report |
@@ -153,6 +154,8 @@ Figures marked "illustrative" in the app (for example rainfall and yield data, i
 | `accounts.js` | Student and teacher accounts (username + password, no email needed), class codes, student page, teacher dashboard with class progress, lesson builder, teacher-made formulas (safe calculator, no `eval`), and expert review of every module with translation editing |
 | `i18n.js` | English, Français and Kinyarwanda interface; teacher-reviewed module titles and summaries |
 | `tutor.js` | Offline tutor that answers only from CHP’s own lessons, with safeguards for children |
+
+**Sign-in required:** visitors see the landing page only; formulas, labs, projects, games and the tutor open after signing in. New teacher accounts must be approved by an approved teacher (the first teacher is approved automatically). `supabase-teacher-approval.sql` adds this to an existing database.
 
 **Class access:** a student sees formulas for their own class, the class before and the class after. Teachers see every class.
 

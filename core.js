@@ -147,8 +147,11 @@
   CHP.PAGES = CHP.PAGES || {};
   CHP.gameStop = null; CHP.onRefresh = null;
   CHP.stopGame = function () { if (CHP.gameStop) { try { CHP.gameStop(); } catch (e) { /* ignore */ } } CHP.gameStop = null; CHP.onRefresh = null; };
+  const PUBLIC = ['', 'home', 'account'];
   function route() {
     const h = location.hash.replace('#', '');
+    if (CHP.db && !CHP.db.isReady) { app.innerHTML = '<div class="wrap loading">Loading…</div>'; CHP.db.ready.then(route); return; }
+    if (CHP.db && !CHP.db.profile && !PUBLIC.includes(h)) { try { sessionStorage.setItem('chp:next', '#' + h); } catch (e) { /* ignore */ } location.hash = '#account'; return; }
     const m = CHP.modules.find((x) => 'm-' + x.id === h);
     stop(); CHP.currentModule = null;
     CHP.stopGame();
@@ -175,6 +178,7 @@
   function inYear(m) { return year === 'all' || m.year === year; }
   function renderHome() {
     if (year !== 'all' && !okYear({ year })) year = 'all';
+    const signedIn = !CHP.db || !!CHP.db.profile;
     document.title = 'CHP Learning Lab';
     const pool = CHP.modules.filter((m) => inYear(m) && okYear(m));
     const counts = Object.keys(SUBJECTS).map((k) => {
@@ -184,23 +188,48 @@
       return `<div class="prow ${SUBJECTS[k].cls}"><span>${SUBJECTS[k].name}</span><div class="pbar"><i style="width:${(100 * d) / ms.length}%"></i></div><span class="n">${d}/${ms.length}</span></div>`;
     }).join('');
     app.innerHTML = `
-    <section class="wrap hero">
-      <div>
-        <h1>See the formula <em>move</em>.</h1>
-        <p>CHP turns the formulas of Chemistry, Physics, Mathematics and Computing into live experiments, class by class from Primary 6 to Senior 6. Change a value, watch what happens, see where it shows up in daily life in Rwanda, then practise until it sticks.</p>
+    <section class="landing">
+      <div class="wrap hero2">
+        <div class="hero-copy">
+          <span class="eyebrow">P6 – S6 · Chemistry · Physics · Maths · Computing &amp; AI</span>
+          <h1>See every formula <em>come alive</em>.</h1>
+          <p>Move a slider and watch the science react — in 2D, in 3D and in real life in Rwanda. Practise, play, run virtual labs and build real projects, in English, Français or Kinyarwanda.</p>
+          <div class="cta">
+            ${signedIn ? `<button class="btn primary big" type="button" onclick="document.getElementById('years').scrollIntoView({behavior:'smooth'})">Start learning →</button>` : `<a class="btn primary big" href="#account">Start learning →</a>`}
+            <a class="btn big outline" href="${CHP.db && CHP.db.profile ? (CHP.db.profile.role === 'teacher' ? '#teacher' : '#student') : '#account'}">${CHP.db && CHP.db.profile ? 'My dashboard' : 'Create a free account'}</a>
+          </div>
+          <div class="trust"><span>✅ Works offline</span><span>🧪 No lab needed</span><span>👩🏽‍🏫 Teacher-reviewed</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+          <div class="fchip c1">v = d ÷ t</div><div class="fchip c2">pH = −log[H⁺]</div><div class="fchip c3">E = mc²</div><div class="fchip c4">P = V × I</div><div class="fchip c5">σ(z) = 1 ÷ (1+e⁻ᶻ)</div>
+          <div class="progress-box glass" aria-label="Your progress"><h3>Your progress · ${year === 'all' ? 'all classes' : yearName(year)}</h3>${counts}</div>
+        </div>
       </div>
-      <div class="progress-box" aria-label="Your progress">
-        <h3>Your progress · ${year === 'all' ? 'all classes' : yearName(year)}</h3>${counts}
+      <div class="wrap stats">
+        <div><b>${CHP.modules.length}</b><span>interactive formulas</span></div>
+        <div><b>7</b><span>classes, P6 to S6</span></div>
+        <div><b>3D</b><span>view for every formula</span></div>
+        <div><b>3</b><span>virtual labs</span></div>
+        <div><b>12</b><span>real-life projects</span></div>
+        <div><b>3</b><span>languages</span></div>
       </div>
     </section>
-    <div class="wrap features">
-      <a class="feat chem" href="#lab"><span class="feat-k">New · Chemistry</span><b>Virtual chemistry lab</b><small>Drag chemicals into a beaker, watch reactions, test gases and read the pH.</small></a>
-      <a class="feat chem" href="#elements"><span class="feat-k">New · Chemistry</span><b>Periodic table and element mixer</b><small>All 118 elements, what each is used for, and what forms when you mix them, with safety notes.</small></a>
-      <a class="feat phys" href="#physlab"><span class="feat-k">New · Physics</span><b>Virtual physics lab</b><small>Seven experiments — pendulum, circuits, springs, light, heating, waves and free fall — with tables, graphs and a home version.</small></a>
-      <a class="feat chem" href="#chemprojects"><span class="feat-k">New · Real-life projects</span><b>Make something real</b><small>12 projects in the chemistry and physics labs: water filter, ORS, biogas, solar heater, lemon battery, bottle rocket… See what you made and download your report.</small></a>
-      <a class="feat comp" href="#games"><span class="feat-k">New · All subjects</span><b>Learning games</b><small>Formula race, memory match, target launcher, equation balancer and binary bulbs.</small></a>
-    </div>
-    <nav class="wrap years" aria-label="Choose your class">
+    <section class="wrap tiles" aria-label="Explore">
+      <a class="tile t-chem" href="#lab"><span class="ti">⚗️</span><b>Chemistry lab</b><small>Mix chemicals in a beaker, test gases and read the pH.</small></a>
+      <a class="tile t-chem" href="#elements"><span class="ti">🧬</span><b>Periodic table</b><small>118 elements, their uses and what forms when you mix them.</small></a>
+      <a class="tile t-phys" href="#physlab"><span class="ti">🔬</span><b>Physics lab</b><small>7 experiments with live readings, tables and graphs.</small></a>
+      <a class="tile t-proj" href="#chemprojects"><span class="ti">🛠️</span><b>Real-life projects</b><small>Build a water filter, solar heater, rocket… and download your report.</small></a>
+      <a class="tile t-comp" href="#games"><span class="ti">🎮</span><b>Learning games</b><small>Formula race, memory match, launcher and more.</small></a>
+      <a class="tile t-tut" href="#tutor"><span class="ti">💬</span><b>Tutor</b><small>Ask about any formula. Safe, offline, from CHP lessons only.</small></a>
+      <a class="tile t-teach" href="${CHP.db && CHP.db.isTeacher && CHP.db.isTeacher() ? '#teacher' : '#account'}"><span class="ti">👩🏽‍🏫</span><b>For teachers</b><small>Class codes, progress, lesson builder, your own formulas, reviews.</small></a>
+    </section>
+    <section class="wrap how">
+      <div><span>1</span><b>Pick your class</b><small>Students see their class, the one before and the one after.</small></div>
+      <div><span>2</span><b>Play with the formula</b><small>Sliders, live simulation, 3D view, worked steps and symbol meanings.</small></div>
+      <div><span>3</span><b>Practise and apply</b><small>Questions with new numbers, games, no-lab practicals and real projects.</small></div>
+    </section>
+    ${signedIn ? `<nav class="wrap years" id="years" aria-label="Choose your class">
       <span class="years-label">Choose your class</span>
       <div class="years-row">
         <button class="ybtn" data-y="all" aria-pressed="${year === 'all'}"><b>All</b><small>${CHP.modules.length} formulas</small></button>
@@ -212,8 +241,9 @@
       ${Object.keys(SUBJECTS).map((k) => `<button class="chip ${SUBJECTS[k].cls}" data-f="${k}" aria-pressed="${filter === k}"><span class="dot"></span>${SUBJECTS[k].name}</button>`).join('')}
       <input class="search" id="search" type="search" placeholder="Search, e.g. pressure, circle, binary" value="${query.replace(/"/g, '&quot;')}" aria-label="Search formulas">
     </div>
-    <main class="wrap" id="list"></main>
+    <main class="wrap" id="list"></main>` : `<section class="wrap gate" id="years"><div class="panel"><h2>Sign in to open the formulas</h2><p class="muted-p">Create a free student or teacher account. Students see the formulas for their class, the class before and the class after; teachers see every class and get classroom tools.</p><div class="cta"><a class="btn primary big" href="#account">Sign in or create an account →</a></div></div></section>`}
     <footer class="wrap">CHP Learning Lab · Chemistry, Physics, Computing &amp; Mathematics · Research Analytics and AI Solutions (RAAS). Simulations support, and do not replace, teacher-led lessons and hands-on practical work. Figures marked “illustrative” are for learning only.</footer>`;
+    if (!signedIn) return;
     renderList();
     app.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; renderHome(); }));
     app.querySelectorAll('[data-y]').forEach((b) => b.addEventListener('click', () => { year = b.dataset.y; store.set('year', year); renderHome(); }));
@@ -282,7 +312,7 @@
           <div class="panel">
             <div class="fbox">
               <div class="fx" id="fx">${m.formula}</div>
-              <p>${m.summary}</p>
+              <p id="msum">${m.summary}</p>
               <ul class="legend" id="legend">${m.vars.map((v) => `<li data-v="${v.v || v.sym}"><span class="s">${v.sym}</span><span>${v.name}${CHP.defineVar ? `<small class="vdef">${CHP.defineVar(v.name, v.unit, m)}</small>` : ''}</span><span class="u">${v.unit || ''}</span></li>`).join('')}</ul>
             </div>
           </div>

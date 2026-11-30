@@ -21,7 +21,7 @@
   const local = {
     async init() { const d = L.load(); DB.profile = d.session ? d.users.find((u) => u.id === d.session) || null : null; },
     async signUp(o) { const d = L.load(); const un = o.username.trim().toLowerCase(); if (d.users.some((u) => u.username === un)) throw new Error('This username is already taken.');
-      const p = { id: uid(), role: o.role, full_name: o.full_name, username: un, year: o.year || null, school: o.school || '', subjects: o.subjects || '', pw: hash(un + ':' + o.password) }; d.users.push(p); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
+      const p = { id: uid(), role: o.role, teacher_approved: o.role === 'teacher' && !d.users.some((u) => u.role === 'teacher' && u.teacher_approved), full_name: o.full_name, username: un, year: o.year || null, school: o.school || '', subjects: o.subjects || '', pw: hash(un + ':' + o.password) }; d.users.push(p); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
     async signIn(un, pw) { const d = L.load(); un = un.trim().toLowerCase(); const p = d.users.find((u) => u.username === un && u.pw === hash(un + ':' + pw)); if (!p) throw new Error('Wrong username or password.'); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
     async signOut() { const d = L.load(); d.session = null; L.save(d); DB.profile = null; emit(); },
     async updateProfile(f) { const d = L.load(); const p = d.users.find((u) => u.id === DB.profile.id); Object.assign(p, f); L.save(d); DB.profile = p; emit(); return p; },
@@ -42,6 +42,8 @@
     async reviews() { return L.load().reviews; },
     async saveTranslation(mid, lang, field, value, status) { const d = L.load(); d.translations = d.translations.filter((t) => !(t.module_id === mid && t.lang === lang && t.field === field)); d.translations.push({ module_id: mid, lang, field, value, status }); L.save(d); },
     async translations() { return L.load().translations; },
+    async pendingTeachers() { const d = L.load(); return d.users.filter((u) => u.role === 'teacher' && !u.teacher_approved); },
+    async approveTeacher(id) { const d = L.load(); const u = d.users.find((x) => x.id === id); if (u) u.teacher_approved = true; L.save(d); },
   };
 
   /* ---------------- Supabase backend ---------------- */
@@ -81,11 +83,13 @@
     async reviews() { return need(await sb.from('reviews').select('*')); },
     async saveTranslation(mid, lang, field, value, status) { need(await sb.from('translations').upsert({ module_id: mid, lang, field, value, status, editor_id: DB.profile.id, updated_at: new Date().toISOString() })); },
     async translations() { return need(await sb.from('translations').select('*')); },
+    async pendingTeachers() { return need(await sb.rpc('pending_teachers')); },
+    async approveTeacher(id) { need(await sb.rpc('approve_teacher', { t: id })); },
   };
 
   /* ---------------- start ---------------- */
   const api = (DB.api = local);
-  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations']
+  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher']
     .forEach((k) => (DB[k] = (...a) => DB.api[k](...a)));
   DB.ready = (async () => {
     if (CFG.supabaseUrl && CFG.supabaseKey && window.supabase && window.supabase.createClient) {
@@ -96,8 +100,10 @@
         DB.api = cloud; DB.mode = 'cloud'; await cloud.init();
       } catch (e) { DB.cloudError = e.message; DB.api = local; DB.mode = 'local'; await local.init(); }
     } else await local.init();
+    DB.isReady = true;
     emit();
   })();
   DB.isTeacher = () => !!(DB.profile && DB.profile.role === 'teacher');
+  DB.isApprovedTeacher = () => DB.isTeacher() && DB.profile.teacher_approved !== false;
   DB.isStudent = () => !!(DB.profile && DB.profile.role === 'student');
 })();

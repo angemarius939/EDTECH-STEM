@@ -23,6 +23,7 @@
   const modeNote = () => DB.mode === 'cloud' ? '' : `<div class="wrap notice">${DB.setupNeeded ? '⚠️ The online database is connected but its tables are not set up yet. Run <code>supabase/schema.sql</code> in Supabase → SQL Editor.' : '⚠️ Working offline: accounts, classes and progress are saved on this device only' + (DB.cloudError ? ' (could not reach the online database: ' + esc(DB.cloudError) + ')' : '') + '.'}</div>`;
   const page = (app, crumb, body) => { app.innerHTML = `<div class="acct"><div class="wrap crumbs"><button data-home>${T('All formulas')}</button><span>/</span><span>${crumb}</span></div>${modeNote()}${body}</div>`; app.querySelector('[data-home]').addEventListener('click', () => (location.hash = '#home')); };
   const flash = (el, msg, bad) => { el.textContent = msg; el.className = 'aflash ' + (bad ? 'bad' : 'ok'); };
+  const goNext = () => { let n = ''; try { n = sessionStorage.getItem('chp:next') || ''; sessionStorage.removeItem('chp:next'); } catch (e) { /* ignore */ } location.hash = n && n !== '#account' ? n : (DB.isTeacher() ? '#teacher' : '#student'); };
   const need = (role) => { if (!DB.profile) { location.hash = '#account'; return false; } if (role && DB.profile.role !== role) { location.hash = DB.profile.role === 'teacher' ? '#teacher' : '#student'; return false; } return true; };
 
   /* ================= account page ================= */
@@ -47,9 +48,9 @@
       </div>`);
     const fup = document.getElementById('fup');
     fup.querySelectorAll('[name=role]').forEach((r) => r.addEventListener('change', () => { const t = fup.role.value === 'teacher'; fup.querySelector('.only-s').hidden = t; fup.querySelector('.only-t').hidden = !t; }));
-    document.getElementById('fin').addEventListener('submit', async (e) => { e.preventDefault(); const m = document.getElementById('fin-m'); flash(m, '…'); try { await DB.signIn(e.target.u.value, e.target.p.value); location.hash = DB.isTeacher() ? '#teacher' : '#student'; } catch (er) { flash(m, er.message, true); } });
+    document.getElementById('fin').addEventListener('submit', async (e) => { e.preventDefault(); const m = document.getElementById('fin-m'); flash(m, '…'); try { await DB.signIn(e.target.u.value, e.target.p.value); goNext(); } catch (er) { flash(m, er.message, true); } });
     fup.addEventListener('submit', async (e) => { e.preventDefault(); const F = e.target, m = document.getElementById('fup-m'); flash(m, '…');
-      try { await DB.signUp({ role: F.role.value, full_name: F.n.value.trim(), username: F.u.value, password: F.p.value, year: F.role.value === 'student' ? F.y.value : '', school: F.sch.value.trim(), subjects: F.sub.value.trim() }); location.hash = DB.isTeacher() ? '#teacher' : '#student'; } catch (er) { flash(m, er.message, true); } });
+      try { await DB.signUp({ role: F.role.value, full_name: F.n.value.trim(), username: F.u.value, password: F.p.value, year: F.role.value === 'student' ? F.y.value : '', school: F.sch.value.trim(), subjects: F.sub.value.trim() }); goNext(); } catch (er) { flash(m, er.message, true); } });
   }
 
   /* ================= student page ================= */
@@ -86,6 +87,7 @@
     page(app, T('Teacher dashboard'), `
       <div class="wrap mhead"><div><div class="tag">👩🏽‍🏫 ${T('Teacher')}${p.school ? ' · ' + esc(p.school) : ''}</div><h1>${T('Teacher dashboard')}</h1><p class="inwords">${T('Create classes and share the code with students, follow their progress, build lessons from any formula, write new formulas and review modules.')}</p></div>
         <div class="mnav"><a class="btn" href="#lessonbuilder">${T('Lesson builder')}</a><a class="btn" href="#newformula">${T('Create a formula')}</a><a class="btn" href="#review">${T('Review modules')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
+      ${DB.isApprovedTeacher() ? '<div class="wrap" id="treq"></div>' : `<div class="wrap notice">⏳ ${T('Your teacher account is waiting for approval by an approved teacher. Until then you can explore everything, but you cannot create classes, lessons, formulas or reviews.')}</div>`}
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Create a class')}</div><form id="fc" class="aform inline"><input name="n" placeholder="${T('Class name, e.g. S2 B Physics')}" required maxlength="50"><select name="y">${YEARS.map((y) => `<option value="${y}">${y}</option>`).join('')}</select><button class="btn primary">${T('Create')}</button></form><p class="aflash" id="fc-m"></p><div id="tcls">…</div></section>
         <section class="panel wide"><div class="sub-h">${T('Class progress')}</div><div id="tprog" class="muted-p">${T('Choose a class to see each student’s progress.')}</div></section>
@@ -93,6 +95,10 @@
       </div>`);
     document.getElementById('out').addEventListener('click', async () => { await DB.signOut(); location.hash = '#home'; });
     document.getElementById('fc').addEventListener('submit', async (e) => { e.preventDefault(); const m = document.getElementById('fc-m'); try { const c = await DB.createClass(e.target.n.value.trim(), e.target.y.value); flash(m, T('Class created. Share this code with your students:') + ' ' + c.code); e.target.reset(); fill(); } catch (er) { flash(m, er.message, true); } });
+    async function requests() { const box = document.getElementById('treq'); if (!box) return; let pend = []; try { pend = await DB.pendingTeachers(); } catch (e) { return; }
+      box.innerHTML = pend.length ? `<div class="panel"><div class="sub-h">${T('Teacher accounts waiting for approval')}</div><ul class="alist">${pend.map((u) => `<li><b>${esc(u.full_name)}</b> <small>@${esc(u.username)}${u.school ? ' · ' + esc(u.school) : ''}${u.subjects ? ' · ' + esc(u.subjects) : ''}</small> <button class="btn small" data-appr="${u.id}">${T('Approve')}</button></li>`).join('')}</ul><p class="muted-p">${T('Only approve people you know are teachers.')}</p></div>` : '';
+      box.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', async () => { await DB.approveTeacher(b.dataset.appr); requests(); })); }
+    requests();
     async function fill() {
       const [cls, les] = await Promise.all([DB.myClasses(), DB.lessons()]);
       document.getElementById('tcls').innerHTML = cls.length ? `<ul class="alist">${cls.map((c) => `<li><button class="linkbtn" data-cls="${c.id}"><b>${esc(c.name)}</b></button> <small>${c.year}</small> <span class="code">${esc(c.code)}</span></li>`).join('')}</ul>` : `<p class="muted-p">${T('No classes yet.')}</p>`;

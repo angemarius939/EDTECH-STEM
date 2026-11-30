@@ -58,8 +58,8 @@
 
   /* teacher-reviewed module translations */
   let TR = [];
-  CHP.tm = (m, lg, field) => { const r = TR.find((t) => t.module_id === m.id && t.lang === lg && t.field === field); return r ? r.value : ''; };
-  const tmRow = (m, field) => TR.find((t) => t.module_id === m.id && t.lang === lang && t.field === field);
+  CHP.tm = (m, lg, field) => { const r = TR.find((t) => t.module_id === m.id && t.lang === lg && t.field === field); if (r) return r.value; const d = CHP.TRDRAFT && CHP.TRDRAFT[m.id] && CHP.TRDRAFT[m.id][lg]; return d ? d[field === 'title' ? 0 : 1] : ''; };
+  const tmRow = (m, field) => { const r = TR.find((t) => t.module_id === m.id && t.lang === lang && t.field === field); if (r) return r; const d = CHP.TRDRAFT && CHP.TRDRAFT[m.id] && CHP.TRDRAFT[m.id][lang]; return d ? { value: d[field === 'title' ? 0 : 1], status: 'draft' } : null; };
   CHP.reloadTranslations = async () => { try { await CHP.db.ready; TR = await CHP.db.translations(); } catch (e) { TR = []; } apply(); };
 
   /* translate visible interface text in place (keeps the English so you can switch back) */
@@ -73,8 +73,11 @@
       if (tr) { if (!ORIG.has(n)) ORIG.set(n, en); n.nodeValue = en.replace(key, tr); } else if (ORIG.has(n) && lang === 'en') n.nodeValue = ORIG.get(n);
     }
     (root || document).querySelectorAll && (root || document).querySelectorAll('input[placeholder]').forEach((el) => { const en = el.dataset.enPh || el.placeholder; el.dataset.enPh = en; el.placeholder = lang !== 'en' && D[lang] && D[lang][en] ? D[lang][en] : en; });
+    if (lang !== 'en') document.querySelectorAll('.card[data-open]').forEach((c) => { const id = c.dataset.open, mm = CHP.modules.find((x) => x.id === id), h3 = c.querySelector('h3'); if (!mm || !h3) return; const r = tmRow(mm, 'title'); if (!h3.dataset.en) h3.dataset.en = h3.textContent; h3.textContent = r ? r.value : h3.dataset.en; });
+    else document.querySelectorAll('.card h3[data-en]').forEach((h3) => (h3.textContent = h3.dataset.en));
     // module page: reviewed title / summary translation
     const h = document.querySelector('.mhead h1'), m = CHP.currentModule;
+    const sm = document.getElementById('msum'); if (sm && m) { const r2 = tmRow(m, 'summary'); if (!sm.dataset.en) sm.dataset.en = sm.innerHTML; sm.innerHTML = lang !== 'en' && r2 ? r2.value : sm.dataset.en; }
     if (h && m) { const r = tmRow(m, 'title'); if (!h.dataset.en) h.dataset.en = h.textContent; h.textContent = lang !== 'en' && r ? r.value : h.dataset.en; let tag = document.getElementById('trtag'); if (lang !== 'en' && r && r.status !== 'approved') { if (!tag) { tag = document.createElement('small'); tag.id = 'trtag'; tag.className = 'trtag'; h.after(tag); } tag.textContent = CHP.t('draft translation'); } else if (tag) tag.remove(); }
   }
   let pend = false;
