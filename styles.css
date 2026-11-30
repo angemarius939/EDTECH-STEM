@@ -742,3 +742,30 @@ header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, v
 .badgeline { display: flex; gap: 10px; align-items: center; margin: 8px 0; padding: 8px; border-radius: 12px; background: rgba(250,204,21,.12); }
 .bigbadge { font-size: 34px; line-height: 1; }
 .flinks { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---- step-by-step teaching guide ---- */
+.teach { display: grid; gap: 14px; }
+.tintro { color: var(--muted); margin: 0; }
+.tselrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.tsel { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tsel[aria-pressed="true"] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.tcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--card); }
+.tcard h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 17px; }
+.tcard h4 { margin: 4px 0 6px; }
+.tn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #4f46e5; color: #fff; font-size: 14px; flex: none; }
+.tq { background: rgba(79,70,229,.08); padding: 8px 12px; border-radius: 10px; }
+.ttable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ttable th, .ttable td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+.ttable th { background: rgba(79,70,229,.07); font-weight: 600; }
+.ttable.chars td.tch { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 18px; color: #4338ca; white-space: nowrap; text-align: center; }
+.tscroll { overflow-x: auto; }
+.tnote { color: var(--muted); font-size: 13px; }
+.tformula { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 24px; color: #4338ca; text-align: center; padding: 10px; border: 2px solid rgba(79,70,229,.35); border-radius: 12px; margin: 8px 0; background: rgba(79,70,229,.04); }
+.tformula.small { font-size: 19px; }
+.tsteps li { margin: 6px 0; }
+.tanswer { font-size: 18px; padding: 10px 14px; border-radius: 12px; background: rgba(34,197,94,.12); border: 2px solid #16a34a; margin: 8px 0; display: inline-block; }
+.tex { border-left: 3px solid #4f46e5; padding: 6px 10px; margin: 8px 0; background: rgba(79,70,229,.04); border-radius: 0 10px 10px 0; }
+.tex details, .tvq details { margin-top: 6px; } .tex summary, .tvq summary { cursor: pointer; color: #4f46e5; font-weight: 600; }
+.tans { font-size: 16px; }
+.tthree { background: rgba(250,204,21,.12); border-color: rgba(202,138,4,.4); }
+.tinline { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 17px; color: #4338ca; padding: 1px 6px; background: rgba(79,70,229,.06); border-radius: 6px; }

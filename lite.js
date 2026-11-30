@@ -69,7 +69,7 @@
         words: d.w, analogy: d.an, why: d.why, used: d.u, steps: d.how, mistakes: d.mi,
         ex: d.ex.map(([place, title, text, pv, sc]) => {
           const p = Object.assign({}, defs, pv), r = d.o(p)[qi], st = d.st(p).filter((s) => !s.startsWith('!')).map(strip);
-          return ex(place, title, text, SC[sc] || scene, Object.keys(pv).map((k) => [label(k), f(pv[k], 6) + unitOf(k)]), st[0] || '', r[0], r[1], r[2], st);
+          return Object.assign(ex(place, title, text, SC[sc] || scene, Object.keys(pv).map((k) => [label(k), f(pv[k], 6) + unitOf(k)]), st[0] || '', r[0], r[1], r[2], st), { preset: p });
         }),
       },
     });

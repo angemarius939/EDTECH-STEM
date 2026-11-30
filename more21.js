@@ -122,8 +122,8 @@
   G({ id: 'screen-time-week', s: M, y, t: 'Coding · Healthy screens', title: 'Screen time in a week', sc: 'phone', f: 'weekly hours = school days × hours + weekend days × hours', sum: 'Adding up daily screen time shows how much of your week is on screens.',
     p: [['a', 'Hours on a school day', 0, 12, 0.5, 2, 'h'], ['b', 'Hours on a weekend day', 0, 16, 0.5, 4, 'h']], r: ['Hours per week', 'h'], c: (p) => 5 * p.a + 2 * p.b,
     why: 'Helps families balance screens, sleep, play and study.', ex: [['Phone', 'Typical week', '2 h and 4 h.', { a: 2, b: 4 }], ['Phone', 'Heavy use', '4 h and 8 h.', { a: 4, b: 8 }], ['School', 'Light use', '1 h and 2 h.', { a: 1, b: 2 }, 'school']] });
-  G({ id: 'guess-number', s: M, y, t: 'Coding · Searching', title: 'Guesses needed to find a number (halving)', sc: 'school', f: 'guesses = smallest g with 2^g ≥ n', sum: 'Guess the middle and halve the range each time. Even 1 000 numbers need only 10 guesses.',
-    p: [['n', 'Numbers to choose from', 2, 1000000, 1, 100, '']], r: ['Guesses at most', ''], c: (p) => Math.ceil(Math.log2(p.n)),
+  G({ id: 'guess-number', s: M, y, t: 'Coding · Searching', title: 'Guesses needed to find a number (halving)', sc: 'school', f: 'guesses = ⌊log₂ n⌋ + 1', sum: 'Guess the middle and halve the range each time. Even 1 000 numbers need only 10 guesses.',
+    p: [['n', 'Numbers to choose from', 2, 1000000, 1, 100, '']], r: ['Guesses at most', ''], c: (p) => Math.floor(Math.log2(p.n)) + 1,
     why: 'Computers search sorted lists like phone contacts this way.', ex: [['School', 'Guess 1 to 100', '', { n: 100 }], ['Phone', 'Contacts list of 1 000', '', { n: 1000 }], ['Office', 'One million records', '', { n: 1000000 }]] });
   G({ id: 'savings-percent', s: M, y, t: 'Maths · Money', title: 'Percentage of pocket money saved', sc: 'market', f: 'saved % = saved ÷ received × 100', sum: 'Comparing what you keep with what you get shows how good a saver you are.',
     p: [['s', 'Saved', 0, 100000, 100, 1500, 'RWF'], ['r', 'Received', 100, 100000, 100, 5000, 'RWF']], ok: (p) => p.s <= p.r, r: ['Saved', '%'], c: (p) => (100 * p.s) / p.r,

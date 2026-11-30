@@ -324,7 +324,8 @@
         </div>
         <section class="panel learnpanel" aria-label="Learn more about ${m.title}">
           <div class="tabs" role="tablist">
-            ${LN ? '<button role="tab" aria-selected="true" data-tab="why">Understand</button>' : ''}
+            ${CHP.renderGuide ? '<button role="tab" aria-selected="true" data-tab="guide">Step by step</button>' : ''}
+            ${LN ? `<button role="tab" aria-selected="${CHP.renderGuide ? 'false' : 'true'}" data-tab="why">Understand</button>` : ''}
             <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
             <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
@@ -389,7 +390,7 @@
       app.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
       renderTab(b.dataset.tab);
     }));
-    renderTab(LN ? 'why' : 'real');
+    renderTab(CHP.renderGuide ? 'guide' : LN ? 'why' : 'real');
 
     if (m.init) m.init(st, p);
     sizeCanvas();
@@ -436,6 +437,7 @@
     CHP.stopGame();
     if (tab === 'game' && CHP.renderGame) { CHP.renderGame(pane, cur); return; }
     if (tab === 'lab' && CHP.renderPractical) { CHP.renderPractical(pane, cur); return; }
+    if (tab === 'guide' && CHP.renderGuide) { CHP.renderGuide(pane, cur); return; }
     if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }
     if (tab === 'real') {

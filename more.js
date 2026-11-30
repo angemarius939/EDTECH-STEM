@@ -715,30 +715,30 @@
   Q({
     id: 'binary-search', subject: 'computing', topic: 'Computer science · Algorithms', year: 'S4', keywords: 'algorithm binary search logarithm efficiency big o',
     title: 'Binary search: halving the problem',
-    formula: `${v('s', 'steps')} = ⌈log<sub>2</sub> ${v('n')}⌉`,
+    formula: `${v('s', 'steps')} = ⌊log<sub>2</sub> ${v('n')}⌋ + 1`,
     summary: 'To find something in a sorted list, check the middle and throw away the half it cannot be in. Each check halves the list, so even a million items need only about 20 checks.',
     vars: [{ sym: 'steps', v: 's', name: 'Worst-case number of checks', unit: '' }, { sym: 'n', name: 'Number of sorted items', unit: '' }],
     params: [{ id: 'n', sym: 'n', label: 'Items in the list', min: 2, max: 1000000, step: 1, value: 1000 }],
-    x: 'n', y: (p) => Math.ceil(Math.log2(p.n)), yLabel: 'checks needed', yUnit: '',
-    calc: (p) => ({ res: [['Binary search checks', Math.ceil(Math.log2(p.n)), ''], ['Checking one by one (worst)', p.n, ''], ['Times faster', p.n / Math.ceil(Math.log2(p.n)), '×']], steps: [`log₂ ${U.money(p.n)} = ${f(Math.log2(p.n))}`, `round up → <b>${Math.ceil(Math.log2(p.n))} checks</b>`] }),
+    x: 'n', y: (p) => Math.floor(Math.log2(p.n)) + 1, yLabel: 'checks needed', yUnit: '',
+    calc: (p) => ({ res: [['Binary search checks', Math.floor(Math.log2(p.n)) + 1, ''], ['Checking one by one (worst)', p.n, ''], ['Times faster', p.n / (Math.floor(Math.log2(p.n)) + 1), '×']], steps: [`log₂ ${U.money(p.n)} = ${f(Math.log2(p.n))}`, `round down → ${Math.floor(Math.log2(p.n))}, then + 1 for the final check → <b>${Math.floor(Math.log2(p.n)) + 1} checks</b>`] }),
     art(ctx, W, H, p, t) {
-      panel(ctx, W, H, '#eef2ff'); const steps = Math.ceil(Math.log2(p.n)), k = Math.floor(t * 1.2) % (Math.min(steps, 8) + 2);
+      panel(ctx, W, H, '#eef2ff'); const steps = Math.floor(Math.log2(p.n)) + 1, k = Math.floor(t * 1.2) % (Math.min(steps, 8) + 2);
       let lo = 0, hi = 1; for (let i = 0; i < k && i < 8; i++) { if (i % 2) hi = (lo + hi) / 2; else lo = (lo + hi) / 2; }
       const x0 = 14, w = W - 28; ctx.fillStyle = '#e5e7eb'; ctx.fillRect(x0, H / 2 - 14, w, 28); ctx.fillStyle = '#818cf8'; ctx.fillRect(x0 + lo * w, H / 2 - 14, (hi - lo) * w, 28);
       U.line(ctx, [[x0 + ((lo + hi) / 2) * w, H / 2 - 24], [x0 + ((lo + hi) / 2) * w, H / 2 + 24]], '#dc2626', 2);
       K.pill(ctx, 'check ' + k + ': ' + U.money(Math.max(1, Math.round(p.n * (hi - lo)))) + ' items left', W / 2, 20, { size: 11 });
     },
     predict: { q: 'A sorted list grows from 1 000 to 2 000 items. How many extra checks does binary search need?', options: ['About 1 000', 'Just 1', 'Twice as many'], answer: 1, why: 'Doubling n adds exactly one halving step: log₂ 2 000 = log₂ 1 000 + 1.' },
-    practice() { const k = R(3, 20, 1), n = Math.pow(2, k); return { q: `How many checks does binary search need, at most, to find a name in a sorted list of ${U.money(n)} names?`, answer: k, unit: 'checks', tol: 0, abs: 0, solution: [`${U.money(n)} = 2^${k}`, `log₂ ${U.money(n)} = ${k}`, `${k} checks`] }; },
+    practice() { const k = R(3, 20, 1), n = Math.pow(2, k); return { q: `How many checks does binary search need, at most, to find a name in a sorted list of ${U.money(n)} names?`, answer: k + 1, unit: 'checks', tol: 0, abs: 0, solution: [`${U.money(n)} = 2^${k}`, `⌊log₂ ${U.money(n)}⌋ = ${k}`, `${k} + 1 = ${k + 1} checks`] }; },
     learn: {
-      words: 'Keep halving: the number of checks is how many times you can halve n before reaching 1.', analogy: 'Guessing a number from 1 to 100 with “higher or lower” clues: always guess the middle and you will win in 7 guesses or fewer.',
+      words: 'Keep halving: the number of checks is how many times you can halve n before reaching 1.', analogy: 'Guessing a number from 1 to 100 with “higher or lower” clues: always guess the middle and you will win in 7 guesses or fewer (⌊log₂ 100⌋ + 1 = 7).',
       why: 'Fast searching powers phone contacts, search engines, databases and national ID lookups. Choosing smart algorithms matters more than faster hardware.',
       used: [['Searching dictionaries', 'People have long found words by opening a dictionary near the middle and halving the search.'], ['Databases', 'Databases use sorted indexes so a record among millions can be found in a few dozen steps.'], ['Debugging code', 'Programmers find which change broke a program by testing the middle version and halving (the “git bisect” tool).']],
-      steps: ['Make sure the list is sorted.', 'Check the middle item.', 'Keep only the half that could contain the target.', 'Repeat; worst case is ⌈log₂ n⌉ checks.'], mistakes: ['Using binary search on an unsorted list.', 'Thinking doubling the data doubles the work (it adds one step).'],
+      steps: ['Make sure the list is sorted.', 'Check the middle item.', 'Keep only the half that could contain the target.', 'Repeat; worst case is ⌊log₂ n⌋ + 1 checks.'], mistakes: ['Using binary search on an unsorted list.', 'Thinking doubling the data doubles the work (it adds one step).'],
       ex: [
-        ex('Phones', 'Finding a contact', 'A phone has 512 contacts sorted by name.', { bg: 'plain', color: '#eef2ff', items: [['phone', 0.3, 0.5, 1.6, { screen: '#f8fafc' }], ['pill', 0.7, 0.4, '512 contacts']] }, [['Items', '512 = 2⁹']], 'log₂ 512', 'Checks at most', 9, '', ['512 = 2⁹', 'log₂ 512 = 9', '9 checks']),
-        ex('Government services', 'Searching ID records', 'A database holds 16 million sorted ID records (about 2²⁴).', { bg: 'room', items: [['box', 0.2, 0.3, 0.2, 0.44, '#111827'], ['box', 0.45, 0.3, 0.2, 0.44, '#111827'], ['person', 0.8, 0.8, 1, { shirt: '#2563eb' }]] }, [['Items', '16 777 216 = 2²⁴']], 'log₂ 2²⁴', 'Checks at most', 24, '', ['2²⁴ ≈ 16.8 million', 'log₂ = 24', '24 checks instead of millions']),
-        ex('Games', 'Guess my number', 'A friend thinks of a number from 1 to 128.', { bg: 'room', items: [['person', 0.3, 0.8, 1, { shirt: '#f97316', wave: true }], ['person', 0.7, 0.8, 1, { shirt: '#22c55e' }], ['pill', 0.5, 0.2, '1 … 128']] }, [['Numbers', '128 = 2⁷']], 'log₂ 128', 'Guesses at most', 7, '', ['128 = 2⁷', 'log₂ 128 = 7', '7 guesses']),
+        ex('Phones', 'Finding a contact', 'A phone has 512 contacts sorted by name.', { bg: 'plain', color: '#eef2ff', items: [['phone', 0.3, 0.5, 1.6, { screen: '#f8fafc' }], ['pill', 0.7, 0.4, '512 contacts']] }, [['Items', '512 = 2⁹']], '⌊log₂ 512⌋ + 1', 'Checks at most', 10, '', ['512 = 2⁹', '⌊log₂ 512⌋ = 9', '9 + 1 = 10 checks']),
+        ex('Government services', 'Searching ID records', 'A database holds 16 million sorted ID records (about 2²⁴).', { bg: 'room', items: [['box', 0.2, 0.3, 0.2, 0.44, '#111827'], ['box', 0.45, 0.3, 0.2, 0.44, '#111827'], ['person', 0.8, 0.8, 1, { shirt: '#2563eb' }]] }, [['Items', '16 777 216 = 2²⁴']], '⌊log₂ 2²⁴⌋ + 1', 'Checks at most', 25, '', ['2²⁴ ≈ 16.8 million', '⌊log₂⌋ = 24', '24 + 1 = 25 checks instead of millions']),
+        ex('Games', 'Guess my number', 'A friend thinks of a number from 1 to 128.', { bg: 'room', items: [['person', 0.3, 0.8, 1, { shirt: '#f97316', wave: true }], ['person', 0.7, 0.8, 1, { shirt: '#22c55e' }], ['pill', 0.5, 0.2, '1 … 128']] }, [['Numbers', '128 = 2⁷']], '⌊log₂ 128⌋ + 1', 'Guesses at most', 8, '', ['128 = 2⁷', '⌊log₂ 128⌋ = 7', '7 + 1 = 8 guesses']),
       ],
     },
   });
