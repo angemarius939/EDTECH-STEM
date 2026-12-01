@@ -8,7 +8,7 @@ CHP is developed by Research Analytics and AI Solutions (RAAS) as part of the ED
 
 ## What is inside
 
-1 000 interactive formulas, organised by class from Primary 6 to Senior 6 (140–148 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
+1 019 interactive formulas, organised by class from Primary 6 to Senior 6 (140–151 per class), each with a 2D lab and a 3D real-life view, a game inside every formula, a virtual chemistry lab with a periodic table and element mixer, a virtual physics lab with seven experiments, and five learning games. Learners pick their class on the home page and see the formulas for that year.
 
 | Class | Physics | Chemistry | Computing, AI & Mathematics |
 |---|---|---|---|
@@ -98,9 +98,10 @@ To publish it for schools, host these files on any static host (GitHub Pages, Ne
 | `more13.js`–`more16.js` | Library III: 125 new P6–S3 formulas |
 | `gen.js` | Compact builder that turns a short specification into a full formula page (steps, questions, prediction, uses, three examples) |
 | `more17.js`–`more23.js` | Library IV: 375 new formulas (S3 48, S4 64, S5 70, S6 62, P6 43, S1 44, S2 44) |
-| `tr-p6.js`, `tr-p6b.js`, `tr-s1.js`–`tr-s6.js` | Draft French and Kinyarwanda titles and summaries for all 1 000 formulas, marked “draft translation” until teachers approve them in Review |
+| `tr-p6.js`, `tr-p6b.js`, `tr-s1.js`–`tr-s6.js`, `tr-ai.js` | Draft French and Kinyarwanda titles and summaries for all 1 019 formulas, marked “draft translation” until teachers approve them in Review |
 | `scenes3d-all.js` | 3D real-life view for every formula: a setting world, a formula-specific 3D apparatus (circuit, pendulum, beakers, coins, atom, neural network, waves and more) driven by the sliders; every input of the formula is its own 3D object (ruler, weight, hourglass, coins, thermometer, battery…) feeding a result object under the formula written in 3D, with a colour scheme unique to each formula |
 | `teach.js` | “Step by step” teaching guide on every formula (the first tab): 1 the situation, 2 the numbers (what we know plus a pattern table), 3 why it matters here, 4 understand every character — every letter, number, word and symbol with how to say it, what it means and its value in the example, 5 your task solved step by step with the numbers substituted, 6 what to understand and common mistakes, 7 practice with hidden answers, and the three questions to ask before using any formula. Hand-written guides (in `teach.js` and `teach2.js`) for sequences, binary search, speed, density, Pythagoras, simple and compound interest, Ohm’s law, the mole and percentage change |
+| `more24.js` | 19 more AI formulas (S5–S6): logistic regression (probability, odds and log-odds, a learning step), Naive Bayes (Bayes’ theorem, a two-word spam filter, Laplace smoothing), support vector machines (margin width, decision and distance, hinge loss, RBF kernel), a random-forest majority vote, a k-nearest-neighbour vote, the false positive rate, and **AI ethics and bias** (approval gap between groups, the 80 % disparate impact rule, equal opportunity, representation in training data, the carbon footprint of training, and privacy re-identification risk) |
 | `physlearn.js` | Physics learning tools on every physics formula: **🎯 Challenge** tab (a real-life mission at three levels — reach a target value with some sliders locked 🔒 or limited ⛔, predict the direction first, live “too high / too low” meter, 1–3 stars for fewer moves, explain your strategy); **📓 Lab notebook** tab (record readings from the simulation, fair-test warning when more than one slider changes, choose the x-axis and plot it as x, x², √x, 1/x, sin x or cos x, best-fit line with gradient, intercept and R² and what they mean, CSV download); **🖨️ printable worksheets** (character table, worked example, practice questions, a challenge and a separate answer key) from the Challenge tab and for any homework in “Homework and projects” |
 | `homework.js` | Homework and real-life project assignments: teachers set practice-question homework on chosen formulas or a real-life project for a class with a due date and instructions, then see every submission (answers, scores, students’ explanations and project results). Students see “My homework”, answer the questions, explain the symbols in their own words, or do the project and press “Submit to my teacher”. Also the **translation review queue** (`#trreview`) where teachers check the draft French and Kinyarwanda titles and summaries ten at a time and approve them |
 | `i18n2.js` | French and Kinyarwanda interface text for the Step by step guide, the projects, homework and translation review |
@@ -136,7 +137,7 @@ CHP.register({
 
 ## Roadmap
 
-- Teacher review of the draft French and Kinyarwanda translations (all 1 000 formulas have drafts) in the Translation review screen
+- Teacher review of the draft French and Kinyarwanda translations (all 1 019 formulas have drafts) in the Translation review screen
 - Full translation of the Step by step guide content and project texts (the interface around them is translated)
 - Biology modules and more primary-level activities (P4–P5)
 
