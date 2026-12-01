@@ -785,3 +785,14 @@ header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, v
 .trtr label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .trtr input, .trtr textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); }
 @media (max-width: 760px) { .trrow { grid-template-columns: 1fr; } }
+
+/* physics challenge + notebook */
+.crules { margin: 6px 0; padding-left: 4px; list-style: none; } .crules li { margin: 4px 0; }
+.ctrl.locked { opacity: .55; } .ctrl.locked::after { content: '🔒 locked'; font-size: 12px; color: var(--muted); }
+.ctrl.capped::after { content: '⛔ limited'; font-size: 12px; color: #b45309; }
+.cmeter .cbar { height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; } .cmeter .cbar span { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }
+.cstars { color: #f59e0b; letter-spacing: 2px; } select.need { outline: 2px solid #ef4444; }
+.nbcv { width: 100%; height: 300px; display: block; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.aform.inline { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; } .aform.inline label { display: flex; flex-direction: column; font-size: 13px; gap: 3px; }
+.aform.inline select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.phchal .pc span, .nb .pc span { display: block; font-size: 14px; } .crules li { display: block; }

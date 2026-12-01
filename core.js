@@ -325,6 +325,8 @@
         <section class="panel learnpanel" aria-label="Learn more about ${m.title}">
           <div class="tabs" role="tablist">
             ${CHP.renderGuide ? '<button role="tab" aria-selected="true" data-tab="guide">Step by step</button>' : ''}
+            ${CHP.renderChallenge && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="challenge">🎯 Challenge</button>' : ''}
+            ${CHP.renderNotebook && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="notebook">📓 Lab notebook</button>' : ''}
             ${LN ? `<button role="tab" aria-selected="${CHP.renderGuide ? 'false' : 'true'}" data-tab="why">Understand</button>` : ''}
             <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
@@ -425,19 +427,24 @@
     const out = cur.m.live(cur.p, cur.st);
     CHP.lastOut = out;
     if (CHP.onRefresh) { try { CHP.onRefresh(out); } catch (e) { /* game hook */ } }
+    (CHP.refreshHooks || []).forEach((h) => { try { h(out, cur); } catch (e) { /* hook */ } });
     document.getElementById('results').innerHTML = out.results.map((r) => `<div class="res"><small>${r[0]}</small><b>${typeof r[1] === 'number' ? U.fmt(r[1]) : r[1]}</b><i>${r[2] || ''}</i></div>`).join('');
     document.getElementById('steps').innerHTML = out.steps.map((x) => `<div${x.startsWith('!') ? ' class="note"' : ''}>${x.replace(/^!/, '')}</div>`).join('');
   }
   CHP.refresh = refresh;
+  CHP.getCur = () => cur;
 
   function renderTab(tab) {
     const { m } = cur;
     const pane = document.getElementById('pane');
     cur.story = null;
     CHP.stopGame();
+    if (CHP.stopChallenge) CHP.stopChallenge();
     if (tab === 'game' && CHP.renderGame) { CHP.renderGame(pane, cur); return; }
     if (tab === 'lab' && CHP.renderPractical) { CHP.renderPractical(pane, cur); return; }
     if (tab === 'guide' && CHP.renderGuide) { CHP.renderGuide(pane, cur); return; }
+    if (tab === 'challenge' && CHP.renderChallenge) { CHP.renderChallenge(pane, cur); return; }
+    if (tab === 'notebook' && CHP.renderNotebook) { CHP.renderNotebook(pane, cur); return; }
     if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }
     if (tab === 'real') {

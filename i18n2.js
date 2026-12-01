@@ -3,6 +3,19 @@
   'use strict';
   if (!CHP.addTr) return;
   const E = [
+    // physics challenge, notebook, worksheet
+    ['🎯 Challenge', '🎯 Défi', '🎯 Igerageza'], ['📓 Lab notebook', '📓 Cahier de laboratoire', '📓 Ikayi ya laboratwari'],
+    ['🔄 New mission', '🔄 Nouvelle mission', '🔄 Inshingano nshya'], ['▶ Start the mission', '▶ Commencer la mission', '▶ Tangira inshingano'],
+    ['Easy', 'Facile', 'Byoroshye'], ['Medium', 'Moyen', 'Biringaniye'], ['Hard', 'Difficile', 'Bikomeye'],
+    ['— choose —', '— choisir —', '— hitamo —'], ['Up', 'Monter', 'Kuzamura'], ['Down', 'Descendre', 'Kumanura'],
+    ['Next level →', 'Niveau suivant →', 'Urwego rukurikira →'], ['🔄 Another mission', '🔄 Une autre mission', '🔄 Indi nshingano'],
+    ['🖨️ Print a worksheet for this formula', '🖨️ Imprimer une fiche d’exercices pour cette formule', '🖨️ Sohora urupapuro rw’imyitozo rw’iyi formule'],
+    ['● Record reading', '● Enregistrer la mesure', '● Andika igipimo'], ['↩ Delete last', '↩ Supprimer la dernière', '↩ Siba icya nyuma'],
+    ['Clear all', 'Tout effacer', 'Siba byose'], ['⬇ Download CSV', '⬇ Télécharger le CSV', '⬇ Kuramo CSV'],
+    ['y-axis', 'axe des y', 'umurongo wa y'], ['x-axis', 'axe des x', 'umurongo wa x'], ['Plot x as', 'Tracer x comme', 'Shushanya x nka'],
+    ['Gradient (slope)', 'Pente', 'Ubuhaname (slope)'], ['Intercept (where it crosses the y-axis)', 'Ordonnée à l’origine (où la droite coupe l’axe des y)', 'Aho umurongo ukata umurongo wa y'],
+    ['How straight (R², 1 = perfect)', 'Alignement (R², 1 = parfait)', 'Uko ugororotse (R², 1 = neza neza)'],
+    ['Print worksheet', 'Imprimer la fiche', 'Sohora urupapuro'],
     // guide
     ['Step by step', 'Pas à pas', 'Intambwe ku yindi'],
     ['Learn this formula step by step: start from a real situation, find the numbers, understand every character, then solve it yourself.', 'Apprends cette formule pas à pas : pars d’une situation réelle, trouve les nombres, comprends chaque caractère, puis résous toi-même.', 'Iga iyi formule intambwe ku yindi: tangira ku kibazo cyo mu buzima, ushake imibare, usobanukirwe buri kimenyetso, hanyuma ubikemure wenyine.'],
