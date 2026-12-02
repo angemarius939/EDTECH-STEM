@@ -131,7 +131,9 @@
     computing: { name: 'Computing, AI & Mathematics', cls: 'comp', blurb: 'How machines learn, probability and growth' },
   };
   CHP.SUBJECTS = SUBJECTS;
-  const YEARS = [['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
+  const subjName = (m) => (/^SET\b/.test(m.topic || '') ? 'SET (Science and Elementary Technology)' : SUBJECTS[m.subject].name);
+  CHP.subjName = subjName;
+  const YEARS = [['P4', 'Primary 4'], ['P5', 'Primary 5'], ['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
   CHP.YEARS = YEARS;
   const yearName = (y) => (YEARS.find((x) => x[0] === y) || [y, y])[1];
   const yIdx = (y) => YEARS.findIndex((x) => x[0] === y);
@@ -208,10 +210,10 @@
       </div>
       <div class="wrap stats">
         <div><b>${CHP.modules.length}</b><span>interactive formulas</span></div>
-        <div><b>7</b><span>classes, P6 to S6</span></div>
+        <div><b>${YEARS.length}</b><span>classes, P4 to S6</span></div>
         <div><b>3D</b><span>view for every formula</span></div>
         <div><b>3</b><span>virtual labs</span></div>
-        <div><b>12</b><span>real-life projects</span></div>
+        <div><b>${(CHP.PROJECTS || []).length || 100}</b><span>real-life projects</span></div>
         <div><b>3</b><span>languages</span></div>
       </div>
     </section>
@@ -238,10 +240,10 @@
     </nav>
     <div class="wrap toolbar" role="toolbar" aria-label="Filter formulas">
       <button class="chip" data-f="all" aria-pressed="${filter === 'all'}">All subjects</button>
-      ${Object.keys(SUBJECTS).map((k) => `<button class="chip ${SUBJECTS[k].cls}" data-f="${k}" aria-pressed="${filter === k}"><span class="dot"></span>${SUBJECTS[k].name}</button>`).join('')}
+      ${Object.keys(SUBJECTS).map((k) => `<button class="chip ${SUBJECTS[k].cls}" data-f="${k}" aria-pressed="${filter === k}"><span class="dot"></span>${SUBJECTS[k].name}</button>`).join('')}${CHP.isClimate ? `<button class="chip climate" data-f="climate" aria-pressed="${filter === 'climate'}">🌍 Climate</button>` : ''}
       <input class="search" id="search" type="search" placeholder="Search, e.g. pressure, circle, binary" value="${query.replace(/"/g, '&quot;')}" aria-label="Search formulas">
     </div>
-    <main class="wrap" id="list"></main>` : `<section class="wrap gate" id="years"><div class="panel"><h2>Sign in to open the formulas</h2><p class="muted-p">Create a free student or teacher account. Students see the formulas for their class, the class before and the class after; teachers see every class and get classroom tools.</p><div class="cta"><a class="btn primary big" href="#account">Sign in or create an account →</a></div></div></section>`}
+    <main class="wrap" id="list"></main>` : `<section class="wrap gate" id="years"><div class="panel"><h2>Sign in to open the formulas</h2><p class="muted-p">Create a free student or teacher account. Students see the formulas for their class, every earlier class and the next class; teachers see every class and get classroom tools.</p><div class="cta"><a class="btn primary big" href="#account">Sign in or create an account →</a></div></div></section>`}
     <footer class="wrap">CHP Learning Lab · Chemistry, Physics, Computing &amp; Mathematics · Research Analytics and AI Solutions (RAAS). Simulations support, and do not replace, teacher-led lessons and hands-on practical work. Figures marked “illustrative” are for learning only.</footer>`;
     if (!signedIn) return;
     renderList();
@@ -257,12 +259,14 @@
     const q = query.trim().toLowerCase();
     const list = document.getElementById('list');
     // a search looks across every class; otherwise show the chosen class
-    const ms = ordered().filter((m) => okYear(m) && (q ? true : inYear(m)) && (filter === 'all' || m.subject === filter) && matches(m, q));
+    const ms = ordered().filter((m) => okYear(m) && (q ? true : inYear(m)) && (filter === 'all' || (filter === 'climate' ? CHP.isClimate(m) : m.subject === filter)) && matches(m, q));
     let html = '';
     const groups = q || year === 'all' ? YEARS.map(([k, n]) => [n, ms.filter((m) => m.year === k), '']) : Object.keys(SUBJECTS).map((k) => [SUBJECTS[k].name, ms.filter((m) => m.subject === k), SUBJECTS[k].cls]);
+    const myY = CHP.db && CHP.db.profile && CHP.db.profile.role === 'student' ? CHP.db.profile.year : null;
+    const tagY = (n) => { if (!myY) return ''; const k = (YEARS.find((y) => y[1] === n) || [])[0]; if (!k) return ''; const d = yIdx(k) - yIdx(myY); return d === 0 ? ' <small class="ytag me">Your class</small>' : d < 0 ? ' <small class="ytag rev">Revision</small>' : ' <small class="ytag next">Look ahead</small>'; };
     groups.forEach(([name, items, cls]) => {
       if (!items.length) return;
-      html += `<div class="${cls}"><div class="section-h"><h2>${name}</h2><span>${items.length} formula${items.length > 1 ? 's' : ''}</span></div><div class="grid">${items.map(cardHTML).join('')}</div></div>`;
+      html += `<div class="${cls}"><div class="section-h"><h2>${name}${tagY(name)}</h2><span>${items.length} formula${items.length > 1 ? 's' : ''}</span></div><div class="grid">${items.map(cardHTML).join('')}</div></div>`;
     });
     list.innerHTML = html || `<p class="empty">No formula matches “${q}”. Try a word such as “energy”, “area” or “acid”.</p>`;
     list.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => go('m-' + b.dataset.open)));
@@ -274,7 +278,7 @@
     return U.fmt(v, 4) + (pr.unit ? ' ' + pr.unit : '');
   }
   function openModule(m) {
-    if (!okYear(m)) { app.innerHTML = `<div class="wrap mhead"><div><h1>${m.title}</h1><p class="inwords">This formula is for ${yearName(m.year)}. Students can open formulas for their own class, the class before and the class after. Ask your teacher if you need it.</p><p><a class="btn primary" href="#home">Back to my formulas</a></p></div></div>`; return; }
+    if (!okYear(m)) { app.innerHTML = `<div class="wrap mhead"><div><h1>${m.title}</h1><p class="inwords">This formula is for ${yearName(m.year)}. Students can open formulas for their own class, every earlier class and the next class. Ask your teacher if you need it.</p><p><a class="btn primary" href="#home">Back to my formulas</a></p></div></div>`; return; }
     CHP.currentModule = m;
     const s = SUBJECTS[m.subject];
     const list = ordered().filter((x) => x.year === m.year);
@@ -284,15 +288,15 @@
     const LN = (CHP.LEARN || {})[m.id];
     app.innerHTML = `
     <div class="${s.cls}" id="mod">
-      <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${yearName(m.year)}</span><span>/</span><span>${s.name}</span><span>/</span><span>${m.topic}</span></div>
+      <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>${yearName(m.year)}</span><span>/</span><span>${subjName(m)}</span><span>/</span><span>${m.topic}</span></div>
       <div class="wrap mhead">
-        <div><div class="tag">${yearName(m.year)} · ${s.name}</div><h1>${m.title}</h1>${LN ? `<p class="inwords"><b>In plain words:</b> ${LN.words}</p>` : ''}</div>
+        <div><div class="tag">${yearName(m.year)} · ${subjName(m)}</div><h1>${m.title}</h1>${LN ? `<p class="inwords"><b>In plain words:</b> ${LN.words}</p>` : ''}</div>
         <div class="mnav"><button class="btn" data-go="${prev.id}" aria-label="Previous formula">← Previous</button><button class="btn" data-go="${next.id}" aria-label="Next formula">Next →</button></div>
       </div>
       <div class="wrap studio">
         <nav class="flist" aria-label="${yearName(m.year)} formulas">
           <div class="flist-h">${yearName(m.year)} formulas</div>
-          ${list.map((x, i) => `<button class="fitem ${SUBJECTS[x.subject].cls}${x === m ? ' on' : ''}" data-go="${x.id}" ${x === m ? 'aria-current="page"' : ''}><span class="fi-n">${String(i + 1).padStart(2, '0')}</span><span class="fi-t"><b>${x.title}</b><small>${SUBJECTS[x.subject].name}${done[x.id] ? ' · ✓' : ''}</small></span></button>`).join('')}
+          ${list.map((x, i) => `<button class="fitem ${SUBJECTS[x.subject].cls}${x === m ? ' on' : ''}" data-go="${x.id}" ${x === m ? 'aria-current="page"' : ''}><span class="fi-n">${String(i + 1).padStart(2, '0')}</span><span class="fi-t"><b>${x.title}</b><small>${/^SET\b/.test(x.topic) ? 'SET' : SUBJECTS[x.subject].name}${done[x.id] ? ' · ✓' : ''}</small></span></button>`).join('')}
         </nav>
         <div class="panel stagecol">
           <div class="stage">
@@ -324,11 +328,12 @@
         </div>
         <section class="panel learnpanel" aria-label="Learn more about ${m.title}">
           <div class="tabs" role="tablist">
+            ${CHP.renderCartoon ? '<button role="tab" aria-selected="false" data-tab="cartoon">🎬 Cartoon</button>' : ''}
             ${CHP.renderGuide ? '<button role="tab" aria-selected="true" data-tab="guide">Step by step</button>' : ''}
             ${CHP.renderChallenge && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="challenge">🎯 Challenge</button>' : ''}
             ${CHP.renderNotebook && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="notebook">📓 Lab notebook</button>' : ''}
             ${LN ? `<button role="tab" aria-selected="${CHP.renderGuide ? 'false' : 'true'}" data-tab="why">Understand</button>` : ''}
-            <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN ? ' · 3 examples' : ''}</button>
+            <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN && LN.ex ? ' · ' + LN.ex.length + ' examples' : ''}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
             <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
             ${CHP.renderPractical ? '<button role="tab" aria-selected="false" data-tab="lab">No-lab practical</button>' : ''}
@@ -392,7 +397,8 @@
       app.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
       renderTab(b.dataset.tab);
     }));
-    renderTab(CHP.renderGuide ? 'guide' : LN ? 'why' : 'real');
+    const kidBtn = CHP.renderCartoon && /^P[45]$/.test(m.year) ? app.querySelector('[data-tab="cartoon"]') : null;
+    if (kidBtn) kidBtn.click(); else renderTab(CHP.renderGuide ? 'guide' : LN ? 'why' : 'real');
 
     if (m.init) m.init(st, p);
     sizeCanvas();
@@ -440,10 +446,12 @@
     cur.story = null;
     CHP.stopGame();
     if (CHP.stopChallenge) CHP.stopChallenge();
+    if (CHP.stopCartoon) CHP.stopCartoon();
     if (tab === 'game' && CHP.renderGame) { CHP.renderGame(pane, cur); return; }
     if (tab === 'lab' && CHP.renderPractical) { CHP.renderPractical(pane, cur); return; }
     if (tab === 'guide' && CHP.renderGuide) { CHP.renderGuide(pane, cur); return; }
     if (tab === 'challenge' && CHP.renderChallenge) { CHP.renderChallenge(pane, cur); return; }
+    if (tab === 'cartoon' && CHP.renderCartoon) { CHP.renderCartoon(pane, cur); return; }
     if (tab === 'notebook' && CHP.renderNotebook) { CHP.renderNotebook(pane, cur); return; }
     if (tab === 'why') { renderWhy(pane); return; }
     if (tab === 'real' && ((CHP.STORIES && CHP.STORIES[m.id]) || (CHP.LEARN && CHP.LEARN[m.id]))) { renderStory(pane); return; }

@@ -247,7 +247,7 @@
     app.innerHTML = `
       <div class="phys" id="physlab">
         <div class="wrap crumbs"><button data-home>All formulas</button><span>/</span><span>Physics lab</span></div>
-        <div class="wrap mhead"><div><div class="tag">Virtual laboratory · P6–S6 physics</div><h1>Physics lab</h1>
+        <div class="wrap mhead"><div><div class="tag">Virtual laboratory · P4–S6 physics</div><h1>Physics lab</h1>
           <p class="inwords">Choose an experiment, change the settings, take real readings and let the lab draw your graph. Every experiment also shows how to do it at home with everyday things — no laboratory needed.</p></div>
           <div class="mnav"><a class="btn primary" href="#physprojects">Real-life projects</a><a class="btn" href="#lab">Chemistry lab</a></div></div>
         <div class="wrap expnav" role="tablist" aria-label="Experiments">${EXPS.map((e) => `<button class="expchip" role="tab" data-exp="${e.id}" aria-selected="${e.id === E.id}"><span class="expi">${e.icon}</span><b>${e.name}</b><small>${e.topic} · ${e.level}</small></button>`).join('')}</div>

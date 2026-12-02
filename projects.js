@@ -258,8 +258,8 @@
   const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const badge = (s) => (s >= 90 ? ['🥇', 'Gold'] : s >= 70 ? ['🥈', 'Silver'] : s >= 50 ? ['🥉', 'Bronze'] : ['🔁', 'Keep trying']);
   const band = (s) => (s >= 80 ? 2 : s >= 50 ? 1 : 0);
-  const LEVELS = [['all', 'All classes'], ['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
-  const ORDER = ['P6', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+  const LEVELS = [['all', 'All classes'], ['P4', 'Primary 4'], ['P5', 'Primary 5'], ['P6', 'Primary 6'], ['S1', 'Senior 1'], ['S2', 'Senior 2'], ['S3', 'Senior 3'], ['S4', 'Senior 4'], ['S5', 'Senior 5'], ['S6', 'Senior 6']];
+  const ORDER = ['P4', 'P5', 'P6', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
   const fits = (lv, want) => { if (want === 'all') return true; const m = lv.split(/[–-]/); const a = ORDER.indexOf(m[0].trim()), b = ORDER.indexOf((m[1] || m[0]).trim()), w = ORDER.indexOf(want); return w >= a && w <= b; };
   let filt = { lv: 'all', q: '' };
   try { const y = CHP.db && CHP.db.profile && CHP.db.profile.year; if (y && ORDER.includes(y)) filt.lv = y; } catch (e) { /* none */ }

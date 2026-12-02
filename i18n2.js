@@ -3,6 +3,22 @@
   'use strict';
   if (!CHP.addTr) return;
   const E = [
+    // cartoon, explained simply, climate, teacher portal, quizzes
+    ['🎬 Cartoon', '🎬 Dessin animé', '🎬 Filime y’udukarito'], ['Story', 'Histoire', 'Inkuru'], ['⏸ Pause', '⏸ Pause', '⏸ Hagarara'], ['▶ Play', '▶ Lecture', '▶ Tangira'],
+    ['🔇 Voice off', '🔇 Voix coupée', '🔇 Ijwi rifunze'], ['🔊 Voice on', '🔊 Voix activée', '🔊 Ijwi rifunguye'], ['↺ Start again', '↺ Recommencer', '↺ Ongera utangire'],
+    ['Explained simply', 'Expliqué simplement', 'Bisobanuwe mu buryo bworoshye'], ['What is it about?', 'De quoi s’agit-il ?', 'Bivuga iki?'], ['Think of it like this', 'Imagine-le ainsi', 'Bitekereze utya'],
+    ['What goes in', 'Ce qui entre', 'Ibyinjira'], ['What comes out', 'Ce qui sort', 'Ibisohoka'], ['How the answer changes', 'Comment la réponse change', 'Uko igisubizo gihinduka'], ['Why it matters', 'Pourquoi c’est important', 'Impamvu ari ingenzi'],
+    ['🌍 Climate', '🌍 Climat', '🌍 Ikirere'], ['Your class', 'Ta classe', 'Ishuri ryawe'], ['Revision', 'Révision', 'Gusubiramo'], ['Look ahead', 'Pour aller plus loin', 'Reba imbere'],
+    ['Overview', 'Vue d’ensemble', 'Incamake'], ['Classes', 'Classes', 'Amashuri'], ['Analytics', 'Analyses', 'Isesengura'], ['Lesson planner', 'Planificateur de leçons', 'Gutegura amasomo'],
+    ['Gradebook', 'Carnet de notes', 'Igitabo cy’amanota'], ['Quizzes', 'Quiz', 'Ibibazo by’isuzuma'], ['Messages', 'Messages', 'Ubutumwa'], ['More tools', 'Autres outils', 'Ibindi bikoresho'],
+    ['Class analytics', 'Analyses de la classe', 'Isesengura ry’ishuri'], ['Export CSV', 'Exporter en CSV', 'Kuramo CSV'], ['Report cards', 'Bulletins', 'Indangamanota'], ['New quiz', 'Nouveau quiz', 'Isuzuma rishya'],
+    ['Publish to the class', 'Publier pour la classe', 'Ohereza ku ishuri'], ['Quizzes and news', 'Quiz et nouvelles', 'Isuzuma n’amakuru'], ['News from your teachers', 'Nouvelles de tes enseignants', 'Amakuru avuye ku barimu bawe'],
+    ['Hand in', 'Rendre', 'Tanga'], ['Your score', 'Ton score', 'Amanota yawe'], ['Start', 'Commencer', 'Tangira'], ['Try again', 'Réessayer', 'Ongera ugerageze'],
+    ['This week', 'Cette semaine', 'Iki cyumweru'], ['Print week', 'Imprimer la semaine', 'Sohora icyumweru'], ['New lesson', 'Nouvelle leçon', 'Isomo rishya'], ['Edit lesson', 'Modifier la leçon', 'Hindura isomo'],
+    ['Save', 'Enregistrer', 'Bika'], ['Close', 'Fermer', 'Funga'], ['Set as homework', 'Donner en devoir', 'Tanga nk’umukoro'], ['Present', 'Présenter', 'Erekana'], ['Worksheet', 'Fiche d’exercices', 'Urupapuro rw’imyitozo'],
+    ['Monday', 'Lundi', 'Ku wa Mbere'], ['Tuesday', 'Mardi', 'Ku wa Kabiri'], ['Wednesday', 'Mercredi', 'Ku wa Gatatu'], ['Thursday', 'Jeudi', 'Ku wa Kane'], ['Friday', 'Vendredi', 'Ku wa Gatanu'],
+    ['Students', 'Élèves', 'Abanyeshuri'], ['Student', 'Élève', 'Umunyeshuri'], ['Average', 'Moyenne', 'Impuzandengo'], ['Class average', 'Moyenne de la classe', 'Impuzandengo y’ishuri'],
+    ['On track', 'En bonne voie', 'Biri mu murongo'], ['Needs help', 'A besoin d’aide', 'Akeneye ubufasha'], ['Not started', 'Pas commencé', 'Ntaratangira'], ['Send', 'Envoyer', 'Ohereza'], ['New message', 'Nouveau message', 'Ubutumwa bushya'],
     // physics challenge, notebook, worksheet
     ['🎯 Challenge', '🎯 Défi', '🎯 Igerageza'], ['📓 Lab notebook', '📓 Cahier de laboratoire', '📓 Ikayi ya laboratwari'],
     ['🔄 New mission', '🔄 Nouvelle mission', '🔄 Inshingano nshya'], ['▶ Start the mission', '▶ Commencer la mission', '▶ Tangira inshingano'],

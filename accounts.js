@@ -9,7 +9,7 @@
   const yname = (y) => (CHP.YEARS.find((x) => x[0] === y) || [y, y])[1];
 
   /* ---------- which classes a student may open: own year, the year before and the year after ---------- */
-  CHP.allowedYears = () => { const p = DB.profile; if (!p || p.role !== 'student' || !p.year) return null; const i = YEARS.indexOf(p.year); return YEARS.slice(Math.max(0, i - 1), i + 2); };
+  CHP.allowedYears = () => { const p = DB.profile; if (!p || p.role !== 'student' || !p.year) return null; const i = YEARS.indexOf(p.year); return YEARS.slice(0, i + 2); };
   CHP.onDone = (mid, ok) => { if (DB.isStudent()) DB.recordProgress(mid, ok !== false).catch(() => {}); };
 
   /* ---------- header: account button, mode banner ---------- */
@@ -31,7 +31,7 @@
     await DB.ready;
     if (DB.profile) { location.hash = DB.isTeacher() ? '#teacher' : '#student'; return; }
     page(app, T('Account'), `
-      <div class="wrap mhead"><div><div class="tag">CHP Learning Lab</div><h1>${T('Welcome')}</h1><p class="inwords">${T('Create a free account as a student or a teacher. Students see the formulas for their class, the class before and the class after. Teachers create classes, build lessons, write new formulas and review modules.')}</p></div></div>
+      <div class="wrap mhead"><div><div class="tag">CHP Learning Lab</div><h1>${T('Welcome')}</h1><p class="inwords">${T('Create a free account as a student or a teacher. Students see the formulas for their class, every earlier class and the next class. Teachers create classes, build lessons, write new formulas and review modules.')}</p></div></div>
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Sign in')}</div>
           <form id="fin" class="aform"><label>${T('Username')}<input name="u" required autocomplete="username"></label><label>${T('Password')}<input name="p" type="password" required autocomplete="current-password"></label><button class="btn primary">${T('Sign in')}</button><p class="aflash" id="fin-m"></p></form></section>
@@ -59,7 +59,7 @@
     const p = DB.profile, yrs = CHP.allowedYears();
     page(app, T('My learning'), `
       <div class="wrap mhead"><div><div class="tag">🎒 ${T('Student')} · ${yname(p.year)}</div><h1>${T('Hello')}, ${esc(p.full_name.split(' ')[0])}</h1><p class="inwords">${T('You can open formulas for')} <b>${yrs.map(yname).join(', ')}</b>.</p></div>
-        <div class="mnav"><a class="btn primary" href="#homework">📝 ${T('My homework')}</a><a class="btn" href="#home">${T('Open my formulas')}</a><a class="btn" href="#tutor">${T('Ask the tutor')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
+        <div class="mnav"><a class="btn primary" href="#homework">📝 ${T('My homework')}</a><a class="btn" href="#quizzes">📋 ${T('Quizzes and news')}</a><a class="btn" href="#home">${T('Open my formulas')}</a><a class="btn" href="#tutor">${T('Ask the tutor')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Join a class')}</div><form id="fj" class="aform inline"><input name="c" placeholder="${T('Class code, e.g. K7P2QX')}" required maxlength="8" style="text-transform:uppercase"><button class="btn primary">${T('Join')}</button></form><p class="aflash" id="fj-m"></p><div id="mycls" class="muted-p">…</div>
           <div class="sub-h" style="margin-top:14px">${T('Change my class')}</div><form id="fy" class="aform inline"><select name="y">${YEARS.map((y) => `<option value="${y}" ${y === p.year ? 'selected' : ''}>${yname(y)}</option>`).join('')}</select><button class="btn">${T('Save')}</button></form></section>

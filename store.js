@@ -13,7 +13,7 @@
   /* ---------------- local (device-only) backend ---------------- */
   const LK = 'chp:db';
   const L = {
-    load() { try { return Object.assign({ users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], assignments: [], submissions: [], session: null }, JSON.parse(localStorage.getItem(LK) || '{}')); } catch (e) { return { users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], session: null }; } },
+    load() { try { return Object.assign({ users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], assignments: [], submissions: [], posts: [], responses: [], session: null }, JSON.parse(localStorage.getItem(LK) || '{}')); } catch (e) { return { users: [], classes: [], members: [], progress: [], lessons: [], formulas: [], reviews: [], translations: [], session: null }; } },
     save(d) { try { localStorage.setItem(LK, JSON.stringify(d)); } catch (e) { /* storage full or blocked */ } },
   };
   const hash = (s) => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -50,11 +50,18 @@
     async submitWork(aid, item, score, answer, reflection) { const d = L.load(); d.submissions = d.submissions.filter((x) => !(x.assignment_id === aid && x.student_id === DB.profile.id && x.item_id === item)); d.submissions.push({ id: uid(), assignment_id: aid, student_id: DB.profile.id, student_name: DB.profile.full_name, item_id: item, score, answer, reflection, created_at: new Date().toISOString() }); L.save(d); },
     async mySubmissions() { const d = L.load(); return d.submissions.filter((x) => x.student_id === DB.profile.id); },
     async assignmentSubmissions(aid) { const d = L.load(); return d.submissions.filter((x) => x.assignment_id === aid); },
+    async savePost(o) { const d = L.load(); d.posts = d.posts || []; if (o.id) Object.assign(d.posts.find((x) => x.id === o.id), o); else d.posts.push(Object.assign({ id: uid(), teacher_id: DB.profile.id, created_at: new Date().toISOString() }, o)); L.save(d); },
+    async deletePost(id) { const d = L.load(); d.posts = (d.posts || []).filter((x) => x.id !== id); d.responses = (d.responses || []).filter((x) => x.post_id !== id); L.save(d); },
+    async posts() { const d = L.load(), me = DB.profile; if (!me) return []; const all = (d.posts || []).slice().reverse(); if (me.role === 'teacher') return all.filter((x) => x.teacher_id === me.id); const cids = d.members.filter((m) => m.student_id === me.id).map((m) => m.class_id); return all.filter((x) => x.kind !== 'plan' && cids.includes(x.class_id)); },
+    async submitResponse(pid, score, data) { const d = L.load(); d.responses = (d.responses || []).filter((x) => !(x.post_id === pid && x.student_id === DB.profile.id)); d.responses.push({ id: uid(), post_id: pid, student_id: DB.profile.id, student_name: DB.profile.full_name, score, data, created_at: new Date().toISOString() }); L.save(d); },
+    async myResponses() { const d = L.load(); return (d.responses || []).filter((x) => x.student_id === DB.profile.id); },
+    async postResponses(pid) { const d = L.load(); return (d.responses || []).filter((x) => x.post_id === pid); },
   };
 
   /* ---------------- Supabase backend ---------------- */
   let sb = null;
   const need = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
+  const need2 = (r) => { if (r.error) throw new Error(/does not exist|schema cache|relation/i.test(r.error.message) ? 'The planner, quizzes and messages need one more database step: run supabase-teacher.sql in Supabase → SQL Editor.' : r.error.message); return r.data; };
   const cloud = {
     async init() {
       const s = need(await sb.auth.getSession());
@@ -97,11 +104,17 @@
     async submitWork(aid, item, score, answer, reflection) { need(await sb.from('submissions').upsert({ assignment_id: aid, student_id: DB.profile.id, student_name: DB.profile.full_name, item_id: item, score, answer, reflection, created_at: new Date().toISOString() }, { onConflict: 'assignment_id,student_id,item_id' })); },
     async mySubmissions() { return need(await sb.from('submissions').select('*').eq('student_id', DB.profile.id)); },
     async assignmentSubmissions(aid) { return need(await sb.from('submissions').select('*').eq('assignment_id', aid)); },
+    async savePost(o) { const row = { class_id: o.class_id || null, kind: o.kind, title: o.title, data: o.data || {} }; if (o.id) need2(await sb.from('class_posts').update(row).eq('id', o.id)); else need2(await sb.from('class_posts').insert(Object.assign({ teacher_id: DB.profile.id }, row))); },
+    async deletePost(id) { need2(await sb.from('class_posts').delete().eq('id', id)); },
+    async posts() { if (!DB.profile) return []; let q = sb.from('class_posts').select('*').order('created_at', { ascending: false }); if (DB.profile.role === 'teacher') q = q.eq('teacher_id', DB.profile.id); return need2(await q); },
+    async submitResponse(pid, score, data) { need2(await sb.from('post_responses').upsert({ post_id: pid, student_id: DB.profile.id, student_name: DB.profile.full_name, score, data, created_at: new Date().toISOString() }, { onConflict: 'post_id,student_id' })); },
+    async myResponses() { return need2(await sb.from('post_responses').select('*').eq('student_id', DB.profile.id)); },
+    async postResponses(pid) { return need2(await sb.from('post_responses').select('*').eq('post_id', pid)); },
   };
 
   /* ---------------- start ---------------- */
   const api = (DB.api = local);
-  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher', 'saveAssignment', 'deleteAssignment', 'assignments', 'submitWork', 'mySubmissions', 'assignmentSubmissions']
+  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher', 'saveAssignment', 'deleteAssignment', 'assignments', 'submitWork', 'mySubmissions', 'assignmentSubmissions', 'savePost', 'deletePost', 'posts', 'submitResponse', 'myResponses', 'postResponses']
     .forEach((k) => (DB[k] = (...a) => DB.api[k](...a)));
   DB.ready = (async () => {
     if (CFG.supabaseUrl && CFG.supabaseKey && window.supabase && window.supabase.createClient) {

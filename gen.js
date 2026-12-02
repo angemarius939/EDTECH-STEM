@@ -18,7 +18,7 @@
     const mid = Object.fromEntries(d.p.map((x) => [x[0], x[5]]));
     const pr = d.pr || (() => { const b = Object.assign({}, mid, { [d.p[0][0]]: Math.min(d.p[0][3], d.p[0][5] * 1.25 + d.p[0][4]) }); const a = d.c(mid), c = d.c(b); return [`If the ${label(d.p[0]).toLowerCase()} increases, the ${res[0].toLowerCase()}…`, ['increases', 'decreases', 'stays the same'], c > a ? 0 : c < a ? 1 : 2, `Move the ${label(d.p[0]).toLowerCase()} slider and watch.`]; })();
     const u = d.u || [[d.use1 || 'Real life', d.why], ['At school', 'Used in exercises and practicals for ' + d.y + '.'], ['Check', 'Try the slider limits and see if the answer stays sensible.']];
-    CHP.F({ id: d.id, s: d.s, t: d.t, y: d.y, title: d.title, sc: d.sc || 'school', f: d.f, sum: d.sum, p: d.p, o, st, q, tol: d.tol != null ? d.tol : 0.01, abs: d.abs, ok: d.ok, gen: d.gen,
-      pr, w: d.w || d.f, why: d.why, u, ex: d.ex });
+    CHP.F({ id: d.id, k: d.k ? d.title.toLowerCase() + ' ' + d.k : undefined, s: d.s, t: d.t, y: d.y, title: d.title, sc: d.sc || 'school', f: d.f, sum: d.sum, p: d.p, o, st, q, tol: d.tol != null ? d.tol : 0.01, abs: d.abs, ok: d.ok, gen: d.gen,
+      pr, w: d.words || d.w || d.f, an: d.an, how: d.how, mi: d.mi, why: d.why, u, ex: d.ex });
   };
 })();

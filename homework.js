@@ -47,7 +47,7 @@
     const year = () => { const o = F.cls.selectedOptions[0]; return o ? o.dataset.y : 'S1'; };
     const showSel = () => { const a = F.kind.value === 'project' ? [...chosenP].map((id) => 'proj-' + id) : [...chosenM].map((id) => 'hw-' + id); document.getElementById('asel').innerHTML = a.length ? `${T('Chosen')}: ${a.map((x) => `<span class="chip">${esc(itemTitle(x))}</span>`).join(' ')}` : T('Nothing chosen yet.'); };
     const listM = () => { const q = document.getElementById('aq').value.toLowerCase(), y = year(), i = YEARS.indexOf(y);
-      const mods = CHP.modules.filter((m) => { const j = YEARS.indexOf(m.year); return Math.abs(j - i) <= 1 && (!q || (m.title + ' ' + m.topic).toLowerCase().includes(q)); }).slice(0, 60);
+      const mods = CHP.modules.filter((m) => { const j = YEARS.indexOf(m.year); return j <= i + 1 && (!q || (m.title + ' ' + m.topic).toLowerCase().includes(q)); }).slice(0, 60);
       document.getElementById('alist').innerHTML = mods.map((m) => `<label class="pick"><input type="checkbox" data-m="${m.id}" ${chosenM.has(m.id) ? 'checked' : ''}> <b>${esc(m.title)}</b> <small>${m.year} · ${esc(m.topic)}</small></label>`).join('') || `<p class="muted-p">${T('No match.')}</p>`;
       document.querySelectorAll('[data-m]').forEach((c) => c.addEventListener('change', () => { if (c.checked) { if (chosenM.size >= 10) { c.checked = false; return; } chosenM.add(c.dataset.m); } else chosenM.delete(c.dataset.m); showSel(); })); };
     const listP = () => { const q = document.getElementById('pq').value.toLowerCase(), y = year();

@@ -6,7 +6,7 @@ create table if not exists public.profiles (
   role text not null check (role in ('student','teacher')),
   full_name text not null,
   username text unique,
-  year text check (year in ('P6','S1','S2','S3','S4','S5','S6')),
+  year text check (year in ('P4','P5','P6','S1','S2','S3','S4','S5','S6')),
   school text,
   subjects text,
   lang text default 'en',
