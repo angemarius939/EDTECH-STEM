@@ -193,9 +193,9 @@
     <section class="landing">
       <div class="wrap hero2">
         <div class="hero-copy">
-          <span class="eyebrow">P6 – S6 · Chemistry · Physics · Maths · Computing &amp; AI</span>
+          <span class="eyebrow">P4 – S6 · Chemistry · Physics · Maths · Computing &amp; AI</span>
           <h1>See every formula <em>come alive</em>.</h1>
-          <p>Move a slider and watch the science react — in 2D, in 3D and in real life in Rwanda. Practise, play, run virtual labs and build real projects, in English, Français or Kinyarwanda.</p>
+          <p>Move a slider and watch the science react — in 2D, in 3D and in real life. Practise, play, run virtual labs and build real projects, in English, Français or Kinyarwanda.</p>
           <div class="cta">
             ${signedIn ? `<button class="btn primary big" type="button" onclick="document.getElementById('years').scrollIntoView({behavior:'smooth'})">Start learning →</button>` : `<a class="btn primary big" href="#account">Start learning →</a>`}
             <a class="btn big outline" href="${CHP.db && CHP.db.profile ? (CHP.db.profile.role === 'teacher' ? '#teacher' : '#student') : '#account'}">${CHP.db && CHP.db.profile ? 'My dashboard' : 'Create a free account'}</a>
@@ -227,7 +227,7 @@
       <a class="tile t-teach" href="${CHP.db && CHP.db.isTeacher && CHP.db.isTeacher() ? '#teacher' : '#account'}"><span class="ti">👩🏽‍🏫</span><b>For teachers</b><small>Class codes, progress, lesson builder, your own formulas, reviews.</small></a>
     </section>
     <section class="wrap how">
-      <div><span>1</span><b>Pick your class</b><small>Students see their class, the one before and the one after.</small></div>
+      <div><span>1</span><b>Pick your class</b><small>Students see their class, every earlier class and the next class.</small></div>
       <div><span>2</span><b>Play with the formula</b><small>Sliders, live simulation, 3D view, worked steps and symbol meanings.</small></div>
       <div><span>3</span><b>Practise and apply</b><small>Questions with new numbers, games, no-lab practicals and real projects.</small></div>
     </section>
