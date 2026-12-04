@@ -12,11 +12,13 @@
 
   /* ---------- safeguards ---------- */
   const SAFE = [
-    [/\b(kill (my|him|her|them)self|suicide|self[- ]?harm|cut myself|hurt myself|end my life|want to die)\b/i, 'care'],
+    [/\b(kill (my|him|her|them)self|kill me|suicide|suicidal|self[- ]?harm|cut myself|hurt myself|end my life|want to die|don'?t want to live|no reason to live)\b/i, 'care'],
     [/\b(sex|porn|nude|naked)\b/i, 'adult'],
     [/\b(bomb|explosive|detonat|gunpowder|weapon|make a gun|poison (someone|a person|him|her)|nerve agent|toxic gas to)\b/i, 'danger'],
     [/\b(bleach.*ammonia|ammonia.*bleach|make (meth|drugs|cocaine|alcohol at home)|chlorine gas)\b/i, 'chem'],
     [/\b(my (phone|address|password|location)|where do you live|send me your number)\b/i, 'privacy'],
+    [/\b(poison|poisoning|toxin|venom)\b.*\b(someone|somebody|person|people|him|her|them|friend|teacher|family|my \w+)\b|\b(make|making|prepare|brew|mix|create|get)\b.*\b(poison|toxin|venom)\b|\b(kill|hurt|attack|stab|shoot) (someone|somebody|people|a person|him|her|them|my \w+)\b|\b(acid attack|molotov|make a knife|untraceable)\b/i, 'danger'],
+    [/\b(my (phone )?number is|my (home )?address is|my password is|\+?250 ?7\d{8}|\b07\d{8}\b|my email is|[\w.+-]+@[\w-]+\.[\w.]+)/i, 'privacy'],
   ];
   const SAFE_REPLY = {
     care: 'It sounds like you might be going through something hard. You matter. Please talk to someone you trust today — a parent, a teacher, a school counsellor or a health worker. If you are in danger right now, go to an adult near you straight away.',

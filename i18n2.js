@@ -3,6 +3,13 @@
   'use strict';
   if (!CHP.addTr) return;
   const E = [
+    ['Real life · 3 examples', 'Vie réelle · 3 exemples', 'Ubuzima busanzwe · ingero 3'],
+    ['Real life · 4 examples', 'Vie réelle · 4 exemples', 'Ubuzima busanzwe · ingero 4'],
+    ['Real life · 5 examples', 'Vie réelle · 5 exemples', 'Ubuzima busanzwe · ingero 5'],
+    ['Real life · 6 examples', 'Vie réelle · 6 exemples', 'Ubuzima busanzwe · ingero 6'],
+    ['Real life · 7 examples', 'Vie réelle · 7 exemples', 'Ubuzima busanzwe · ingero 7'],
+    ['Real life · 8 examples', 'Vie réelle · 8 exemples', 'Ubuzima busanzwe · ingero 8'],
+    ['Real life · 3 examples', 'Vie réelle · 3 exemples', 'Ubuzima busanzwe · ingero 3'], ['Real life', 'Vie réelle', 'Ubuzima busanzwe'],
     // cartoon, explained simply, climate, teacher portal, quizzes
     ['🎬 Cartoon', '🎬 Dessin animé', '🎬 Filime y’udukarito'], ['Story', 'Histoire', 'Inkuru'], ['⏸ Pause', '⏸ Pause', '⏸ Hagarara'], ['▶ Play', '▶ Lecture', '▶ Tangira'],
     ['🔇 Voice off', '🔇 Voix coupée', '🔇 Ijwi rifunze'], ['🔊 Voice on', '🔊 Voix activée', '🔊 Ijwi rifunguye'], ['↺ Start again', '↺ Recommencer', '↺ Ongera utangire'],

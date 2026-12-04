@@ -6,7 +6,7 @@
   const strip = (s) => String(s || '').replace(/<[^>]+>/g, '');
 
   /* add one example to any formula, computing the answer from the formula itself */
-  CHP.addExample = function (id, place, title, text, preset) {
+  CHP.addExample = function (id, place, title, text, preset, climate = true) {
     const m = CHP.modules.find((x) => x.id === id), L = CHP.LEARN && CHP.LEARN[id];
     if (!m || !L) return false;
     const p = {}; m.params.forEach((q) => (p[q.id] = q.value));
@@ -17,7 +17,7 @@
     const steps = (out.steps || []).filter((s) => !String(s).startsWith('!')).map(strip);
     const base = (L.ex || [])[0] || {};
     L.ex = L.ex || [];
-    L.ex.push({ place: '🌍 ' + place, title, text, scene: base.scene, given, formula: steps[0] || '', label: r[0], answer: r[1], unit: r[2] || '', steps, preset: p, climate: true });
+    L.ex.push({ place: climate ? '🌍 ' + place : place, title, text, scene: base.scene, given, formula: steps[0] || '', label: r[0], answer: r[1], unit: r[2] || '', steps, preset: p, climate: !!climate });
     return true;
   };
 
@@ -54,6 +54,20 @@
     ['compound-interest', 'Market', 'Climate: a green savings group for a biogas tank', '100 000 RWF saved at 8 % a year for 5 years, compounded yearly.', { P: 100000, r: 8, n: 1, t: 5 }],
   ];
   CHP.CLIMATE_ADDED = C.filter(([id, pl, ti, tx, pr]) => CHP.addExample(id, pl, ti, tx, pr)).length;
+
+
+  /* more everyday Rwandan examples (not climate) */
+  const LOCAL = [
+    ['p4-fraction-of', 'Farm', 'Sharing cassava roots', 'A farmer digs 24 cassava roots and gives ¾ of them to the cooperative.', { a: 24, top: 3, bot: 4 }],
+    ['p4-count-squares', 'Farm', 'Cassava cuttings in a field', 'Cassava cuttings planted in 15 rows of 20.', { r: 15, c: 20 }],
+    ['p5-crop-yield', 'Farm', 'Cassava harvest', 'A quarter-hectare of cassava gives about 10 000 kg per hectare.', { a: 0.25, y: 10000 }],
+    ['p4-profit', 'Market', 'Selling cassava flour', 'A bag of cassava flour bought for 9 000 RWF is sold for 11 500 RWF.', { s: 11500, b: 9000 }],
+    ['percent-of', 'Market', 'Mobile money fee', 'Sending 20 000 RWF by mobile money with a 1 % fee.', { r: 1, N: 20000 }],
+    ['p5-percent-of', 'Phone', 'Mobile money savings interest', 'A mobile money savings account pays 7 % a year on 50 000 RWF.', { pc: 7, a: 50000 }],
+    ['p4-money-change', 'Phone', 'Paying the market by mobile money', 'Mama pays 5 000 RWF by mobile money for vegetables costing 3 650 RWF; the seller sends the change back.', { paid: 5000, price: 3650 }],
+    ['p5-unit-price', 'Market', 'Coffee beans at the cooperative', 'A 25 kg sack of coffee cherries for 15 000 RWF: what is the price per kg?', { pr: 15000, n: 25 }],
+  ];
+  CHP.LOCAL_ADDED = LOCAL.filter(([id, pl, ti, tx, pr]) => CHP.addExample(id, pl, ti, tx, pr, false)).length;
 
   CHP.isClimate = function (m) {
     if (/climate/i.test(m.keywords || '')) return true;

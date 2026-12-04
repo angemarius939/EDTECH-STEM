@@ -333,7 +333,7 @@
             ${CHP.renderChallenge && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="challenge">🎯 Challenge</button>' : ''}
             ${CHP.renderNotebook && m.subject === 'physics' ? '<button role="tab" aria-selected="false" data-tab="notebook">📓 Lab notebook</button>' : ''}
             ${LN ? `<button role="tab" aria-selected="${CHP.renderGuide ? 'false' : 'true'}" data-tab="why">Understand</button>` : ''}
-            <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">Real life${LN && LN.ex ? ' · ' + LN.ex.length + ' examples' : ''}</button>
+            <button role="tab" aria-selected="${LN ? 'false' : 'true'}" data-tab="real">${LN && LN.ex && LN.ex.length !== 3 ? `Real life · ${LN.ex.length} examples` : LN ? 'Real life · 3 examples' : 'Real life'}</button>
             <button role="tab" aria-selected="false" data-tab="predict">Predict</button>
             <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
             ${CHP.renderPractical ? '<button role="tab" aria-selected="false" data-tab="lab">No-lab practical</button>' : ''}

@@ -23,7 +23,7 @@
     async signUp(o) { const d = L.load(); const un = o.username.trim().toLowerCase(); if (d.users.some((u) => u.username === un)) throw new Error('This username is already taken.');
       const p = { id: uid(), role: o.role, teacher_approved: o.role === 'teacher' && !d.users.some((u) => u.role === 'teacher' && u.teacher_approved), full_name: o.full_name, username: un, year: o.year || null, school: o.school || '', subjects: o.subjects || '', pw: hash(un + ':' + o.password) }; d.users.push(p); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
     async signIn(un, pw) { const d = L.load(); un = un.trim().toLowerCase(); const p = d.users.find((u) => u.username === un && u.pw === hash(un + ':' + pw)); if (!p) throw new Error('Wrong username or password.'); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
-    async signOut() { const d = L.load(); d.session = null; L.save(d); DB.profile = null; emit(); },
+    async signOut() { const d = L.load(); d.session = null; L.save(d); try { localStorage.removeItem('chp:lastprofile'); } catch (e) { /* ignore */ } DB.profile = null; DB.offlineProfile = false; emit(); },
     async updateProfile(f) { const d = L.load(); const p = d.users.find((u) => u.id === DB.profile.id); Object.assign(p, f); L.save(d); DB.profile = p; emit(); return p; },
     async createClass(name, year) { const d = L.load(); const c = { id: uid(), teacher_id: DB.profile.id, name, year, code: code6() }; d.classes.push(c); L.save(d); return c; },
     async myClasses() { const d = L.load(), me = DB.profile; if (!me) return []; return me.role === 'teacher' ? d.classes.filter((c) => c.teacher_id === me.id) : d.classes.filter((c) => d.members.some((m) => m.class_id === c.id && m.student_id === me.id)); },
@@ -125,6 +125,9 @@
         DB.api = cloud; DB.mode = 'cloud'; await cloud.init();
       } catch (e) { DB.cloudError = e.message; DB.api = local; DB.mode = 'local'; await local.init(); }
     } else await local.init();
+    if (DB.mode === 'cloud' && DB.profile) { try { localStorage.setItem('chp:lastprofile', JSON.stringify(DB.profile)); } catch (e) { /* ignore */ } }
+    if (DB.mode === 'local' && !DB.profile && DB.cloudError) { try { const lp = JSON.parse(localStorage.getItem('chp:lastprofile') || 'null'); if (lp && lp.id) { DB.profile = lp; DB.offlineProfile = true; } } catch (e) { /* ignore */ } }
+    DB.onChange((p) => { try { if (DB.mode === 'cloud') { if (p) localStorage.setItem('chp:lastprofile', JSON.stringify(p)); else localStorage.removeItem('chp:lastprofile'); } } catch (e) { /* ignore */ } });
     DB.isReady = true;
     emit();
   })();
