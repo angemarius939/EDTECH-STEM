@@ -62,6 +62,10 @@ Other features:
 - **Light and dark themes**, keyboard-accessible controls, and layouts that work on phones, tablets and classroom PCs.
 - **No build step**: plain HTML, CSS and JavaScript, with Three.js as the only library. Low-cost devices can run the 2D lab; the 3D view needs a device with basic graphics support (WebGL).
 
+## Smart helpers and AI (national release)
+
+See `AI-SETUP.md`. Offline, on the device: a unit-aware tutor, a mistake finder for practice answers, *My next steps* for students, and for teachers an AI assistant with class insights, early warning, a lesson plan generator and a quiz generator. Reviewers get an automatic check of all modules. Voice input and read-aloud are included. An optional online AI (Supabase Edge Function `chp-ai`) adds harder questions, a photo check of handwritten working and translation drafts.
+
 ## Run it
 
 Any static web server works. From this folder:

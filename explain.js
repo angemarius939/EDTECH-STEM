@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const U = CHP.util, f = (x) => (typeof x === 'number' ? U.fmt(x, 4) : x);
-  const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+  const strip = (s) => String(s || '').replace(/<sup>([^<]*)<\/sup>/g, (m, x) => CHP.util.supText(x)).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const firstSentence = (s) => { const t = strip(s).trim(); const m = t.match(/^(.+?[.!?])(\s|$)/); return m ? m[1] : t; };
   const GENERIC = /Write down the known values/;

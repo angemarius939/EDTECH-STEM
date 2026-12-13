@@ -27,7 +27,7 @@
     sport: { bg: 'out', ground: '#16a34a', items: [['ball', 0.5, 0.6, { hop: 0.25 }], ['person', 0.3, 0.8, 1, { shirt: '#dc2626', move: 0.1 }], ['person', 0.75, 0.8, 1, { shirt: '#1d4ed8' }]] },
   };
   const DEF = { physics: 'out', chemistry: 'lab', computing: 'room' };
-  const strip = (s) => String(s).replace(/<[^>]+>/g, '');
+  const strip = (s) => String(s).replace(/<sup>([^<]*)<\/sup>/g, (m, x) => CHP.util.supText(x)).replace(/<[^>]+>/g, '');
 
   CHP.F = function F(d) {
     if (!d.v) d.v = d.p.map((q) => [q[0], q[1], q[6] || '']);

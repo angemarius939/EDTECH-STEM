@@ -23,7 +23,13 @@
   const modeNote = () => DB.mode === 'cloud' ? '' : `<div class="wrap notice">${DB.setupNeeded ? '⚠️ The online database is connected but its tables are not set up yet. Run <code>supabase/schema.sql</code> in Supabase → SQL Editor.' : '⚠️ Working offline: accounts, classes and progress are saved on this device only' + (DB.cloudError ? ' (could not reach the online database: ' + esc(DB.cloudError) + ')' : '') + '.'}</div>`;
   const page = (app, crumb, body) => { app.innerHTML = `<div class="acct"><div class="wrap crumbs"><button data-home>${T('All formulas')}</button><span>/</span><span>${crumb}</span></div>${modeNote()}${body}</div>`; app.querySelector('[data-home]').addEventListener('click', () => (location.hash = '#home')); };
   const flash = (el, msg, bad) => { el.textContent = msg; el.className = 'aflash ' + (bad ? 'bad' : 'ok'); };
-  const goNext = () => { let n = ''; try { n = sessionStorage.getItem('chp:next') || ''; sessionStorage.removeItem('chp:next'); } catch (e) { /* ignore */ } location.hash = n && n !== '#account' ? n : (DB.isTeacher() ? '#teacher' : '#student'); };
+  /* after sign in: return to the page the learner asked for (only if asked in the last 15 minutes),
+     otherwise students go straight to the formulas of their own class and teachers to their dashboard */
+  const goNext = (fresh) => { let n = '', t = 0; try { n = sessionStorage.getItem('chp:next') || ''; t = +sessionStorage.getItem('chp:nextAt') || 0; sessionStorage.removeItem('chp:next'); sessionStorage.removeItem('chp:nextAt'); } catch (e) { /* ignore */ }
+    if (n && n !== '#account' && !fresh && Date.now() - t < 15 * 60000) { location.hash = n; return; }
+    if (DB.isTeacher()) { location.hash = '#teacher'; return; }
+    if (CHP.setYear && DB.profile && DB.profile.year) CHP.setYear(DB.profile.year);
+    location.hash = '#home'; setTimeout(() => { const y = document.getElementById('years'); if (y) y.scrollIntoView({ behavior: 'smooth' }); }, 300); };
   const need = (role) => { if (!DB.profile) { location.hash = '#account'; return false; } if (role && DB.profile.role !== role) { location.hash = DB.profile.role === 'teacher' ? '#teacher' : '#student'; return false; } return true; };
 
   /* ================= account page ================= */
@@ -44,13 +50,14 @@
             <label class="only-s">${T('Your class')}<select name="y">${YEARS.map((y) => `<option value="${y}">${yname(y)}</option>`).join('')}</select></label>
             <label class="only-t" hidden>${T('Subjects you teach')}<input name="sub" maxlength="80" placeholder="Physics, Mathematics"></label>
             <label>${T('School')} <small>(${T('optional')})</small><input name="sch" maxlength="80"></label>
+            <p class="only-t muted-p" hidden>${T('New teacher accounts are checked and approved before you can create classes or approve content.')}</p>
             <button class="btn primary">${T('Create account')}</button><p class="aflash" id="fup-m"></p></form></section>
       </div>`);
     const fup = document.getElementById('fup');
-    fup.querySelectorAll('[name=role]').forEach((r) => r.addEventListener('change', () => { const t = fup.role.value === 'teacher'; fup.querySelector('.only-s').hidden = t; fup.querySelector('.only-t').hidden = !t; }));
+    fup.querySelectorAll('[name=role]').forEach((r) => r.addEventListener('change', () => { const t = fup.role.value === 'teacher'; fup.querySelector('.only-s').hidden = t; fup.querySelectorAll('.only-t').forEach((x) => (x.hidden = !t)); }));
     document.getElementById('fin').addEventListener('submit', async (e) => { e.preventDefault(); const m = document.getElementById('fin-m'); flash(m, '…'); try { await DB.signIn(e.target.u.value, e.target.p.value); goNext(); } catch (er) { flash(m, er.message, true); } });
     fup.addEventListener('submit', async (e) => { e.preventDefault(); const F = e.target, m = document.getElementById('fup-m'); flash(m, '…');
-      try { await DB.signUp({ role: F.role.value, full_name: F.n.value.trim(), username: F.u.value, password: F.p.value, year: F.role.value === 'student' ? F.y.value : '', school: F.sch.value.trim(), subjects: F.sub.value.trim() }); goNext(); } catch (er) { flash(m, er.message, true); } });
+      try { await DB.signUp({ role: F.role.value, full_name: F.n.value.trim(), username: F.u.value, password: F.p.value, year: F.role.value === 'student' ? F.y.value : '', school: F.sch.value.trim(), subjects: F.sub.value.trim() }); goNext(true); } catch (er) { flash(m, er.message, true); } });
   }
 
   /* ================= student page ================= */
@@ -62,16 +69,19 @@
         <div class="mnav"><a class="btn primary" href="#homework">📝 ${T('My homework')}</a><a class="btn" href="#quizzes">📋 ${T('Quizzes and news')}</a><a class="btn" href="#home">${T('Open my formulas')}</a><a class="btn" href="#tutor">${T('Ask the tutor')}</a><button class="btn" id="out">${T('Sign out')}</button></div></div>
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Join a class')}</div><form id="fj" class="aform inline"><input name="c" placeholder="${T('Class code, e.g. K7P2QX')}" required maxlength="8" style="text-transform:uppercase"><button class="btn primary">${T('Join')}</button></form><p class="aflash" id="fj-m"></p><div id="mycls" class="muted-p">…</div>
-          <div class="sub-h" style="margin-top:14px">${T('Change my class')}</div><form id="fy" class="aform inline"><select name="y">${YEARS.map((y) => `<option value="${y}" ${y === p.year ? 'selected' : ''}>${yname(y)}</option>`).join('')}</select><button class="btn">${T('Save')}</button></form></section>
+          <div id="fyw"><div class="sub-h" style="margin-top:14px">${T('Change my class')}</div><form id="fy" class="aform inline"><select name="y">${YEARS.filter((y) => Math.abs(YEARS.indexOf(y) - YEARS.indexOf(p.year)) <= 1).map((y) => `<option value="${y}" ${y === p.year ? 'selected' : ''}>${yname(y)}</option>`).join('')}</select><button class="btn">${T('Save')}</button></form><p class="muted-p"><small>${T('You can move one class up or down (for example at the start of a new school year). Once you join your teacher’s class, your teacher sets your class.')}</small></p></div></section>
+        <section class="panel wide"><div class="sub-h">🤖 ${T('My next steps')}</div><p class="muted-p"><small>${T('Chosen for you from your practice: formulas to practise again, quick refreshes and new formulas for your class.')}</small></p><div id="mynext">…</div></section>
         <section class="panel"><div class="sub-h">${T('Lessons from my teachers')}</div><div id="mylessons" class="muted-p">…</div></section>
         <section class="panel"><div class="sub-h">${T('My progress')}</div><div id="myprog" class="muted-p">…</div></section>
       </div>`);
     document.getElementById('out').addEventListener('click', async () => { await DB.signOut(); location.hash = '#home'; });
-    document.getElementById('fy').addEventListener('submit', async (e) => { e.preventDefault(); await DB.updateProfile({ year: e.target.y.value }); renderStudent(app); });
+    document.getElementById('fy').addEventListener('submit', async (e) => { e.preventDefault(); const y = e.target.y.value; if (y === p.year) return; if (!confirm(T('Change your class to') + ' ' + yname(y) + '?')) return; try { await DB.updateProfile({ year: y }); if (CHP.setYear) CHP.setYear(y); } catch (er) { alert(er.message); } renderStudent(app); });
     document.getElementById('fj').addEventListener('submit', async (e) => { e.preventDefault(); const m = document.getElementById('fj-m'); try { const c = await DB.joinClass(e.target.c.value); flash(m, T('Joined') + ' ' + c.name); fill(); } catch (er) { flash(m, er.message, true); } });
     async function fill() {
       const [cls, les, prog] = await Promise.all([DB.myClasses(), DB.lessons(), DB.myProgress()]).catch((e) => [[], [], []]);
       const doneSet = new Set(prog.filter((x) => x.completed).map((x) => x.module_id));
+      if (cls.length) { const w = document.getElementById('fyw'); if (w) w.innerHTML = `<p class="muted-p" style="margin-top:14px"><small>${T('Your class is set by your teacher. Ask your teacher if it is wrong.')}</small></p>`; }
+      if (CHP.ai) document.getElementById('mynext').innerHTML = CHP.ai.nextStepsHTML(CHP.ai.nextSteps(prog, p));
       document.getElementById('mycls').innerHTML = cls.length ? `<ul class="alist">${cls.map((c) => `<li><b>${esc(c.name)}</b> <small>${yname(c.year)}</small></li>`).join('')}</ul>` : T('You have not joined a class yet. Ask your teacher for the class code.');
       document.getElementById('mylessons').innerHTML = les.length ? les.map((l) => `<div class="lesson"><b>${esc(l.title)}</b>${l.due_date ? `<small> · ${T('due')} ${esc(l.due_date)}</small>` : ''}${l.notes ? `<p>${esc(l.notes)}</p>` : ''}<ol>${l.module_ids.map((id) => { const m = CHP.modules.find((x) => x.id === id); return m ? `<li><a href="#m-${id}">${esc(m.title)}</a> ${doneSet.has(id) ? '✅' : ''}</li>` : ''; }).join('')}</ol></div>`).join('') : T('No lessons yet.');
       const mine = CHP.modules.filter((m) => yrs.includes(m.year)); const d = mine.filter((m) => doneSet.has(m.id)).length;
@@ -230,29 +240,57 @@
     const pending = forms.filter((x) => x.status === 'draft' && x.author_id !== DB.profile.id);
     page(app, T('Review modules'), `
       <div class="wrap mhead"><div><div class="tag">👩🏽‍🏫 ${T('Subject teachers and experts')}</div><h1>${T('Review modules')}</h1><p class="inwords">${T('Check each module for correctness, level, real-life accuracy and safety. Approve it or request changes, and correct the French and Kinyarwanda translations.')}</p></div><div class="mnav"><a class="btn" href="#teacher">${T('Back to dashboard')}</a></div></div>
-      <div class="wrap rstats"><span>✅ ${CHP.modules.filter((m) => statusOf(m.id) === 'approved').length} ${T('approved')}</span><span>✏️ ${CHP.modules.filter((m) => statusOf(m.id) === 'changes').length} ${T('changes requested')}</span><span>⏳ ${CHP.modules.filter((m) => statusOf(m.id) === 'none').length} ${T('not reviewed yet')}</span></div>
+      ${DB.isApprovedTeacher() ? '' : `<div class="wrap notice">⏳ ${T('Your teacher account is waiting for approval. You can read every module and run the automatic check, but approving modules and translations is switched on after approval.')}</div>`}
+      <div class="wrap rstats"><span>✅ ${CHP.modules.filter((m) => statusOf(m.id) === 'approved').length} ${T('approved')}</span><span>✏️ ${CHP.modules.filter((m) => statusOf(m.id) === 'changes').length} ${T('changes requested')}</span><span>⏳ ${CHP.modules.filter((m) => statusOf(m.id) === 'none').length} ${T('not reviewed yet')}</span> <button class="btn small" id="autochk">🤖 ${T('Automatic check of all modules')}</button></div>
+      <div class="wrap" id="autobox"></div>
       ${pending.length ? `<div class="wrap panel"><div class="sub-h">${T('Teacher formulas waiting for approval')}</div><ul class="alist">${pending.map((r) => `<li><a href="#m-cf-${r.id}">${esc(r.def.title)}</a> <small>${r.def.year} · ${esc(r.def.formula)}</small> <button class="btn small" data-ap="${r.id}">${T('Approve')}</button> <button class="btn small" data-ch="${r.id}">${T('Request changes')}</button></li>`).join('')}</ul></div>` : ''}
       <div class="wrap agrid">
         <section class="panel"><div class="sub-h">${T('Modules')}</div><div class="aform inline"><select id="ry"><option value="">${T('All classes')}</option>${YEARS.map((y) => `<option>${y}</option>`).join('')}</select><select id="rs"><option value="">${T('Any status')}</option><option value="none">${T('not reviewed yet')}</option><option value="changes">${T('changes requested')}</option><option value="approved">${T('approved')}</option></select><input id="rq" placeholder="${T('Search')}"></div><ul class="alist pick" id="rlist"></ul></section>
         <section class="panel wide" id="rform"><p class="muted-p">${T('Choose a module to review.')}</p></section>
       </div>`);
     app.querySelectorAll('[data-ap],[data-ch]').forEach((b) => b.addEventListener('click', async () => { await DB.setFormulaStatus(b.dataset.ap || b.dataset.ch, b.dataset.ap ? 'approved' : 'changes'); renderReview(app); }));
-    const list = () => { const y = document.getElementById('ry').value, s = document.getElementById('rs').value, q = document.getElementById('rq').value.toLowerCase(); document.getElementById('rlist').innerHTML = CHP.modules.filter((m) => (!y || m.year === y) && (!s || statusOf(m.id) === s) && (!q || m.title.toLowerCase().includes(q))).slice(0, 60).map((m) => `<li><button class="linkbtn" data-r="${m.id}">${{ none: '⏳', changes: '✏️', approved: '✅' }[statusOf(m.id)]} ${esc(m.title)}</button> <small>${m.year}</small></li>`).join(''); document.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => form(b.dataset.r))); };
-    ['ry', 'rs'].forEach((i) => document.getElementById(i).addEventListener('change', list)); document.getElementById('rq').addEventListener('input', list); list();
+    let shown = 80, flagged = null;
+    const list = () => { const y = document.getElementById('ry').value, s = document.getElementById('rs').value, q = document.getElementById('rq').value.toLowerCase();
+      const all = CHP.modules.filter((m) => (!y || m.year === y) && (!s || statusOf(m.id) === s) && (!q || m.title.toLowerCase().includes(q)) && (!flagged || flagged.has(m.id)));
+      document.getElementById('rlist').innerHTML = all.slice(0, shown).map((m) => `<li><button class="linkbtn" data-r="${m.id}">${{ none: '⏳', changes: '✏️', approved: '✅' }[statusOf(m.id)]} ${esc(m.title)}</button> <small>${m.year}</small></li>`).join('')
+        + `<li class="muted-p"><small>${T('Showing')} ${Math.min(shown, all.length)} ${T('of')} ${all.length}</small>${all.length > shown ? ` <button class="btn small" id="rmore">${T('Show more')}</button>` : ''}</li>`;
+      document.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => form(b.dataset.r)));
+      const mo = document.getElementById('rmore'); if (mo) mo.addEventListener('click', () => { shown += 120; list(); }); };
+    ['ry', 'rs'].forEach((i) => document.getElementById(i).addEventListener('change', () => { shown = 80; list(); })); document.getElementById('rq').addEventListener('input', () => { shown = 80; list(); }); list();
+    /* automatic check of every module: finds broken calculations, worked solutions that do not match the answer, duplicates, missing translations */
+    document.getElementById('autochk').addEventListener('click', async () => {
+      const box = document.getElementById('autobox'); box.innerHTML = `<div class="panel"><p>🤖 ${T('Checking')}… <span id="acp">0</span>/${CHP.modules.length}</p></div>`;
+      const res = await CHP.ai.checkAll(CHP.modules.filter((m) => !m.custom), (i) => { const e = document.getElementById('acp'); if (e) e.textContent = i; });
+      const bad = res.filter((r) => r.issues.some((x) => x[0] !== 'low')), sev = (r) => (r.issues.some((x) => x[0] === 'high') ? 'high' : 'mid');
+      const low = res.filter((r) => r.issues.length && r.issues.every((x) => x[0] === 'low')).length;
+      box.innerHTML = `<div class="panel"><div class="sub-h">🤖 ${T('Automatic check')}</div><p>${res.length - bad.length - low} ${T('modules passed every check')} · <b>${bad.length}</b> ${T('need a teacher to look')} · ${low} ${T('only miss a translation or a longer summary')}.</p>
+        <p class="muted-p"><small>${T('The automatic check finds likely problems. A teacher still decides: open the module, check it, then approve it or request changes.')}</small></p>
+        <div class="tp-row"><button class="btn small" id="acfilter">${T('Show only flagged modules in the list')}</button><button class="btn small" id="accsv">⬇️ CSV</button></div>
+        <table class="tp-table"><thead><tr><th>${T('Module')}</th><th>${T('Class')}</th><th>${T('What to check')}</th></tr></thead><tbody>${bad.slice(0, 200).map((r) => `<tr><td><span class="risk ${sev(r)}">${sev(r) === 'high' ? '!' : '?'}</span> <button class="linkbtn" data-r2="${r.m.id}">${esc(r.m.title)}</button></td><td>${r.m.year}</td><td><small>${r.issues.filter((x) => x[0] !== 'low').map((x) => esc(x[1])).join('<br>')}</small></td></tr>`).join('')}</tbody></table></div>`;
+      box.querySelectorAll('[data-r2]').forEach((b) => b.addEventListener('click', () => { form(b.dataset.r2); document.getElementById('rform').scrollIntoView({ behavior: 'smooth' }); }));
+      document.getElementById('acfilter').addEventListener('click', () => { flagged = new Set(bad.map((r) => r.m.id)); shown = 80; list(); });
+      document.getElementById('accsv').addEventListener('click', () => { const rows = [['id', 'class', 'title', 'severity', 'issues']].concat(res.filter((r) => r.issues.length).map((r) => [r.m.id, r.m.year, r.m.title, sev(r), r.issues.map((x) => x[0] + ': ' + x[1]).join(' | ')]));
+        const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'chp-module-check.csv'; a.click(); });
+    });
     function form(id) {
       const m = CHP.modules.find((x) => x.id === id), mine = revs.find((r) => r.module_id === id && r.reviewer_id === DB.profile.id) || {}, others = revs.filter((r) => r.module_id === id);
       const tv = (lang, field) => (trs.find((t) => t.module_id === id && t.lang === lang && t.field === field) || {}).value || (CHP.tm ? CHP.tm(m, lang, field) || '' : '');
+      const auto = CHP.ai ? CHP.ai.checkModule(m) : [], canAppr = DB.isApprovedTeacher();
       document.getElementById('rform').innerHTML = `<div class="sub-h">${esc(m.year)} · ${esc(m.topic)}</div><h3><a href="#m-${id}">${esc(m.title)}</a></h3><p><code>${m.formula}</code></p><p class="muted-p">${m.summary}</p>
+        <div class="ai-check"><b>🤖 ${T('Automatic check')}:</b> ${auto.filter((x) => x[0] !== 'low').length ? `<ul>${auto.filter((x) => x[0] !== 'low').map((x) => `<li><span class="risk ${x[0]}">${x[0] === 'high' ? '!' : '?'}</span> ${esc(x[1])}</li>`).join('')}</ul>` : `${T('no problems found in the calculations, sliders and practice questions. Still check the meaning, level and real-life examples yourself.')}`}</div>
         ${others.length ? `<p><small>${others.map((r) => `${r.verdict === 'approved' ? '✅' : '✏️'} ${esc(r.reviewer || T('teacher'))}${r.comment ? ': ' + esc(r.comment) : ''}`).join('<br>')}</small></p>` : ''}
         <form id="rf" class="aform"><div class="checks">${CHECKS.map(([k, l]) => `<label><input type="checkbox" name="${k}" ${mine.checks && mine.checks[k] ? 'checked' : ''}> ${T(l)}</label>`).join('')}</div>
           <label>${T('Comment for the authors')}<textarea name="c" rows="2" maxlength="500">${esc(mine.comment || '')}</textarea></label>
           <div class="sub-h">${T('Translations')}</div>
           <div class="aform inline"><label>Français — ${T('title')}<input name="fr_title" value="${esc(tv('fr', 'title'))}"></label><label>Kinyarwanda — ${T('title')}<input name="rw_title" value="${esc(tv('rw', 'title'))}"></label></div>
           <div class="aform inline"><label>Français — ${T('summary')}<textarea name="fr_summary" rows="2">${esc(tv('fr', 'summary'))}</textarea></label><label>Kinyarwanda — ${T('summary')}<textarea name="rw_summary" rows="2">${esc(tv('rw', 'summary'))}</textarea></label></div>
+          ${CHP.ai && CHP.ai.onlineReady() ? `<p><button type="button" class="btn small" id="aitr">✨ ${T('Draft the translations with AI')}</button> <small class="muted-p">${T('AI drafts are only a start: a teacher who speaks the language must check them.')}</small></p>` : ''}
           <label><input type="checkbox" name="trok"> ${T('I checked these translations (mark as approved)')}</label>
-          <div class="physbtns"><button class="btn primary" name="v" value="approved">✅ ${T('Approve module')}</button><button class="btn" name="v" value="changes">✏️ ${T('Request changes')}</button></div><p class="aflash" id="rf-m"></p></form>`;
+          <div class="physbtns">${canAppr ? `<button class="btn primary" name="v" value="approved">✅ ${T('Approve module')}</button><button class="btn" name="v" value="changes">✏️ ${T('Request changes')}</button>` : `<p class="notice">⏳ ${T('Approving is switched on after your teacher account is approved.')}</p>`}</div><p class="aflash" id="rf-m"></p></form>`;
+      const ait = document.getElementById('aitr'); if (ait) ait.addEventListener('click', async () => { const R0 = document.getElementById('rf'), msg = document.getElementById('rf-m'); flash(msg, '…');
+        try { const r = await CHP.ai.cloud('translate', { title: m.title, summary: U && m.summary ? m.summary.replace(/<[^>]+>/g, '') : '', year: m.year }); ['fr', 'rw'].forEach((lg) => { if (r[lg]) { if (r[lg].title) R0[lg + '_title'].value = r[lg].title; if (r[lg].summary) R0[lg + '_summary'].value = r[lg].summary; } }); flash(msg, T('Draft ready. Check every word before you save.')); } catch (er) { flash(msg, er.message, true); } });
       const R = document.getElementById('rf'); let verdict = 'approved'; R.querySelectorAll('[name=v]').forEach((b) => b.addEventListener('click', () => (verdict = b.value)));
-      R.addEventListener('submit', async (e) => { e.preventDefault(); const msg = document.getElementById('rf-m');
+      R.addEventListener('submit', async (e) => { e.preventDefault(); const msg = document.getElementById('rf-m'); if (!canAppr) { flash(msg, T('Approving is switched on after your teacher account is approved.'), true); return; }
         try { const checks = Object.fromEntries(CHECKS.map(([k]) => [k, R[k].checked])); await DB.submitReview(id, verdict, checks, R.c.value.trim());
           for (const lang of ['fr', 'rw']) for (const field of ['title', 'summary']) { const v = R[lang + '_' + field].value.trim(); if (v) await DB.saveTranslation(id, lang, field, v, R.trok.checked ? 'approved' : 'draft'); }
           flash(msg, T('Review saved. Thank you!')); const fresh = await DB.reviews(); revs.splice(0, revs.length, ...fresh); list(); if (CHP.reloadTranslations) CHP.reloadTranslations(); } catch (er) { flash(msg, er.message, true); } });

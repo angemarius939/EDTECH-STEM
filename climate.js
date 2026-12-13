@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const U = CHP.util;
-  const strip = (s) => String(s || '').replace(/<[^>]+>/g, '');
+  const strip = (s) => String(s || '').replace(/<sup>([^<]*)<\/sup>/g, (m, x) => CHP.util.supText(x)).replace(/<[^>]+>/g, '');
 
   /* add one example to any formula, computing the answer from the formula itself */
   CHP.addExample = function (id, place, title, text, preset, climate = true) {

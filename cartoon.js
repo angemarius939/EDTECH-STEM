@@ -6,7 +6,7 @@
   'use strict';
   const U = CHP.util, K = CHP.toon, INK = '#1f2937';
   const f = (x) => (typeof x === 'number' ? U.fmt(x, 4) : x);
-  const strip = (s) => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const strip = (s) => String(s == null ? '' : s).replace(/<sup>([^<]*)<\/sup>/g, (m, x) => CHP.util.supText(x)).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cut = (s, n) => { s = strip(s); if (s.length <= n) return s; const i = s.lastIndexOf(' ', n); return s.slice(0, i > 40 ? i : n) + '…'; };
   const ld = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };

@@ -69,8 +69,10 @@
     document.documentElement.lang = lang === 'rw' ? 'rw' : lang;
     const w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     let n; while ((n = w.nextNode())) {
-      const en = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; const key = en.trim(); if (!key || key.length > 400) continue;
-      const tr = lang !== 'en' && D[lang] && D[lang][key];
+      const en = ORIG.has(n) ? ORIG.get(n) : n.nodeValue; let key = en.trim(); if (!key || key.length > 400) continue;
+      let tr = lang !== 'en' && D[lang] && D[lang][key];
+      // also translate labels that carry an icon or arrow, e.g. "⏳ Awaiting teacher review", "← Previous", "Next →"
+      if (!tr && lang !== 'en' && D[lang]) { const mm = key.match(/^([^A-Za-zÀ-ÿ]*)(.*?)([^A-Za-zÀ-ÿ.?!)]*)$/); if (mm && mm[2] && D[lang][mm[2]]) { tr = mm[1] + D[lang][mm[2]] + mm[3]; } }
       if (tr) { if (!ORIG.has(n)) ORIG.set(n, en); n.nodeValue = en.replace(key, tr); } else if (ORIG.has(n) && lang === 'en') n.nodeValue = ORIG.get(n);
     }
     (root || document).querySelectorAll && (root || document).querySelectorAll('input[placeholder]').forEach((el) => { const en = el.dataset.enPh || el.placeholder; el.dataset.enPh = en; el.placeholder = lang !== 'en' && D[lang] && D[lang][en] ? D[lang][en] : en; });

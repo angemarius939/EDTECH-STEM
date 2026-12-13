@@ -58,7 +58,7 @@
   const spark = (vals, labels) => { const mx = Math.max(1, ...vals); return `<div class="tp-spark">${vals.map((v, i) => `<div title="${esc(labels[i])}: ${v}"><i style="height:${(100 * v) / mx}%"></i><small>${esc(labels[i])}</small></div>`).join('')}</div>`; };
 
   /* ================= portal ================= */
-  const TABS = [['overview', '🏠', 'Overview'], ['classes', '👥', 'Classes'], ['analytics', '📊', 'Analytics'], ['planner', '🗓️', 'Lesson planner'], ['gradebook', '📒', 'Gradebook'], ['quizzes', '📝', 'Quizzes'], ['messages', '📣', 'Messages'], ['tools', '🧰', 'More tools']];
+  const TABS = [['overview', '🏠', 'Overview'], ['classes', '👥', 'Classes'], ['analytics', '📊', 'Analytics'], ['planner', '🗓️', 'Lesson planner'], ['gradebook', '📒', 'Gradebook'], ['quizzes', '📝', 'Quizzes'], ['messages', '📣', 'Messages'], ['ai', '🤖', 'AI assistant'], ['tools', '🧰', 'More tools']];
   async function renderPortal(app) {
     await DB.ready;
     if (!DB.profile) { location.hash = '#account'; return; }
@@ -121,7 +121,7 @@
       const mems = await Promise.all(D.cls.map((c) => D.members(c.id)));
       el.innerHTML = `${head(T('Classes'), T('Create a class and give its code to your students. They join from their account page.'))}
         ${DB.isApprovedTeacher() ? '<div id="tpreq"></div>' : `<div class="notice">⏳ ${T('Your teacher account is waiting for approval by an approved teacher.')}</div>`}
-        <section class="tp-card"><h3>＋ ${T('Create a class')}</h3><form id="tpfc" class="aform inline"><input name="n" placeholder="${T('Class name, e.g. P5 A')}" required maxlength="50"><select name="y">${YEARS.map((y) => `<option value="${y}">${yname(y)}</option>`).join('')}</select><button class="btn primary">${T('Create')}</button></form><p class="aflash" id="tpfcm"></p></section>
+        <section class="tp-card"><h3>＋ ${T('Create a class')}</h3><form id="tpfc" class="aform inline"><fieldset ${DB.isApprovedTeacher() ? '' : 'disabled'} style="display:contents"><input name="n" placeholder="${T('Class name, e.g. P5 A')}" required maxlength="50"><select name="y">${YEARS.map((y) => `<option value="${y}">${yname(y)}</option>`).join('')}</select><button class="btn primary">${T('Create')}</button></fieldset></form><p class="aflash" id="tpfcm"></p></section>
         <div class="tp-cards">${D.cls.map((c, i) => `<div class="tp-class"><div class="tp-class-h"><b>${esc(c.name)}</b><span class="ybadge">${c.year}</span></div><div class="tp-code"><span>${T('Join code')}</span><b>${esc(c.code)}</b><button class="btn small" data-copy="${esc(c.code)}">${T('Copy')}</button></div><p>${mems[i].length} ${T('students')}</p><ul class="tp-mini">${mems[i].slice(0, 6).map((s) => `<li>${esc(s.full_name)}</li>`).join('')}${mems[i].length > 6 ? `<li>+${mems[i].length - 6}</li>` : ''}</ul><div class="tp-row"><button class="btn small" data-an="${c.id}">📊 ${T('Analytics')}</button><button class="btn small" data-gb="${c.id}">📒 ${T('Gradebook')}</button></div></div>`).join('')}</div>`;
       el.querySelector('#tpfc').addEventListener('submit', async (e) => { e.preventDefault(); const m = el.querySelector('#tpfcm'); try { const c = await DB.createClass(e.target.n.value.trim(), e.target.y.value); flash(m, T('Class created. Code:') + ' ' + c.code); await D.load(); D.drop(); go('classes'); } catch (er) { flash(m, er.message, true); } });
       el.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓'; } catch (e) { /* ignore */ } }));
@@ -305,6 +305,40 @@
     },
 
     /* ---------- more tools ---------- */
+
+    /* ---------- AI assistant: class insights, early warning, lesson and quiz generator ---------- */
+    async ai(el, D, go) {
+      const online = CHP.ai.onlineReady();
+      el.innerHTML = `${head('🤖 ' + T('AI assistant'), T('Insights from your students’ practice, early warning for learners who may need help, and lesson plans and quizzes generated from CHP lessons. You stay in control: check and edit everything before you use it.'))}
+        <section class="tp-card"><h3>📈 ${T('Class insights and early warning')}</h3>${D.cls.length ? `<div class="tp-row">${classSelect(D, 'aicls')}<button class="btn primary" id="aiins">${T('Analyse')}</button></div><div id="aiinsout"></div>` : noClass(go)}</section>
+        <section class="tp-card"><h3>🗒️ ${T('Lesson plan and quiz generator')}</h3>
+          <div class="aform inline"><label>${T('Class level')}<select id="aiy">${YEARS.map((y) => `<option value="${y}">${yname(y)}</option>`).join('')}</select></label><label>${T('Lesson length')}<select id="aimin"><option value="40">40 min</option><option value="80">80 min</option></select></label><label class="grow">${T('Find formulas')}<input id="aiq" placeholder="${T('e.g. pressure, mole, probability')}"></label></div>
+          <ul class="alist pick" id="aipick"></ul><p id="aisel" class="muted-p"></p>
+          <div class="tp-row"><button class="btn primary" id="aiplan">📄 ${T('Make a lesson plan')}</button>${D.cls.length ? `<button class="btn" id="aiquiz">📝 ${T('Make a quiz for a class')}</button>` : ''}</div><p class="aflash" id="aimsg"></p>
+          <div id="aiout"></div></section>
+        <section class="tp-card"><h3>🔎 ${T('Content quality')}</h3><p>${T('Run the automatic check of all modules from the Review modules page. It flags broken calculations, worked solutions that do not match the answer, duplicate formulas and missing translations, so reviewers can focus on what matters.')}</p><a class="btn small" href="#review">${T('Open Review modules')}</a>
+          <p class="muted-p"><small>${online ? '✨ ' + T('Online AI is switched on: students can ask harder questions and check a photo of their working; reviewers can draft translations.') : T('Online AI is switched off. Everything above works offline from CHP lessons. The administrator can switch on the online AI (see AI-SETUP.md).')}</small></p></section>`;
+      bindEmpty(el, go);
+      const ib = el.querySelector('#aiins'); if (ib) ib.addEventListener('click', async () => { const cid = el.querySelector('#aicls').value, out = el.querySelector('#aiinsout'); out.innerHTML = '<p class="muted-p">…</p>';
+        const [mem, prog] = await Promise.all([D.members(cid), D.progress(cid)]); out.innerHTML = CHP.ai.insightsHTML(CHP.ai.classInsights(mem, prog)); });
+      const picked = []; const yEl = el.querySelector('#aiy'), qEl = el.querySelector('#aiq');
+      const draw = () => { const y = yEl.value, q = qEl.value.trim().toLowerCase();
+        const ms = CHP.modules.filter((m) => !m.custom && m.year === y && (!q || (m.title + ' ' + m.topic + ' ' + (m.keywords || '')).toLowerCase().includes(q))).slice(0, 40);
+        el.querySelector('#aipick').innerHTML = ms.map((m) => `<li><label><input type="checkbox" data-m="${m.id}" ${picked.includes(m.id) ? 'checked' : ''}> ${esc(m.title)} <small>${esc(m.topic || '')}</small></label></li>`).join('') || `<li class="muted-p">${T('No formula found.')}</li>`;
+        el.querySelectorAll('[data-m]').forEach((c) => c.addEventListener('change', () => { const i = picked.indexOf(c.dataset.m); if (c.checked && i < 0) picked.push(c.dataset.m); if (!c.checked && i >= 0) picked.splice(i, 1); sel(); })); };
+      const sel = () => (el.querySelector('#aisel').innerHTML = picked.length ? `${T('Chosen')}: ${picked.map((id) => esc(modOf(id).title)).join(' · ')}` : T('Tick 1 to 3 formulas.'));
+      yEl.addEventListener('change', draw); qEl.addEventListener('input', draw); draw(); sel();
+      el.querySelector('#aiplan').addEventListener('click', () => { const msg = el.querySelector('#aimsg'); if (!picked.length) return flash(msg, T('Tick 1 to 3 formulas.'), true); flash(msg, '');
+        const mods = picked.slice(0, 3).map(modOf); const out = el.querySelector('#aiout');
+        out.innerHTML = `<div class="tp-row"><button class="btn small" id="aiprint">🖨️ ${T('Print')}</button><button class="btn small" id="aicopy">📋 ${T('Copy text')}</button></div>` + CHP.ai.lessonPlan(mods, { minutes: +el.querySelector('#aimin').value, cls: yname(yEl.value), title: T('Lesson plan') + ': ' + mods.map((m) => m.title).join(', ') });
+        out.querySelector('#aiprint').addEventListener('click', () => { const w = window.open('', '_blank'); if (!w) return; w.document.write(`<html><head><title>${T('Lesson plan')}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:20px auto;line-height:1.45}h4{margin:12px 0 4px}.lp-key{color:#065f46}code{background:#f1f5f9;padding:1px 4px}</style></head><body>${out.querySelector('.lp').outerHTML}</body></html>`); w.document.close(); w.print(); });
+        out.querySelector('#aicopy').addEventListener('click', () => { try { navigator.clipboard.writeText(out.querySelector('.lp').innerText); flash(msg, T('Copied.')); } catch (e) { /* ignore */ } }); });
+      const qb = el.querySelector('#aiquiz'); if (qb) qb.addEventListener('click', () => { const msg = el.querySelector('#aimsg'); if (!picked.length) return flash(msg, T('Tick 1 to 3 formulas.'), true);
+        const mods = picked.slice(0, 5).map(modOf), Q = CHP.ai.quizQuestions(mods, 2), out = el.querySelector('#aiout');
+        out.innerHTML = `<div class="tp-card"><h3>📝 ${T('Quiz ready to publish')}</h3><p>${Q.length} ${T('parts')}: ${Q.map((q) => q.type === 'mc' ? '🔘 ' + esc(q.q) : '🧮 ' + esc(modOf(q.module_id).title) + ' × ' + q.n).join('<br>')}</p>
+          <form id="aiqf" class="aform inline"><label>${T('Title')}<input name="t" required maxlength="80" value="${esc(T('Quiz') + ': ' + mods.map((m) => m.title).join(', ')).slice(0, 80)}"></label><label>${T('Class')}<select name="c">${D.cls.map((c) => `<option value="${c.id}">${esc(c.name)} · ${c.year}</option>`).join('')}</select></label><button class="btn primary">${T('Publish to the class')}</button></form><p class="muted-p"><small>${T('Formula questions get new numbers for every student. You can edit or delete the quiz in Quizzes.')}</small></p></div>`;
+        out.querySelector('#aiqf').addEventListener('submit', async (e) => { e.preventDefault(); const F = e.target; try { await DB.savePost({ kind: 'quiz', class_id: F.c.value, title: F.t.value.trim(), data: { time: 0, questions: Q } }); await D.load(); go('quizzes'); } catch (er) { flash(msg, er.message, true); } }); });
+    },
     async tools(el) {
       const L = [['#assign', '📝', 'Homework and projects', 'Set practice questions or a real-life project with a due date; follow every submission.'], ['#lessonbuilder', '🧩', 'Lesson builder', 'Pick formulas in order with notes and assign them to a class.'], ['#newformula', '✍️', 'Create a formula', 'Write your own formula with sliders for your class.'], ['#review', '🔎', 'Review modules', 'Check formulas and approve them for learners.'], ['#trreview', '🌍', 'Translation review', 'Approve the French and Kinyarwanda drafts.'], ['#physprojects', '🛠️', 'Real-life projects', '100 projects to build and assess.'], ['#home', '📚', 'All formulas', 'Every formula from P4 to S6 with cartoons, guides and practice.']];
       el.innerHTML = `${head(T('More tools'))}<div class="tp-tools">${L.map(([h, i, t, d]) => `<a class="tp-tool" href="${h}"><span>${i}</span><b>${T(t)}</b><small>${T(d)}</small></a>`).join('')}<button class="tp-tool" id="tpout"><span>🚪</span><b>${T('Sign out')}</b><small>${T('Leave this device signed out.')}</small></button></div>`;

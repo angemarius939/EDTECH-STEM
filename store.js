@@ -19,6 +19,7 @@
   const hash = (s) => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 
   const local = {
+    async accessToken() { return null; },
     async init() { const d = L.load(); DB.profile = d.session ? d.users.find((u) => u.id === d.session) || null : null; },
     async signUp(o) { const d = L.load(); const un = o.username.trim().toLowerCase(); if (d.users.some((u) => u.username === un)) throw new Error('This username is already taken.');
       const p = { id: uid(), role: o.role, teacher_approved: o.role === 'teacher' && !d.users.some((u) => u.role === 'teacher' && u.teacher_approved), full_name: o.full_name, username: un, year: o.year || null, school: o.school || '', subjects: o.subjects || '', pw: hash(un + ':' + o.password) }; d.users.push(p); d.session = p.id; L.save(d); DB.profile = p; emit(); return p; },
@@ -30,7 +31,7 @@
     async joinClass(code) { const d = L.load(); const c = d.classes.find((x) => x.code === code.trim().toUpperCase()); if (!c) throw new Error('No class has this code. On this device, only classes created here can be joined until the online database is connected.'); if (!d.members.some((m) => m.class_id === c.id && m.student_id === DB.profile.id)) d.members.push({ class_id: c.id, student_id: DB.profile.id }); L.save(d); return c; },
     async classMembers(cid) { const d = L.load(); return d.members.filter((m) => m.class_id === cid).map((m) => d.users.find((u) => u.id === m.student_id)).filter(Boolean); },
     async classProgress(cid) { const d = L.load(); const ids = d.members.filter((m) => m.class_id === cid).map((m) => m.student_id); return d.progress.filter((p) => ids.includes(p.student_id)); },
-    async recordProgress(mid, ok) { const d = L.load(); let r = d.progress.find((p) => p.student_id === DB.profile.id && p.module_id === mid); if (!r) d.progress.push((r = { student_id: DB.profile.id, module_id: mid, correct: 0, attempts: 0, completed: false })); r.attempts++; if (ok) { r.correct++; r.completed = true; } L.save(d); },
+    async recordProgress(mid, ok) { const d = L.load(); let r = d.progress.find((p) => p.student_id === DB.profile.id && p.module_id === mid); if (!r) d.progress.push((r = { student_id: DB.profile.id, module_id: mid, correct: 0, attempts: 0, completed: false })); r.attempts++; if (ok) { r.correct++; r.completed = true; } r.updated_at = new Date().toISOString(); L.save(d); },
     async myProgress() { const d = L.load(); return d.progress.filter((p) => p.student_id === DB.profile.id); },
     async saveLesson(l) { const d = L.load(); if (l.id) Object.assign(d.lessons.find((x) => x.id === l.id), l); else d.lessons.push(Object.assign({ id: uid(), teacher_id: DB.profile.id, created_at: new Date().toISOString() }, l)); L.save(d); },
     async deleteLesson(id) { const d = L.load(); d.lessons = d.lessons.filter((x) => x.id !== id); L.save(d); },
@@ -60,8 +61,19 @@
 
   /* ---------------- Supabase backend ---------------- */
   let sb = null;
-  const need = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
-  const need2 = (r) => { if (r.error) throw new Error(/does not exist|schema cache|relation/i.test(r.error.message) ? 'The planner, quizzes and messages need one more database step: run supabase-teacher.sql in Supabase → SQL Editor.' : r.error.message); return r.data; };
+  /* turn database errors into messages a teacher or learner understands (technical detail goes to the console) */
+  const friendly = (msg) => {
+    const m = String(msg || '');
+    if (/row-level security|permission denied|not allowed|violates/i.test(m)) return DB.isTeacher && DB.isTeacher() && !DB.isApprovedTeacher() ? 'Your teacher account is waiting for approval. An approved teacher or the CHP administrator must approve it before you can do this.' : 'You do not have permission to do this.';
+    if (/JWT|expired|refresh token|not authenticated/i.test(m)) return 'Your session has ended. Please sign out and sign in again.';
+    if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'No connection to the CHP server. Check the internet and try again.';
+    if (/does not exist|schema cache|relation|function .* not found/i.test(m)) return 'This feature is not switched on yet on the CHP server. Please tell the CHP administrator.';
+    if (/duplicate|unique/i.test(m)) return 'This already exists.';
+    return m;
+  };
+  DB.friendly = friendly;
+  const need = (r) => { if (r.error) { console.warn('[CHP database]', r.error.message); throw new Error(friendly(r.error.message)); } return r.data; };
+  const need2 = (r) => { if (r.error) { console.warn('[CHP database] run supabase-teacher.sql if this is a missing table:', r.error.message); throw new Error(friendly(r.error.message)); } return r.data; };
   const cloud = {
     async init() {
       const s = need(await sb.auth.getSession());
@@ -77,8 +89,9 @@
     },
     async signIn(un, pw) { const r = await sb.auth.signInWithPassword({ email: emailOf(un), password: pw }); if (r.error) throw new Error(/invalid/i.test(r.error.message) ? 'Wrong username or password.' : r.error.message); DB.profile = need(await sb.from('profiles').select('*').eq('id', r.data.user.id).maybeSingle()); emit(); return DB.profile; },
     async signOut() { await sb.auth.signOut(); DB.profile = null; emit(); },
+    async accessToken() { const r = await sb.auth.getSession(); return r.data && r.data.session ? r.data.session.access_token : null; },
     async updateProfile(f) { DB.profile = need(await sb.from('profiles').update(f).eq('id', DB.profile.id).select().single()); emit(); return DB.profile; },
-    async createClass(name, year) { for (let i = 0; i < 5; i++) { const r = await sb.from('classes').insert({ teacher_id: DB.profile.id, name, year, code: code6() }).select().single(); if (!r.error) return r.data; if (!/duplicate/i.test(r.error.message)) throw new Error(r.error.message); } throw new Error('Could not create a unique class code. Try again.'); },
+    async createClass(name, year) { for (let i = 0; i < 5; i++) { const r = await sb.from('classes').insert({ teacher_id: DB.profile.id, name, year, code: code6() }).select().single(); if (!r.error) return r.data; if (!/duplicate/i.test(r.error.message)) { console.warn('[CHP database]', r.error.message); throw new Error(friendly(r.error.message)); } } throw new Error('Could not create a unique class code. Try again.'); },
     async myClasses() { if (!DB.profile) return []; if (DB.profile.role === 'teacher') return need(await sb.from('classes').select('*').eq('teacher_id', DB.profile.id).order('created_at')); return need(await sb.from('classes').select('*').order('created_at')); },
     async joinClass(code) { const r = need(await sb.rpc('join_class', { p_code: code })); if (!r.ok) throw new Error(r.error); return r; },
     async classMembers(cid) { const m = need(await sb.from('class_members').select('student_id').eq('class_id', cid)); if (!m.length) return []; return need(await sb.from('profiles').select('id,full_name,username,year').in('id', m.map((x) => x.student_id))); },
@@ -114,7 +127,7 @@
 
   /* ---------------- start ---------------- */
   const api = (DB.api = local);
-  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher', 'saveAssignment', 'deleteAssignment', 'assignments', 'submitWork', 'mySubmissions', 'assignmentSubmissions', 'savePost', 'deletePost', 'posts', 'submitResponse', 'myResponses', 'postResponses']
+  ['signUp', 'signIn', 'signOut', 'updateProfile', 'createClass', 'myClasses', 'joinClass', 'classMembers', 'classProgress', 'recordProgress', 'myProgress', 'saveLesson', 'deleteLesson', 'lessons', 'saveFormula', 'formulas', 'setFormulaStatus', 'submitReview', 'reviews', 'saveTranslation', 'translations', 'pendingTeachers', 'approveTeacher', 'saveAssignment', 'deleteAssignment', 'assignments', 'submitWork', 'mySubmissions', 'assignmentSubmissions', 'savePost', 'deletePost', 'posts', 'submitResponse', 'myResponses', 'postResponses', 'accessToken']
     .forEach((k) => (DB[k] = (...a) => DB.api[k](...a)));
   DB.ready = (async () => {
     if (CFG.supabaseUrl && CFG.supabaseKey && window.supabase && window.supabase.createClient) {
@@ -128,6 +141,14 @@
     if (DB.mode === 'cloud' && DB.profile) { try { localStorage.setItem('chp:lastprofile', JSON.stringify(DB.profile)); } catch (e) { /* ignore */ } }
     if (DB.mode === 'local' && !DB.profile && DB.cloudError) { try { const lp = JSON.parse(localStorage.getItem('chp:lastprofile') || 'null'); if (lp && lp.id) { DB.profile = lp; DB.offlineProfile = true; } } catch (e) { /* ignore */ } }
     DB.onChange((p) => { try { if (DB.mode === 'cloud') { if (p) localStorage.setItem('chp:lastprofile', JSON.stringify(p)); else localStorage.removeItem('chp:lastprofile'); } } catch (e) { /* ignore */ } });
+    /* a shared school computer must not show the last learner's progress: clear it on sign out, rebuild it on sign in */
+    let lastId = DB.profile ? DB.profile.id : null;
+    DB.onChange(async (p) => {
+      const id = p ? p.id : null; if (id === lastId) return; const was = lastId; lastId = id;
+      if (was && CHP.ai) CHP.ai.clearDevice();
+      if (CHP.setDone) CHP.setDone({});
+      if (p && p.role === 'student') { try { const rows = await DB.myProgress(); const d = {}; rows.forEach((r) => { if (r.completed) d[r.module_id] = true; }); if (CHP.setDone) CHP.setDone(d); if (p.year) localStorage.setItem('chp:year', JSON.stringify(p.year)); if (CHP.refreshHome) CHP.refreshHome(); } catch (e) { /* offline */ } }
+    });
     DB.isReady = true;
     emit();
   })();

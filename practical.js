@@ -6,7 +6,7 @@
   'use strict';
   const U = CHP.util, f = U.fmt, R = U.rand, P = U.pick;
   const num = (x) => { if (typeof x === 'number') return x; if (typeof x !== 'string') return NaN; const s = x.replace(/[,\s  ]/g, '').replace(/[%×]$/, ''); return /^-?\d*\.?\d+(e[-+]?\d+)?$/i.test(s) ? parseFloat(s) : NaN; };
-  const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/^!/, '');
+  const strip = (s) => String(s).replace(/<sup>([^<]*)<\/sup>/g, (m, x) => CHP.util.supText(x)).replace(/<[^>]+>/g, '').replace(/^!/, '');
   const liveRes = (m, p) => { try { return m.live(p, {}).results; } catch (e) { return null; } };
   const mainIdx = (m, p) => { const r = liveRes(m, p); if (!r) return -1; return r.findIndex((x) => isFinite(num(x[1]))); };
   const grid = (pr) => R(pr.min, pr.max, pr.step || (pr.max - pr.min) / 100);

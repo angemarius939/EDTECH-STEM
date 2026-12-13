@@ -3,7 +3,11 @@
 (function () {
   'use strict';
 
-  const CHP = (window.CHP = { modules: [], register(m) { this.modules.push(m); } });
+  const CHP = (window.CHP = { modules: [], dupes: [], register(m) {
+    const key = (x) => x.year + '|' + String(x.title || '').toLowerCase().trim();
+    const twin = m && m.title && this.modules.find((x) => !x.custom && !m.custom && key(x) === key(m));
+    if (twin) { this.dupes.push([m.id, twin.id]); return; }
+    this.modules.push(m); } });
 
   /* ---------- helpers ---------- */
   const U = (CHP.util = {});
@@ -19,6 +23,9 @@
     }
     return (+x.toPrecision(sig)).toLocaleString('en-US', { maximumFractionDigits: 6 });
   };
+  /* superscript as plain text, so "10<sup>6</sup>" stays "10⁶" when tags are removed (not "106") */
+  const SUPC = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻', '+': '⁺', 'n': 'ⁿ' };
+  U.supText = (x) => { const s = String(x); return [...s].every((ch) => SUPC[ch]) ? [...s].map((ch) => SUPC[ch]).join('') : '^' + s; };
   U.money = (x) => Math.round(x).toLocaleString('en-US');
   U.dec = (step) => (String(step).split('.')[1] || '').length;
   U.rand = function (min, max, step = 1) {
@@ -114,6 +121,8 @@
     set(k, v) { try { localStorage.setItem('chp:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
   let done = store.get('done', {});
+  CHP.setDone = (o) => { done = o || {}; store.set('done', done); };
+  CHP.setYear = (y) => { year = y || 'all'; store.set('year', year); };
 
   /* ---------- theme colours for canvas ---------- */
   let C = {};
@@ -153,7 +162,7 @@
   function route() {
     const h = location.hash.replace('#', '');
     if (CHP.db && !CHP.db.isReady) { app.innerHTML = '<div class="wrap loading">Loading…</div>'; CHP.db.ready.then(route); return; }
-    if (CHP.db && !CHP.db.profile && !PUBLIC.includes(h)) { try { sessionStorage.setItem('chp:next', '#' + h); } catch (e) { /* ignore */ } location.hash = '#account'; return; }
+    if (CHP.db && !CHP.db.profile && !PUBLIC.includes(h)) { try { sessionStorage.setItem('chp:next', '#' + h); sessionStorage.setItem('chp:nextAt', String(Date.now())); } catch (e) { /* ignore */ } location.hash = '#account'; return; }
     const m = CHP.modules.find((x) => 'm-' + x.id === h);
     stop(); CHP.currentModule = null;
     CHP.stopGame();
@@ -200,7 +209,7 @@
             ${signedIn ? `<button class="btn primary big" type="button" onclick="document.getElementById('years').scrollIntoView({behavior:'smooth'})">Start learning →</button>` : `<a class="btn primary big" href="#account">Start learning →</a>`}
             <a class="btn big outline" href="${CHP.db && CHP.db.profile ? (CHP.db.profile.role === 'teacher' ? '#teacher' : '#student') : '#account'}">${CHP.db && CHP.db.profile ? 'My dashboard' : 'Create a free account'}</a>
           </div>
-          <div class="trust"><span>✅ Works offline</span><span>🧪 No lab needed</span><span>👩🏽‍🏫 Teacher-reviewed</span></div>
+          <div class="trust"><span>✅ Works offline</span><span>🧪 No lab needed</span><span>👩🏽‍🏫 Open to teacher review</span></div>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -234,7 +243,7 @@
     ${signedIn ? `<nav class="wrap years" id="years" aria-label="Choose your class">
       <span class="years-label">Choose your class</span>
       <div class="years-row">
-        <button class="ybtn" data-y="all" aria-pressed="${year === 'all'}"><b>All</b><small>${CHP.modules.length} formulas</small></button>
+        <button class="ybtn" data-y="all" aria-pressed="${year === 'all'}"><b>All</b><small>${CHP.modules.filter(okYear).length} formulas</small></button>
         ${YEARS.filter(([k]) => okYear({ year: k })).map(([k, n]) => { const c2 = CHP.modules.filter((m) => m.year === k).length; return `<button class="ybtn" data-y="${k}" aria-pressed="${year === k}" title="${n}"><b>${k}</b><small>${c2} formulas</small></button>`; }).join('')}
       </div>
     </nav>
@@ -639,10 +648,11 @@
       if (!raw || isNaN(v)) { fb.innerHTML = '<div class="feedback no">Type a number, for example 12.5</div>'; return; }
       const tol = q.tol == null ? 0.02 : q.tol;
       const ok = Math.abs(v - q.answer) <= Math.max(Math.abs(q.answer) * tol, q.abs || 0);
-      if (CHP.onDone) CHP.onDone(m.id, ok); if (ok) { done[m.id] = true; store.set('done', done); }
+      if (CHP.onDone) CHP.onDone(m.id, ok); if (CHP.ai) CHP.ai.noteAttempt(m.id, ok); if (ok) { done[m.id] = true; store.set('done', done); }
+      const hint = !ok && CHP.ai ? CHP.ai.diagnose(v, q) : '';
       fb.innerHTML = ok
         ? `<div class="feedback ok"><b>Correct.</b> The answer is ${U.fmt(q.answer, 4)} ${q.unit || ''}. You can try another question to keep practising.</div>`
-        : `<div class="feedback no"><b>Not yet.</b> Check your steps and try again, or open the worked solution.${q.tip ? ' Tip: ' + q.tip : ''}</div>`;
+        : `<div class="feedback no"><b>Not yet.</b> ${hint ? '🔎 ' + hint : 'Check your steps and try again, or open the worked solution.'}${q.tip ? ' Tip: ' + q.tip : ''}</div>`;
     });
     document.getElementById('psol').addEventListener('click', () => { document.getElementById('psolbox').hidden = false; });
     pane.querySelectorAll('[data-pm]').forEach((b) => b.addEventListener('click', () => { cur.pmode = b.dataset.pm; newPractice(pane, 1); }));
